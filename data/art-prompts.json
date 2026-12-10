@@ -1,20 +1,131 @@
 {
-  "style": "Stylized cartoon art for an adult party game called Mandatory Fun: Corporate Hell. Match the reference images exactly: thick clean outlines, exaggerated office-worker caricatures, glossy cel shading, dark navy and charcoal luxury corporate resort at night with neon red, amber and blue accents. Funny, not gory. No text, no logos, no watermarks.",
+  "_note": "Prompts for tools/gen-art.ts. Portrait order is the order players get them in the lobby (src/client/common.ts PORTRAITS).",
   "references": [
     "design/handoff/selected_cartoon/01_lobby.png",
     "design/handoff/selected_cartoon/03_morning.png"
   ],
+  "portrait_style": "Use the reference images ONLY as a style guide for the character portraits in them (thick clean dark outlines, glossy cel shading, exaggerated caricature faces, warm rim light). Do not reproduce any UI, screens, phones, or text. Draw ONE new character avatar for an adult party game: head-and-shoulders bust, centered, facing camera, filling most of the frame, transparent background, no text, no logos, no frame.",
+  "scene_style": "Use the reference images ONLY as a style guide (stylized adult-cartoon look: thick clean dark outlines, glossy cel shading, exaggerated caricature characters, dark navy and charcoal luxury corporate resort, moody lighting with neon red, amber and blue accents). Do not reproduce any UI, screens, phones or dashboards from the references. Paint ONE new full-bleed wide illustration for the party game Mandatory Fun: Corporate Hell. Funny, never gory, no blood. No text, no lettering, no logos, no watermarks, no borders.",
   "items": [
-    { "id": "portrait-powerpoint-pete", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered, facing camera: PowerPoint Pete, a smug middle-aged presenter in a blazer holding a clicker, laser-pointer gleam in his eye." },
-    { "id": "portrait-regina-budget", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Regina Budget, a sharp finance director with red bob haircut, reading glasses on a chain, clutching a calculator like a weapon." },
-    { "id": "portrait-karen-q4", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Karen Q4, a relentlessly cheerful sales manager with blonde blowout, headset mic, and a quota chart reflected in her eyes." },
-    { "id": "portrait-synergy-steve", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Synergy Steve, a buzzword-spewing consultant with slicked hair, vest, and thumbs up." },
-    { "id": "portrait-crypto-craig", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Crypto Craig, a twitchy founder in sunglasses indoors, hoodie under a sport coat, phone showing a crashing chart." },
-    { "id": "portrait-hr-horrigan", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: HR Horrigan, a too-calm HR partner with a soothing smile, lanyard, and a clipboard of incident forms." },
-    { "id": "bg-night-corridor", "size": "1536x1024", "prompt": "Wide background, no people: a luxury resort hotel corridor at night, conference banners, an office printer glowing green at the end, ominous moonlight." },
-    { "id": "bg-morning-terrace", "size": "1536x1024", "prompt": "Wide background, no people: sunrise over a luxury resort terrace set up for a corporate breakfast, a knocked-over coffee cup and a dropped lanyard as the only sign of trouble." },
-    { "id": "scene-offboarded-1", "size": "1536x1024", "prompt": "Comedic crime scene, no blood: a chalk outline on a boardroom floor beside a laptop showing a slide titled with a pie chart, spilled cold brew, a single sneaker." },
-    { "id": "splash-spies-win", "size": "1536x1024", "prompt": "Villainous corporate spies in sharp suits and sunglasses toasting champagne in a glass boardroom while the old org chart burns on a screen behind them." },
-    { "id": "splash-employees-win", "size": "1536x1024", "prompt": "Exhausted but triumphant office workers cheering in a resort ballroom under falling confetti, a 'trust fall' gone right." }
+    {
+      "id": "portrait-powerpoint-pete",
+      "kind": "portrait",
+      "prompt": "PowerPoint Pete, a smug middle-aged presenter with slick dark hair and a huge salesman grin, navy blazer, holding up a presentation clicker, laser-pointer gleam in his eye."
+    },
+    {
+      "id": "portrait-regina-budget",
+      "kind": "portrait",
+      "prompt": "Regina Budget, a razor-sharp finance director with a severe red bob, cat-eye reading glasses on a chain, one eyebrow raised in judgment, clutching a calculator like a weapon."
+    },
+    {
+      "id": "portrait-karen-q4",
+      "kind": "portrait",
+      "prompt": "Karen Q4, a relentlessly cheerful sales manager with a big blonde blowout, a headset mic, a too-wide smile and slightly manic eyes, coral blazer."
+    },
+    {
+      "id": "portrait-synergy-steve",
+      "kind": "portrait",
+      "prompt": "Synergy Steve, a buzzword-spewing management consultant, Black man with a neat fade and designer glasses, grey vest and rolled sleeves, giving finger guns with a knowing wink."
+    },
+    {
+      "id": "portrait-crypto-craig",
+      "kind": "portrait",
+      "prompt": "Crypto Craig, a twitchy startup founder wearing mirrored sunglasses indoors, hoodie under a sport coat, patchy stubble, nervous sweaty grin, holding a phone."
+    },
+    {
+      "id": "portrait-hr-horrigan",
+      "kind": "portrait",
+      "prompt": "HR Horrigan, an unsettlingly calm HR partner, auburn-bearded man with a soothing closed-mouth smile and dead eyes, cardigan, lanyard, hugging a clipboard."
+    },
+    {
+      "id": "portrait-beanie-brad",
+      "kind": "portrait",
+      "prompt": "Beanie Brad, a laid-back developer with a slouchy beanie, big over-ear headphones around his neck, scruffy beard, flannel shirt, sipping an energy drink with half-closed eyes."
+    },
+    {
+      "id": "portrait-deliverable-diane",
+      "kind": "portrait",
+      "prompt": "Deliverable Diane, an over-caffeinated project manager, South Asian woman with a tight high bun and round glasses, stressed forced smile, eye twitch, gripping a giant coffee tumbler covered in sticky notes."
+    },
+    {
+      "id": "portrait-slack-samantha",
+      "kind": "portrait",
+      "prompt": "Slack Samantha, a chronically online young marketing lead with purple hair, hoop earrings, a smirk, thumbs flying on a phone that lights her face from below."
+    },
+    {
+      "id": "portrait-reply-all-raj",
+      "kind": "portrait",
+      "prompt": "Reply-All Raj, an eager middle manager, Indian man with a neat moustache and side part, short-sleeved shirt and tie, lanyard, one finger raised mid-'actually', laptop under his arm."
+    },
+    {
+      "id": "portrait-intern-ivy",
+      "kind": "portrait",
+      "prompt": "Intern Ivy, a wide-eyed terrified new intern, East Asian young woman with bangs and a ponytail, oversized blazer, enormous visitor badge, balancing a cardboard tray of far too many coffees."
+    },
+    {
+      "id": "portrait-chairman-chuck",
+      "kind": "portrait",
+      "prompt": "Chairman Chuck, an ancient board chairman with huge white eyebrows and a bald spotted head, three-piece pinstripe suit, pocket watch chain, scowling over a cigar-shaped pen."
+    },
+    {
+      "id": "bg-lobby",
+      "kind": "scene",
+      "prompt": "Background, no people: grand lobby of the Blackridge luxury mountain resort at night, set up for a corporate leadership retreat. Check-in desk with lanyards in neat rows, blank easel banners, a sad balloon arch, velvet ropes, a dessert table, a huge window with dark pines and a red moon. Slightly sinister. Keep the centre of the image calm and darker so interface panels can sit on top."
+    },
+    {
+      "id": "bg-night-corridor",
+      "kind": "scene",
+      "prompt": "Background, no people: a long luxury resort hotel corridor at night, low perspective, plush carpet, numbered doors, a 'do not disturb' hanger swinging, an office printer glowing eerie green at the far end spitting out paper, cold moonlight through one window, a single long shadow of someone in a suit falling across the carpet."
+    },
+    {
+      "id": "bg-morning-terrace",
+      "kind": "scene",
+      "prompt": "Background, no people: orange sunrise over a luxury resort terrace set up for a corporate breakfast buffet, mountains behind. Everything is perfect except small signs of trouble: a knocked-over coffee cup still dripping, a dropped lanyard, one overturned chair, a pastry with a single bite out of it."
+    },
+    {
+      "id": "bg-boardroom",
+      "kind": "scene",
+      "prompt": "Background, no people: a tense glass-walled boardroom at the resort at dusk, long table with twelve empty chairs pushed back at odd angles, scattered pens and half-drunk water glasses, a blank glowing projector screen, a ballot box with a padlock in the middle of the table, security camera with a red light in the corner. Keep the centre calm and darker so interface panels can sit on top."
+    },
+    {
+      "id": "scene-offboarded-1",
+      "kind": "scene",
+      "prompt": "Comedic crime scene, no body, no blood: a chalk outline of a person in a power pose on a boardroom carpet, beside an open laptop showing only a pie chart, a spilled iced coffee, a single loafer, evidence markers made of sticky notes, yellow caution tape."
+    },
+    {
+      "id": "scene-offboarded-2",
+      "kind": "scene",
+      "prompt": "Comedic crime scene, no body, no people, no blood: the resort copy room at dawn. A simple empty white chalk outline of a person (just a thin white line drawn on the bare floor, nothing inside it) lies in front of a jammed office printer that has spat paper all around the room, a necktie caught in the paper feed, blinking red error light, a dropped stapler, sticky-note evidence markers."
+    },
+    {
+      "id": "scene-offboarded-3",
+      "kind": "scene",
+      "prompt": "Comedic crime scene, no body, no blood: a hotel conference ballroom after a team-building exercise, a chalk outline at the bottom of a 'trust fall' platform with nobody there to catch, scattered name tags, a toppled flip chart, one deflated balloon."
+    },
+    {
+      "id": "scene-offboarded-4",
+      "kind": "scene",
+      "prompt": "Comedic crime scene, no body, no blood: the resort hot tub at sunrise, an abandoned inflatable flamingo, a floating lanyard and a soggy laptop under the water still glowing, a chalk outline drawn on the wet deck with a towel, two champagne flutes, one tipped over."
+    },
+    {
+      "id": "scene-fired",
+      "kind": "scene",
+      "prompt": "A dejected office worker seen from behind in silhouette, walking out through the resort's revolving door carrying a cardboard box with a desk plant, a stapler and a 'World's Okayest Employee' style blank mug poking out, two burly security guards in sunglasses with arms crossed on either side, colleagues' silhouettes waving cheerfully in the background."
+    },
+    {
+      "id": "splash-spies-win",
+      "kind": "scene",
+      "prompt": "Four villainous corporate spies in sharp black suits and red-tinted sunglasses toasting champagne with their feet up on a glass boardroom table, smug grins, city-of-pines night view behind, the old org chart on a big screen behind them burning and glitching red, shredded documents falling like confetti. Dramatic red and black lighting."
+    },
+    {
+      "id": "splash-employees-win",
+      "kind": "scene",
+      "prompt": "A diverse crowd of exhausted but triumphant office workers cheering in a resort ballroom under falling blue and gold confetti, ties loosened, one being crowd-surfed, one hugging a potted plant, and in the corner two corporate spies in sunglasses being escorted out by a tiny stern HR lady. Warm blue and gold lighting."
+    },
+    {
+      "id": "splash-title",
+      "kind": "scene",
+      "prompt": "Key art, no text: a line-up of twelve suspicious cartoon office workers in business casual standing shoulder to shoulder in front of the Blackridge resort at night, all with forced smiles, each hiding something behind their back (a stapler, shredded papers, a dagger-shaped letter opener, a severance envelope), a huge red moon and pine trees behind, one long devil-tailed shadow among their shadows on the ground. Leave the top third of the image as dark sky for a title."
+    }
   ]
 }

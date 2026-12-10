@@ -110,3 +110,60 @@ input, select { font: inherit; padding: .8em; border-radius: 12px; border: 1px s
 .cine .victim { min-width: 12em; }
 .cine .stamp.below { top: auto; bottom: -2.4em; font-size: 1.4em; }
 .cine .victim:has(.below) { margin-bottom: 1.6em; }
+
+/* Art: portraits, phase backdrops and cinematic scenes (public/art, made by tools/gen-art.ts) */
+.avatar { position: relative; overflow: hidden; box-shadow: 0 0 0 2px rgba(15,20,36,.6); }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; border-radius: 50%; }
+.tv .avatar { width: 3.2em; height: 3.2em; }
+.tv .card.dead .avatar img { filter: grayscale(1); }
+body[data-scene]::before { content: ""; position: fixed; inset: 0; z-index: -2; background: center / cover no-repeat; transition: background-image .8s; }
+body[data-scene]::after { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15,20,36,.72), rgba(15,20,36,.86)); }
+body[data-scene="lobby"]::before { background-image: url(/art/bg-lobby.webp); }
+body[data-scene="night"]::before { background-image: url(/art/bg-night-corridor.webp); }
+body[data-scene="morning"]::before { background-image: url(/art/bg-morning-terrace.webp); }
+body[data-scene="boardroom"]::before { background-image: url(/art/bg-boardroom.webp); }
+body[data-scene="ended-spies"]::before { background-image: url(/art/splash-spies-win.webp); }
+body[data-scene="ended-employees"]::before { background-image: url(/art/splash-employees-win.webp); }
+body[data-scene] .tv .panel { background: rgba(24,32,56,.88); backdrop-filter: blur(6px); }
+.tv .hero { overflow: hidden; }
+.tv .hero .keyart { display: block; width: calc(100% + 2.4rem); margin: -1.2rem -1.2rem 1rem; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 78%; border-bottom: 2px solid var(--line); }
+.cine .art { position: absolute; inset: 0; background: center / cover no-repeat; animation: kenburns 14s ease-out both; }
+.cine .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(7,9,18,.45), rgba(7,9,18,.88)); }
+.cine.morning .shade { background: linear-gradient(180deg, rgba(232,116,60,.15), rgba(7,9,18,.8) 60%); }
+.cine.spywin .shade, .cine.empwin .shade { background: linear-gradient(180deg, rgba(7,9,18,.1) 30%, rgba(7,9,18,.92) 75%); }
+.cine.spywin .cine-body, .cine.empwin .cine-body { margin-top: auto; padding-bottom: 6vh; }
+.cine .cine-body { position: relative; display: flex; flex-direction: column; align-items: center; max-width: 92vw; }
+.cine.has-art .sub { color: var(--ink); text-shadow: 0 2px 12px rgba(0,0,0,.9); }
+.cine.has-art .kicker, .cine.has-art .title { text-shadow: 0 2px 16px rgba(0,0,0,.9); }
+.cine.has-art .slide { background: rgba(24,32,56,.86); backdrop-filter: blur(4px); }
+.cine.has-art .victim { background: rgba(31,42,72,.92); }
+@keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+
+/* The TV screen always fits one screen: no scrolling on a television. */
+html:has(body[data-scene]) { background: var(--bg); }
+body[data-scene] { background: transparent; position: relative; z-index: 0; }
+.tv { height: 100vh; overflow: hidden; gap: .8em; padding: 2vw 2.5vw; }
+.tv .stage { min-height: 0; }
+.tv .stage > .panel { min-height: 0; overflow: hidden; }
+.tv .grid { grid-template-columns: repeat(2, 1fr); gap: .5em; }
+.tv .grid.dense { grid-template-columns: repeat(3, 1fr); gap: .4em; }
+.tv .grid.dense .card { flex-direction: column; text-align: center; padding: .45em .3em; gap: .25em; min-height: 0; }
+.tv .grid.dense .card .nm { font-size: .72em; }
+.tv .grid.dense .avatar { width: 2.7em; height: 2.7em; }
+.tv .hero .keyart { aspect-ratio: 16 / 5.2; margin-bottom: .7rem; }
+.tv .kpi-tile span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cine .ballot .stamp { mix-blend-mode: normal; color: var(--red); top: 100%; left: 88%; background: rgba(245,243,238,.92); }
+.cine.has-art .cine-body::before { content: ""; position: absolute; inset: -8vh -6vw; z-index: -1; background: radial-gradient(ellipse at center, rgba(7,9,18,.78), rgba(7,9,18,0) 70%); }
+.tv .grid.dense.d4 { grid-template-columns: repeat(4, 1fr); }
+.tv .grid.dense .card > div { line-height: 1.15; }
+.tv .grid .tag { font-size: .6em; }
+.tv .hero .keyart { aspect-ratio: 16 / 4.4; }
+.tv .narr { font-size: 1.3em; line-height: 1.3; margin: .4em 0; }
+.tv .big { font-size: 2.6em; line-height: 1; }
+.tv .panel p { margin: .45em 0; }
+.tv .kpis { margin-bottom: .6em; }
+.tv .stage > .panel { padding: 1em; }
+.tv .stage { grid-template-rows: minmax(0, 1fr); }
+.tv .hero .keyart { width: calc(100% + 2em); margin: -1em -1em .6em; }
+.cine .victim:has(.avatar) .stamp { top: 58%; mix-blend-mode: normal; background: rgba(15,20,36,.82); font-size: 1.9em; }
+.tv .hero .keyart { object-position: 50% 52%; }

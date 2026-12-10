@@ -43,7 +43,7 @@ export interface Room {
 }
 
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
-const BOT_NAMES = ['PowerPoint Pete', 'Regina Budget', 'Karen Q4', 'Synergy Steve', 'Crypto Craig', 'HR Horrigan', 'Beanie Brad', 'Deliverable Diane', 'Slack Samantha', 'Calendar Carl', 'Intern Ivy', 'Vibes Victor'];
+const BOT_NAMES = ['PowerPoint Pete', 'Regina Budget', 'Karen Q4', 'Synergy Steve', 'Crypto Craig', 'HR Horrigan', 'Beanie Brad', 'Deliverable Diane', 'Slack Samantha', 'Reply-All Raj', 'Intern Ivy', 'Chairman Chuck'];
 
 export class RoomManager {
   rooms = new Map<string, Room>();

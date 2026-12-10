@@ -37,7 +37,12 @@ export function line(narr: Narration, key: string, seed: number, vars: Record<st
   const list = narr[key] ?? [''];
   let text = list[Math.abs(seed) % list.length] ?? '';
   for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, v);
-  return text;
+  return clean(text);
+}
+
+/** Removes the narrator's [audio direction] tags, which are for the voice recording only. */
+export function clean(text: string): string {
+  return text.replace(/\[[^\]]*\]\s*/g, '').replace(/\.\.\.\s+(?=[a-z])/g, '... ').trim();
 }
 
 export function esc(s: string): string {
@@ -46,9 +51,14 @@ export function esc(s: string): string {
 
 const COLORS = ['#f4b23e', '#4aa3ff', '#3fbf7f', '#d65ce6', '#ff8a5c', '#7fd6e6', '#c9e65c', '#ff6b9a', '#a58cff', '#e6c95c', '#5ce6b0', '#ffa3a3'];
 
+/** Cosmetic cartoon portraits, handed out in lobby order. They carry no game information. */
+export const PORTRAITS = ['powerpoint-pete', 'regina-budget', 'karen-q4', 'synergy-steve', 'crypto-craig', 'hr-horrigan', 'beanie-brad', 'deliverable-diane', 'slack-samantha', 'reply-all-raj', 'intern-ivy', 'chairman-chuck'];
+
+/** A player's portrait on a coloured disc, with their initials underneath in case the art is missing. */
 export function avatar(name: string, idx: number): string {
   const initials = name.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase();
-  return `<span class="avatar" style="background:${COLORS[idx % COLORS.length]}">${esc(initials)}</span>`;
+  const i = Math.max(0, idx);
+  return `<span class="avatar" style="background:${COLORS[i % COLORS.length]}">${esc(initials)}<img src="/art/portrait-${PORTRAITS[i % PORTRAITS.length]}.webp" alt="" onerror="this.remove()"></span>`;
 }
 
 export function hash(s: string): number {

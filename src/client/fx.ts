@@ -1,7 +1,7 @@
 /**
  * TV presentation effects: cinematic overlays, narrator voice and placeholder sound.
- * Narration uses pre-generated audio files when present (public/audio/<key>.mp3),
- * else the browser's built-in speech voice as a stand-in.
+ * Narration plays the recorded ElevenLabs clips in public/audio/ (see manifest.json there),
+ * and falls back to the browser's built-in speech voice for any line without a clip.
  */
 
 let audioCtx: AudioContext | null = null;
@@ -15,7 +15,7 @@ export function isMuted(): boolean {
 export function setMuted(m: boolean): void {
   muted = m;
   localStorage.setItem('mf-muted', m ? '1' : '0');
-  if (m) speechSynthesis?.cancel();
+  if (m) hush();
 }
 
 /** Browsers only allow sound after a click; call this from any host click. */
@@ -32,28 +32,69 @@ function pickVoice(): SpeechSynthesisVoice | null {
   return voice;
 }
 
-const audioCache = new Map<string, boolean>();
+let manifest: Promise<Record<string, string>> | null = null;
+let playing: HTMLAudioElement | null = null;
+let speakToken = 0;
 
-/** Speaks a narrator line. `clip` names a pre-generated file to prefer, if it exists. */
-export async function speak(text: string, clip?: string): Promise<void> {
-  if (muted || !text) return;
-  speechSynthesis?.cancel();
-  if (clip) {
-    const url = `/audio/${clip}.mp3`;
-    if (!audioCache.has(url)) audioCache.set(url, await fetch(url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false));
-    if (audioCache.get(url)) {
-      const a = new Audio(url);
-      void a.play().catch(() => undefined);
-      return;
-    }
+/** Clips that were actually recorded (public/audio/manifest.json, written by tools/gen-voice.ts). */
+function recorded(): Promise<Record<string, string>> {
+  manifest ??= fetch('/audio/manifest.json')
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}));
+  return manifest;
+}
+
+/** Stops whatever the narrator is saying. */
+export function hush(): void {
+  speakToken++;
+  playing?.pause();
+  playing = null;
+  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+}
+
+function playClip(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const a = new Audio(url);
+    playing = a;
+    a.onended = a.onerror = () => resolve();
+    a.play().catch(() => resolve());
+  });
+}
+
+function browserSay(text: string): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof speechSynthesis === 'undefined' || !text) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice();
+    if (v) u.voice = v;
+    u.rate = 1.02;
+    u.pitch = 0.95;
+    u.onend = u.onerror = () => resolve();
+    speechSynthesis.speak(u);
+  });
+}
+
+/** One thing for the narrator to say: on-screen text plus the recorded clip for it, if any. */
+export interface Say {
+  text: string;
+  clip?: string;
+}
+
+/**
+ * Speaks narrator lines one after another. Recorded clips are used when they exist;
+ * anything unrecorded falls back to the browser's built-in voice. A new call interrupts the last.
+ */
+export async function speak(...lines: Say[]): Promise<void> {
+  hush();
+  if (muted) return;
+  const token = speakToken;
+  const have = await recorded();
+  for (const l of lines) {
+    if (token !== speakToken || muted) return;
+    if (l.clip && have[l.clip]) await playClip(`/audio/${l.clip}.mp3`);
+    else await browserSay(l.text);
+    if (token === speakToken) await new Promise((r) => setTimeout(r, 250));
   }
-  if (typeof speechSynthesis === 'undefined') return;
-  const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice();
-  if (v) u.voice = v;
-  u.rate = 1.02;
-  u.pitch = 0.95;
-  speechSynthesis.speak(u);
 }
 
 type Sting = 'stamp' | 'night' | 'chime' | 'alarm' | 'whoosh' | 'fanfare' | 'glitch';
@@ -108,19 +149,19 @@ export function sting(kind: Sting): void {
 
 let cineTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** Shows a full-screen cinematic overlay for `ms` milliseconds. */
-export function cinematic(html: string, ms: number, cls = ''): void {
+/** Shows a full-screen cinematic overlay for `ms` milliseconds, optionally over a piece of art from public/art/. */
+export function cinematic(html: string, ms: number, cls = '', art = ''): void {
   let el = document.getElementById('cine');
   if (!el) {
     el = document.createElement('div');
     el.id = 'cine';
     document.body.appendChild(el);
   }
-  el.className = `cine show ${cls}`;
-  el.innerHTML = html;
+  el.className = `cine show ${cls} ${art ? 'has-art' : ''}`;
+  el.innerHTML = `${art ? `<div class="art" style="background-image:url(/art/${art}.webp)"></div><div class="shade"></div>` : ''}<div class="cine-body">${html}</div>`;
   if (cineTimer) clearTimeout(cineTimer);
   cineTimer = setTimeout(() => {
-    el!.className = `cine hide ${cls}`;
+    el!.className = `cine hide ${cls} ${art ? 'has-art' : ''}`;
   }, ms);
 }
 
