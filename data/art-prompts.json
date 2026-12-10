@@ -1,0 +1,20 @@
+{
+  "style": "Stylized cartoon art for an adult party game called Mandatory Fun: Corporate Hell. Match the reference images exactly: thick clean outlines, exaggerated office-worker caricatures, glossy cel shading, dark navy and charcoal luxury corporate resort at night with neon red, amber and blue accents. Funny, not gory. No text, no logos, no watermarks.",
+  "references": [
+    "design/handoff/selected_cartoon/01_lobby.png",
+    "design/handoff/selected_cartoon/03_morning.png"
+  ],
+  "items": [
+    { "id": "portrait-powerpoint-pete", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered, facing camera: PowerPoint Pete, a smug middle-aged presenter in a blazer holding a clicker, laser-pointer gleam in his eye." },
+    { "id": "portrait-regina-budget", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Regina Budget, a sharp finance director with red bob haircut, reading glasses on a chain, clutching a calculator like a weapon." },
+    { "id": "portrait-karen-q4", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Karen Q4, a relentlessly cheerful sales manager with blonde blowout, headset mic, and a quota chart reflected in her eyes." },
+    { "id": "portrait-synergy-steve", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Synergy Steve, a buzzword-spewing consultant with slicked hair, vest, and thumbs up." },
+    { "id": "portrait-crypto-craig", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: Crypto Craig, a twitchy founder in sunglasses indoors, hoodie under a sport coat, phone showing a crashing chart." },
+    { "id": "portrait-hr-horrigan", "size": "1024x1024", "transparent": true, "prompt": "Head-and-shoulders portrait, centered: HR Horrigan, a too-calm HR partner with a soothing smile, lanyard, and a clipboard of incident forms." },
+    { "id": "bg-night-corridor", "size": "1536x1024", "prompt": "Wide background, no people: a luxury resort hotel corridor at night, conference banners, an office printer glowing green at the end, ominous moonlight." },
+    { "id": "bg-morning-terrace", "size": "1536x1024", "prompt": "Wide background, no people: sunrise over a luxury resort terrace set up for a corporate breakfast, a knocked-over coffee cup and a dropped lanyard as the only sign of trouble." },
+    { "id": "scene-offboarded-1", "size": "1536x1024", "prompt": "Comedic crime scene, no blood: a chalk outline on a boardroom floor beside a laptop showing a slide titled with a pie chart, spilled cold brew, a single sneaker." },
+    { "id": "splash-spies-win", "size": "1536x1024", "prompt": "Villainous corporate spies in sharp suits and sunglasses toasting champagne in a glass boardroom while the old org chart burns on a screen behind them." },
+    { "id": "splash-employees-win", "size": "1536x1024", "prompt": "Exhausted but triumphant office workers cheering in a resort ballroom under falling confetti, a 'trust fall' gone right." }
+  ]
+}
