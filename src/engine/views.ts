@@ -35,6 +35,7 @@ export interface PublicView {
   seekerWinners: string[];
   /** Full log, only after the game ends. */
   endLog: string[] | null;
+  awards: { title: string; name: string; why: string }[] | null;
 }
 
 export interface PlayerView {
@@ -95,7 +96,29 @@ export function publicView(s: GameState): PublicView {
     winner: s.winner,
     seekerWinners: s.seekerWinners,
     endLog: ended ? s.log.map((l) => `Day ${l.day}: ${l.text}`) : null,
+    awards: ended ? awards(s) : null,
   };
+}
+
+/** Funny awards from recorded facts only (never from unrecorded talk). */
+function awards(s: GameState): { title: string; name: string; why: string }[] {
+  const out: { title: string; name: string; why: string }[] = [];
+  const received: Record<string, number> = {};
+  for (const v of s.voteHistory) for (const [id, n] of Object.entries(v.totals)) received[id] = (received[id] ?? 0) + n;
+  const innocents = s.players.filter((p) => !isSpy(p) && received[p.id]);
+  innocents.sort((a, b) => received[b.id] - received[a.id]);
+  if (innocents[0]) out.push({ title: 'Most Suspicious Innocent', name: innocents[0].name, why: `${received[innocents[0].id]} votes against them, all of them wrong.` });
+  const fall = s.voteHistory.map((v) => (v.eliminated ? getPlayer(s, v.eliminated)! : null)).find((p) => p && !isSpy(p) && p.role !== 'seeker');
+  if (fall) out.push({ title: 'The Fall Guy', name: fall.name, why: 'First honest employee the group voted out.' });
+  const spies = s.players.filter(isSpy);
+  const survivor = spies.find((p) => p.alive);
+  if (survivor) out.push({ title: 'Most Likely to Be Promoted After This', name: survivor.name, why: 'A Spy who made it to the end.' });
+  const caughtLast = spies.filter((p) => p.out?.how === 'voted').sort((a, b) => (b.out!.day - a.out!.day))[0];
+  if (!survivor && caughtLast) out.push({ title: 'Workplace Menace', name: caughtLast.name, why: 'The last Spy standing, until the vote.' });
+  for (const id of s.seekerWinners) out.push({ title: 'Severance Package', name: getPlayer(s, id)!.name, why: 'Got fired on purpose. Paid in full.' });
+  const quiet = s.players.filter((p) => !received[p.id] && p.alive);
+  if (quiet.length) out.push({ title: 'Quietest Threat', name: quiet[0].name, why: 'Not a single vote against them all game.' });
+  return out;
 }
 
 export function playerView(s: GameState, id: string): PlayerView | null {

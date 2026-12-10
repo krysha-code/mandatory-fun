@@ -94,6 +94,7 @@ export function createGame(roster: { id: string; name: string }[], opts: NewGame
     tiebreakIds: [],
     morning: null,
     lastVote: null,
+    voteHistory: [],
     notes: {},
     log: [],
     winner: null,
@@ -494,6 +495,7 @@ export function advance(s: GameState): void {
       }
       applyElimination(s, r);
       s.lastVote = r;
+      s.voteHistory.push(r);
       s.phase = 'results';
       return;
     }
@@ -505,6 +507,7 @@ export function advance(s: GameState): void {
       }
       applyElimination(s, r);
       s.lastVote = r;
+      s.voteHistory.push(r);
       s.phase = 'results';
       return;
     }
@@ -523,8 +526,9 @@ export function advance(s: GameState): void {
 }
 
 /** Fills in a random legal action for anyone who has not acted (used on timeout). */
-export function autofillNight(s: GameState): void {
+export function autofillNight(s: GameState, onlyIds?: Set<string>): void {
   for (const p of living(s)) {
+    if (onlyIds && !onlyIds.has(p.id)) continue;
     for (const task of nightTasks(s, p.id)) {
       const others = living(s).filter((o) => o.id !== p.id);
       const nonSpies = others.filter((o) => !isSpy(o));

@@ -1,0 +1,43 @@
+# Mandatory Fun v2 rules (approved Dec 10, 2026)
+
+Source of truth for the first playable build. Where this differs from `handoff/GAME_DESIGN_V1.md`,
+this wins. Full reasoning: https://claude.ai/artifact/Tf29Kyp1YQbh7Mw8mB2R8D
+
+## Players and roles
+6 to 12 players. Presets live in `data/balance.json`; roles and wording in `data/roles.json`.
+
+| Role | Side | Night ability |
+| --- | --- | --- |
+| Employee | Employees | None (answers a joke survey so every phone looks busy) |
+| Internal Auditor | Employees | Audit one player: Spy / Not a Spy / Perjury. Framed players read Spy. |
+| HR Business Partner | Employees | Protect one player from Offboarding. Not the same player twice in a row; self once. |
+| IT Admin | Employees | Pull logs: who a player targeted tonight |
+| Corporate Spy | Spies | Vote on the team action: Offboard, Frame or Calendar Outage |
+| Blackmailer | Spies | Votes on the team action; also puts one player under NDA (buzzwords only) |
+| Severance Seeker | Neutral | Wins alone if voted out by day; game continues |
+
+## Round
+1. **Night.** Everyone taps their phone. Night 1 is Orientation: no Offboarding. Spy action is a plurality
+   vote; ties go to the rotating Spy Lead. Spies see each other's picks live. Offboarding resolves first:
+   the victim's own action fails that night.
+2. **Morning.** Death (with euphemism), save, outage and NDA announced. Private results go to phones.
+3. **Discussion.** 180 s minus 15 s per player gone (min 90 s); 60 s after a Calendar Outage.
+   Sworn Statements: once per game, any time by day, shown on the TV.
+4. **Vote.** One step. Tap a player or Abstain. Plurality with at least 2 votes eliminates.
+   Framed players carry 1 hidden extra vote if anyone voted for them.
+5. **Tiebreak.** Tied players get 20 s each, then a revote among them. A second tie: no elimination.
+6. **Results.** Totals, one random leaked ballot (Survey Leak), then the eliminated player's side
+   (host can choose full role or nothing).
+
+## Ghosts
+Eliminated players may keep talking, still win or lose with their side, and get one Severance Vote
+to spend in any later vote.
+
+## Winning
+Employees: every Spy is out. Spies: living Spies are at least as many as everyone else alive.
+Checked after each night and each vote.
+
+## Balance status
+Bot simulator results (crude bots, Dec 10, 2026): 6, 9, 10, 11 players in the 40 to 55% Spy-win range;
+7 players about 36% (Employees favored); 8 and 12 players about 55 to 59% (Spies favored).
+Retune with real playtests.

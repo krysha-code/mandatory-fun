@@ -137,6 +137,8 @@ export interface GameState {
   tiebreakIds: string[];
   morning: MorningReport | null;
   lastVote: VoteResult | null;
+  /** Every finished vote, for the end-of-game recap and awards. */
+  voteHistory: VoteResult[];
   notes: Record<string, PrivateNote[]>;
   log: LogEntry[];
   winner: Winner | null;

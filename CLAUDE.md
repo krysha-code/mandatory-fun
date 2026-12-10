@@ -5,11 +5,13 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 
 ## Technology Stack
 
-- **Engine**: [CHOOSE: Web / Godot 4 / Unity / Unreal Engine 5]
-- **Language**: [CHOOSE: TypeScript / GDScript / C# / C++ / Blueprint]
+- **Engine**: Web (no game engine; DOM UI)
+- **Language**: TypeScript (Node 22+, tsx, esbuild, ws)
 - **Version Control**: Git with trunk-based development
-- **Build System**: [SPECIFY after choosing engine]
-- **Asset Pipeline**: [SPECIFY after choosing engine]
+- **Build System**: npm scripts (see README.md)
+- **Asset Pipeline**: none yet (placeholder UI; art from design/handoff/selected_cartoon)
+
+> **Game**: Mandatory Fun: Corporate Hell. Rules source of truth: `design/v2-rules.md`. The rules engine in `src/engine/` owns all game truth; tune balance in `data/`, not code.
 
 > **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
 > dedicated sub-specialists. Use the set matching your engine.
