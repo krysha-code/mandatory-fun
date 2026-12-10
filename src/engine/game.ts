@@ -1,0 +1,562 @@
+/**
+ * Mandatory Fun rules engine (v2 rules, Dec 2026).
+ * Pure game logic: no timers, no networking. The server calls submit() and advance().
+ * All randomness goes through the seeded RNG in state, so a seed replays a game exactly.
+ */
+import { nextInt, pick, shuffle } from './rng.ts';
+import {
+  ALL_ROLES,
+  ROLE_FACTION,
+  type Ballot,
+  type Faction,
+  type GameState,
+  type Intent,
+  type NightSubmissions,
+  type Player,
+  type Preset,
+  type Result,
+  type RevealMode,
+  type Role,
+  type Settings,
+  type SpyBallot,
+  type Timers,
+  type RulesConfig,
+  type VoteResult,
+} from './types.ts';
+
+export interface BalanceData {
+  minPlayers: number;
+  maxPlayers: number;
+  presets: Record<string, Preset>;
+  timers: Timers;
+  rules: RulesConfig;
+}
+
+export interface NewGameOptions {
+  seed: number;
+  balance: BalanceData;
+  reveal?: RevealMode;
+  /** Override the preset for this player count (host custom setup, tests). */
+  preset?: Preset;
+}
+
+const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+const fail = (error: string): Result<never> => ({ ok: false, error });
+
+function emptyNight(): NightSubmissions {
+  return { spy: {}, silence: {}, audit: {}, protect: {}, logs: {}, survey: {} };
+}
+
+export const factionOf = (role: Role): Faction => ROLE_FACTION[role];
+export const isSpy = (p: Player): boolean => ROLE_FACTION[p.role] === 'spies';
+
+export function getPlayer(s: GameState, id: string): Player | undefined {
+  return s.players.find((p) => p.id === id);
+}
+
+export function living(s: GameState): Player[] {
+  return s.players.filter((p) => p.alive);
+}
+
+export function livingSpies(s: GameState): Player[] {
+  return s.players.filter((p) => p.alive && isSpy(p));
+}
+
+/** Creates a game with roles dealt at random. Night 1 starts immediately. */
+export function createGame(roster: { id: string; name: string }[], opts: NewGameOptions): GameState {
+  const n = roster.length;
+  const { balance } = opts;
+  if (n < balance.minPlayers || n > balance.maxPlayers) {
+    throw new Error(`Player count ${n} is outside ${balance.minPlayers}-${balance.maxPlayers}`);
+  }
+  const preset = opts.preset ?? balance.presets[String(n)];
+  if (!preset) throw new Error(`No preset for ${n} players`);
+  const deck: Role[] = [];
+  for (const role of ALL_ROLES) for (let i = 0; i < (preset[role] ?? 0); i++) deck.push(role);
+  if (deck.length !== n) throw new Error(`Preset for ${n} players deals ${deck.length} roles`);
+
+  const settings: Settings = {
+    reveal: opts.reveal ?? balance.rules.defaultReveal,
+    timers: balance.timers,
+    rules: balance.rules,
+  };
+  const s: GameState = {
+    seed: opts.seed,
+    rng: opts.seed | 0,
+    settings,
+    players: [],
+    phase: 'night',
+    day: 1,
+    night: emptyNight(),
+    dayEffects: { framed: [], outage: false, silenced: null },
+    framedTonight: [],
+    ballots: {},
+    tiebreakIds: [],
+    morning: null,
+    lastVote: null,
+    notes: {},
+    log: [],
+    winner: null,
+    seekerWinners: [],
+    spyLeadIndex: 0,
+  };
+  const roles = shuffle(s, deck);
+  s.players = roster.map((r, i) => ({
+    id: r.id,
+    name: r.name,
+    role: roles[i],
+    alive: true,
+    sworn: null,
+    severanceVoteUsed: false,
+    hrSelfUsed: false,
+    hrLastTarget: null,
+    out: null,
+  }));
+  for (const p of s.players) s.notes[p.id] = [];
+  const spies = s.players.filter(isSpy);
+  for (const p of spies) {
+    const mates = spies.filter((m) => m.id !== p.id).map((m) => m.name);
+    addNote(s, p.id, 'spy', mates.length ? `Your fellow Spies: ${mates.join(', ')}.` : 'You are the only Spy. Good luck.');
+  }
+  log(s, `Roles dealt: ${s.players.map((p) => `${p.name}=${p.role}`).join(', ')}`, true);
+  log(s, 'Orientation night begins.');
+  return s;
+}
+
+function addNote(s: GameState, id: string, kind: 'audit' | 'logs' | 'protect' | 'spy' | 'info', text: string): void {
+  (s.notes[id] ??= []).push({ day: s.day, kind, text });
+}
+
+function log(s: GameState, text: string, secret = false): void {
+  s.log.push({ day: s.day, phase: s.phase, text, secret });
+}
+
+/** What a player still has to do this night (empty when done or not alive). */
+export function nightTasks(s: GameState, id: string): Intent['type'][] {
+  const p = getPlayer(s, id);
+  if (!p || !p.alive || s.phase !== 'night') return [];
+  const n = s.night;
+  const todo: Intent['type'][] = [];
+  switch (p.role) {
+    case 'spy':
+      if (!n.spy[id]) todo.push('spy');
+      break;
+    case 'blackmailer':
+      if (!n.spy[id]) todo.push('spy');
+      if (!n.silence[id]) todo.push('silence');
+      break;
+    case 'auditor':
+      if (!n.audit[id]) todo.push('audit');
+      break;
+    case 'hr':
+      if (!n.protect[id]) todo.push('protect');
+      break;
+    case 'it':
+      if (!n.logs[id]) todo.push('logs');
+      break;
+    default:
+      if (!n.survey[id]) todo.push('survey');
+  }
+  return todo;
+}
+
+/** True when every living player has finished their night tasks. */
+export function nightComplete(s: GameState): boolean {
+  return living(s).every((p) => nightTasks(s, p.id).length === 0);
+}
+
+/** True when every living player has cast a ballot in the current vote. */
+export function votesComplete(s: GameState): boolean {
+  if (s.phase !== 'vote' && s.phase !== 'tiebreak') return false;
+  return living(s).every((p) => s.ballots[p.id]);
+}
+
+/** Validates and records one player's action. Never advances the phase. */
+export function submit(s: GameState, playerId: string, intent: Intent): Result {
+  const p = getPlayer(s, playerId);
+  if (!p) return fail('Unknown player');
+  if (s.phase === 'ended') return fail('The game is over');
+
+  if (intent.type === 'swear') {
+    if (!p.alive) return fail('Ghosts cannot file statements');
+    if (s.phase === 'night') return fail('Statements are filed by day');
+    if (p.sworn) return fail('You already filed your Sworn Statement');
+    if (!ALL_ROLES.includes(intent.role)) return fail('Unknown role');
+    p.sworn = intent.role;
+    log(s, `${p.name} filed a Sworn Statement: ${intent.role}.`);
+    return ok(undefined);
+  }
+
+  if (intent.type === 'vote') {
+    if (s.phase !== 'vote' && s.phase !== 'tiebreak') return fail('Voting is closed');
+    const severance = !p.alive;
+    if (severance && p.severanceVoteUsed) return fail('You already spent your Severance Vote');
+    if (intent.target !== null) {
+      const t = getPlayer(s, intent.target);
+      if (!t || !t.alive) return fail('Pick a living player');
+      if (t.id === p.id) return fail('You cannot vote for yourself');
+      if (s.phase === 'tiebreak' && !s.tiebreakIds.includes(t.id)) return fail('Pick one of the tied players');
+    }
+    s.ballots[p.id] = { voter: p.id, target: intent.target, severance };
+    return ok(undefined);
+  }
+
+  // Night actions.
+  if (s.phase !== 'night') return fail('That is a night action');
+  if (!p.alive) return fail('Ghosts have no night actions');
+  const target = 'target' in intent && intent.target ? getPlayer(s, intent.target) : undefined;
+  const needLivingTarget = (allowSelf: boolean): Result | null => {
+    if (!target || !target.alive) return fail('Pick a living player');
+    if (!allowSelf && target.id === p.id) return fail('Pick someone else');
+    return null;
+  };
+
+  switch (intent.type) {
+    case 'spy': {
+      if (!isSpy(p)) return fail('Only Spies vote on the Spy action');
+      if (intent.action === 'outage') {
+        s.night.spy[p.id] = { action: 'outage', target: null };
+        return ok(undefined);
+      }
+      if (intent.action === 'offboard' && s.day === 1 && s.settings.rules.noOffboardOnNightOne) {
+        return fail('Orientation night: no Offboarding yet');
+      }
+      const bad = needLivingTarget(false);
+      if (bad) return bad;
+      if (intent.action === 'offboard' && isSpy(target!)) return fail('You cannot Offboard a fellow Spy');
+      s.night.spy[p.id] = { action: intent.action, target: target!.id };
+      return ok(undefined);
+    }
+    case 'silence': {
+      if (p.role !== 'blackmailer') return fail('Only the Blackmailer does that');
+      const bad = needLivingTarget(false);
+      if (bad) return bad;
+      s.night.silence[p.id] = target!.id;
+      return ok(undefined);
+    }
+    case 'audit': {
+      if (p.role !== 'auditor') return fail('Only the Internal Auditor audits');
+      const bad = needLivingTarget(false);
+      if (bad) return bad;
+      s.night.audit[p.id] = target!.id;
+      return ok(undefined);
+    }
+    case 'protect': {
+      if (p.role !== 'hr') return fail('Only HR protects');
+      const bad = needLivingTarget(true);
+      if (bad) return bad;
+      if (target!.id === p.hrLastTarget) return fail('Not the same player two nights in a row');
+      if (target!.id === p.id && p.hrSelfUsed) return fail('You already protected yourself once');
+      s.night.protect[p.id] = target!.id;
+      return ok(undefined);
+    }
+    case 'logs': {
+      if (p.role !== 'it') return fail('Only IT pulls logs');
+      const bad = needLivingTarget(false);
+      if (bad) return bad;
+      s.night.logs[p.id] = target!.id;
+      return ok(undefined);
+    }
+    case 'survey': {
+      s.night.survey[p.id] = String(intent.answer).slice(0, 40);
+      return ok(undefined);
+    }
+  }
+  return fail('Unknown action');
+}
+
+/** The Spy team's decision: plurality, ties broken by the rotating Spy Lead. */
+export function decideSpyAction(s: GameState): SpyBallot | null {
+  const spies = livingSpies(s);
+  const ballots = spies.map((p) => s.night.spy[p.id]).filter((b): b is SpyBallot => !!b);
+  if (ballots.length === 0) return null;
+  const key = (b: SpyBallot) => `${b.action}|${b.target ?? ''}`;
+  const counts = new Map<string, number>();
+  for (const b of ballots) counts.set(key(b), (counts.get(key(b)) ?? 0) + 1);
+  const max = Math.max(...counts.values());
+  const tied = [...counts.entries()].filter(([, c]) => c === max).map(([k]) => k);
+  let chosen = tied[0];
+  if (tied.length > 1) {
+    const lead = spies[s.spyLeadIndex % spies.length];
+    const leadBallot = s.night.spy[lead.id];
+    if (leadBallot && tied.includes(key(leadBallot))) chosen = key(leadBallot);
+  }
+  const [action, target] = chosen.split('|');
+  return { action: action as SpyBallot['action'], target: target || null };
+}
+
+/** Who a player targeted tonight, for the IT Admin's logs. */
+function tonightTargets(s: GameState, p: Player): string[] {
+  const n = s.night;
+  const ids: (string | null | undefined)[] = [];
+  switch (p.role) {
+    case 'spy':
+      ids.push(n.spy[p.id]?.target);
+      break;
+    case 'blackmailer':
+      ids.push(n.spy[p.id]?.target, n.silence[p.id]);
+      break;
+    case 'auditor':
+      ids.push(n.audit[p.id]);
+      break;
+    case 'hr':
+      ids.push(n.protect[p.id]);
+      break;
+    case 'it':
+      ids.push(n.logs[p.id]);
+      break;
+  }
+  return [...new Set(ids.filter((x): x is string => !!x))];
+}
+
+function resolveNight(s: GameState): void {
+  const decision = decideSpyAction(s);
+  const nm = (id: string | null | undefined) => (id ? getPlayer(s, id)?.name ?? '?' : 'nobody');
+  s.framedTonight = [];
+  let offboardTarget: string | null = null;
+  let outage = false;
+  if (decision) {
+    log(s, `Spies chose ${decision.action}${decision.target ? ` on ${nm(decision.target)}` : ''}.`, true);
+    if (decision.action === 'frame' && decision.target) s.framedTonight.push(decision.target);
+    if (decision.action === 'outage') outage = true;
+    if (decision.action === 'offboard') offboardTarget = decision.target;
+  }
+
+  // HR protection.
+  const protectedIds = new Set<string>();
+  for (const hr of living(s).filter((p) => p.role === 'hr')) {
+    const t = s.night.protect[hr.id];
+    if (t) {
+      protectedIds.add(t);
+      if (t === hr.id) hr.hrSelfUsed = true;
+    }
+    hr.hrLastTarget = t ?? null;
+  }
+
+  // Offboarding happens first: the victim's own action fails.
+  let offboarded: string | null = null;
+  let protectedSave = false;
+  if (offboardTarget) {
+    if (protectedIds.has(offboardTarget)) {
+      protectedSave = true;
+      log(s, `HR protected ${nm(offboardTarget)} from Offboarding.`, true);
+      for (const hr of living(s).filter((p) => p.role === 'hr')) {
+        if (s.night.protect[hr.id] === offboardTarget) addNote(s, hr.id, 'protect', `You saved ${nm(offboardTarget)} tonight. HR is calling it a culture win.`);
+      }
+    } else {
+      const victim = getPlayer(s, offboardTarget)!;
+      victim.alive = false;
+      victim.out = { how: 'offboarded', day: s.day };
+      offboarded = victim.id;
+      log(s, `${victim.name} was Offboarded.`);
+    }
+  }
+
+  // Silence (Blackmailer).
+  let silenced: string | null = null;
+  for (const bm of living(s).filter((p) => p.role === 'blackmailer')) {
+    const t = s.night.silence[bm.id];
+    if (t && getPlayer(s, t)?.alive) silenced = t;
+  }
+
+  // Audits.
+  for (const aud of living(s).filter((p) => p.role === 'auditor')) {
+    const t = s.night.audit[aud.id];
+    const tp = t ? getPlayer(s, t) : undefined;
+    if (!tp) continue;
+    let verdict: string;
+    if (isSpy(tp) || s.framedTonight.includes(tp.id)) verdict = 'SPY';
+    else if (tp.sworn && tp.sworn !== tp.role) verdict = 'PERJURY (their Sworn Statement is false)';
+    else verdict = 'NOT A SPY';
+    addNote(s, aud.id, 'audit', `Audit of ${tp.name}: ${verdict}.`);
+  }
+
+  // IT logs.
+  for (const it of living(s).filter((p) => p.role === 'it')) {
+    const t = s.night.logs[it.id];
+    const tp = t ? getPlayer(s, t) : undefined;
+    if (!tp) continue;
+    const targets = tonightTargets(s, tp).map(nm);
+    addNote(s, it.id, 'logs', targets.length ? `Logs for ${tp.name}: they targeted ${targets.join(' and ')}.` : `Logs for ${tp.name}: no activity.`);
+  }
+
+  s.dayEffects = { framed: [...s.framedTonight], outage, silenced };
+  s.morning = { day: s.day, offboarded, protectedSave, outage, silenced };
+  s.spyLeadIndex++;
+  s.night = emptyNight();
+}
+
+/** Current discussion length in seconds, after eliminations and outages. */
+export function discussionSeconds(s: GameState): number {
+  const t = s.settings.timers;
+  if (s.dayEffects.outage) return t.outageDiscussionSeconds;
+  const gone = s.players.filter((p) => !p.alive).length;
+  return Math.max(t.discussionMinSeconds, t.discussionSeconds - gone * t.discussionPerEliminationSeconds);
+}
+
+function reveal(s: GameState, p: Player): VoteResult['revealed'] {
+  if (s.settings.reveal === 'none') return null;
+  if (s.settings.reveal === 'faction') return { faction: factionOf(p.role) };
+  return { faction: factionOf(p.role), role: p.role };
+}
+
+function tally(s: GameState, candidates: string[] | null): VoteResult {
+  const ballots = Object.values(s.ballots);
+  const totals: Record<string, number> = {};
+  let abstains = 0;
+  for (const b of ballots) {
+    if (b.severance) {
+      const ghost = getPlayer(s, b.voter);
+      if (ghost) ghost.severanceVoteUsed = true;
+    }
+    if (b.target === null) abstains++;
+    else totals[b.target] = (totals[b.target] ?? 0) + 1;
+  }
+  // Framed players carry hidden extra votes (only if someone actually voted for them).
+  for (const f of s.dayEffects.framed) {
+    if (totals[f] && (!candidates || candidates.includes(f))) totals[f] += s.settings.rules.frameExtraVotes;
+  }
+  const leaksPool = ballots.filter((b) => b.target !== null);
+  const leaks: Ballot[] = [];
+  const pool = leaksPool.length ? leaksPool.slice() : ballots.slice();
+  for (let i = 0; i < s.settings.rules.surveyLeaksPerVote && pool.length; i++) {
+    leaks.push(pool.splice(nextInt(s, pool.length), 1)[0]);
+  }
+  const max = Math.max(0, ...Object.values(totals));
+  const top = Object.keys(totals).filter((id) => totals[id] === max);
+  return {
+    day: s.day,
+    totals,
+    abstains,
+    tiedIds: max > 0 && top.length > 1 ? top : [],
+    eliminated: max >= s.settings.rules.minVotesToEliminate && top.length === 1 ? top[0] : null,
+    leaks,
+    revealed: null,
+    seekerWin: false,
+    noElimination: max < s.settings.rules.minVotesToEliminate ? 'too_few_votes' : null,
+  };
+}
+
+function applyElimination(s: GameState, r: VoteResult): void {
+  if (!r.eliminated) return;
+  const p = getPlayer(s, r.eliminated)!;
+  p.alive = false;
+  p.out = { how: 'voted', day: s.day };
+  r.revealed = reveal(s, p);
+  if (p.role === 'seeker') {
+    r.seekerWin = true;
+    s.seekerWinners.push(p.id);
+    log(s, `${p.name} was voted out and collected the severance package.`);
+  } else {
+    log(s, `${p.name} was voted out.`);
+  }
+}
+
+/** Checks the win conditions; sets winner and phase when the game is over. */
+export function checkWin(s: GameState): boolean {
+  const spies = livingSpies(s).length;
+  const others = living(s).length - spies;
+  if (spies === 0) s.winner = 'employees';
+  else if (spies >= others) s.winner = 'spies';
+  if (s.winner) {
+    s.phase = 'ended';
+    log(s, s.winner === 'employees' ? 'Employees win.' : 'Spies win.');
+    return true;
+  }
+  return false;
+}
+
+/** Ends the current phase with whatever was submitted and moves to the next one. */
+export function advance(s: GameState): void {
+  switch (s.phase) {
+    case 'night':
+      resolveNight(s);
+      if (checkWin(s)) return;
+      s.phase = 'morning';
+      return;
+    case 'morning':
+      s.phase = 'discussion';
+      return;
+    case 'discussion':
+      s.ballots = {};
+      s.tiebreakIds = [];
+      s.phase = 'vote';
+      return;
+    case 'vote': {
+      const r = tally(s, null);
+      if (r.tiedIds.length > 1) {
+        s.tiebreakIds = r.tiedIds;
+        s.lastVote = r;
+        s.ballots = {};
+        s.phase = 'tiebreak';
+        log(s, `Tie between ${r.tiedIds.map((id) => getPlayer(s, id)!.name).join(' and ')}.`);
+        return;
+      }
+      applyElimination(s, r);
+      s.lastVote = r;
+      s.phase = 'results';
+      return;
+    }
+    case 'tiebreak': {
+      const r = tally(s, s.tiebreakIds);
+      if (r.tiedIds.length > 1 || (!r.eliminated && !r.noElimination)) {
+        r.eliminated = null;
+        r.noElimination = 'second_tie';
+      }
+      applyElimination(s, r);
+      s.lastVote = r;
+      s.phase = 'results';
+      return;
+    }
+    case 'results':
+      if (checkWin(s)) return;
+      s.day++;
+      s.dayEffects = { framed: [], outage: false, silenced: null };
+      s.morning = null;
+      s.ballots = {};
+      s.tiebreakIds = [];
+      s.phase = 'night';
+      return;
+    case 'ended':
+      return;
+  }
+}
+
+/** Fills in a random legal action for anyone who has not acted (used on timeout). */
+export function autofillNight(s: GameState): void {
+  for (const p of living(s)) {
+    for (const task of nightTasks(s, p.id)) {
+      const others = living(s).filter((o) => o.id !== p.id);
+      const nonSpies = others.filter((o) => !isSpy(o));
+      switch (task) {
+        case 'spy': {
+          // A Spy who timed out goes along with whatever a teammate picked, else Frames.
+          const mate = livingSpies(s).map((m) => s.night.spy[m.id]).find(Boolean);
+          if (mate) s.night.spy[p.id] = { ...mate };
+          else {
+            const t = pick(s, nonSpies);
+            if (t) s.night.spy[p.id] = { action: 'frame', target: t.id };
+          }
+          break;
+        }
+        case 'silence':
+          s.night.silence[p.id] = pick(s, others)?.id ?? p.id;
+          break;
+        case 'audit':
+        case 'logs': {
+          const t = pick(s, others);
+          if (t) s.night[task === 'audit' ? 'audit' : 'logs'][p.id] = t.id;
+          break;
+        }
+        case 'protect': {
+          const t = pick(s, living(s).filter((o) => o.id !== p.hrLastTarget && (o.id !== p.id || !p.hrSelfUsed)));
+          if (t) s.night.protect[p.id] = t.id;
+          break;
+        }
+        case 'survey':
+          s.night.survey[p.id] = 'no answer';
+          break;
+      }
+    }
+  }
+}

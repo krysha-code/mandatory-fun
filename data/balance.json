@@ -1,0 +1,89 @@
+{
+  "_note": "Presets tuned Dec 10, 2026 with `npm run sim` (crude bots). Retune after real playtests. Change here, not in code.",
+  "minPlayers": 6,
+  "maxPlayers": 12,
+  "presets": {
+    "6": {
+      "spy": 0,
+      "blackmailer": 1,
+      "auditor": 1,
+      "hr": 1,
+      "it": 0,
+      "seeker": 0,
+      "employee": 3
+    },
+    "7": {
+      "spy": 0,
+      "blackmailer": 1,
+      "auditor": 1,
+      "hr": 1,
+      "it": 0,
+      "seeker": 1,
+      "employee": 3
+    },
+    "8": {
+      "spy": 2,
+      "blackmailer": 0,
+      "auditor": 1,
+      "hr": 1,
+      "it": 1,
+      "seeker": 0,
+      "employee": 3
+    },
+    "9": {
+      "spy": 1,
+      "blackmailer": 1,
+      "auditor": 1,
+      "hr": 1,
+      "it": 1,
+      "seeker": 0,
+      "employee": 4
+    },
+    "10": {
+      "spy": 1,
+      "blackmailer": 1,
+      "auditor": 1,
+      "hr": 1,
+      "it": 1,
+      "seeker": 1,
+      "employee": 4
+    },
+    "11": {
+      "spy": 1,
+      "blackmailer": 1,
+      "auditor": 1,
+      "hr": 1,
+      "it": 0,
+      "seeker": 1,
+      "employee": 6
+    },
+    "12": {
+      "spy": 3,
+      "blackmailer": 0,
+      "auditor": 1,
+      "hr": 1,
+      "it": 1,
+      "seeker": 0,
+      "employee": 6
+    }
+  },
+  "timers": {
+    "nightSeconds": 45,
+    "morningSeconds": 20,
+    "discussionSeconds": 180,
+    "discussionPerEliminationSeconds": 15,
+    "discussionMinSeconds": 90,
+    "outageDiscussionSeconds": 60,
+    "voteSeconds": 30,
+    "tiebreakSpeechSeconds": 20,
+    "tiebreakVoteSeconds": 20,
+    "resultsSeconds": 15
+  },
+  "rules": {
+    "noOffboardOnNightOne": true,
+    "minVotesToEliminate": 2,
+    "frameExtraVotes": 1,
+    "surveyLeaksPerVote": 1,
+    "defaultReveal": "faction"
+  }
+}

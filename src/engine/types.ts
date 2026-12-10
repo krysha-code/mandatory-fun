@@ -1,0 +1,158 @@
+/** Core types for the Mandatory Fun rules engine. The engine owns all game truth. */
+
+export type Role = 'employee' | 'auditor' | 'hr' | 'it' | 'spy' | 'blackmailer' | 'seeker';
+export type Faction = 'employees' | 'spies' | 'neutral';
+export type SpyAction = 'offboard' | 'frame' | 'outage';
+export type RevealMode = 'faction' | 'role' | 'none';
+export type Phase = 'night' | 'morning' | 'discussion' | 'vote' | 'tiebreak' | 'results' | 'ended';
+export type Winner = 'employees' | 'spies';
+
+export const ROLE_FACTION: Record<Role, Faction> = {
+  employee: 'employees',
+  auditor: 'employees',
+  hr: 'employees',
+  it: 'employees',
+  spy: 'spies',
+  blackmailer: 'spies',
+  seeker: 'neutral',
+};
+
+export const ALL_ROLES: Role[] = ['employee', 'auditor', 'hr', 'it', 'spy', 'blackmailer', 'seeker'];
+
+/** Count of each role for one player count. */
+export type Preset = Record<Role, number>;
+
+export interface Timers {
+  nightSeconds: number;
+  morningSeconds: number;
+  discussionSeconds: number;
+  discussionPerEliminationSeconds: number;
+  discussionMinSeconds: number;
+  outageDiscussionSeconds: number;
+  voteSeconds: number;
+  tiebreakSpeechSeconds: number;
+  tiebreakVoteSeconds: number;
+  resultsSeconds: number;
+}
+
+export interface RulesConfig {
+  noOffboardOnNightOne: boolean;
+  minVotesToEliminate: number;
+  frameExtraVotes: number;
+  surveyLeaksPerVote: number;
+  defaultReveal: RevealMode;
+}
+
+export interface Settings {
+  reveal: RevealMode;
+  timers: Timers;
+  rules: RulesConfig;
+}
+
+export interface Player {
+  id: string;
+  name: string;
+  role: Role;
+  alive: boolean;
+  /** Role publicly sworn on a Sworn Statement, once per game. */
+  sworn: Role | null;
+  severanceVoteUsed: boolean;
+  hrSelfUsed: boolean;
+  hrLastTarget: string | null;
+  /** How the player left the game, if they did. */
+  out: null | { how: 'offboarded' | 'voted'; day: number };
+}
+
+/** A private result shown only on one player's phone. */
+export interface PrivateNote {
+  day: number;
+  text: string;
+  kind: 'audit' | 'logs' | 'protect' | 'spy' | 'info';
+}
+
+export interface SpyBallot {
+  action: SpyAction;
+  target: string | null;
+}
+
+export interface NightSubmissions {
+  spy: Record<string, SpyBallot>;
+  silence: Record<string, string>;
+  audit: Record<string, string>;
+  protect: Record<string, string>;
+  logs: Record<string, string>;
+  /** Players without a power answer a joke survey so every phone looks busy. */
+  survey: Record<string, string>;
+}
+
+export interface Ballot {
+  voter: string;
+  /** Player id, or null for Abstain. */
+  target: string | null;
+  severance: boolean;
+}
+
+export interface MorningReport {
+  day: number;
+  offboarded: string | null;
+  protectedSave: boolean;
+  outage: boolean;
+  silenced: string | null;
+}
+
+export interface VoteResult {
+  day: number;
+  totals: Record<string, number>;
+  abstains: number;
+  tiedIds: string[];
+  eliminated: string | null;
+  leaks: Ballot[];
+  /** What the TV may say about the eliminated player, per the reveal setting. */
+  revealed: null | { faction?: Faction; role?: Role };
+  seekerWin: boolean;
+  noElimination: 'too_few_votes' | 'second_tie' | null;
+}
+
+export interface LogEntry {
+  day: number;
+  phase: Phase;
+  text: string;
+  /** Only shown to everyone after the game ends. */
+  secret?: boolean;
+}
+
+export interface GameState {
+  seed: number;
+  rng: number;
+  settings: Settings;
+  players: Player[];
+  phase: Phase;
+  day: number;
+  night: NightSubmissions;
+  /** Effects decided at night that apply to the next day. */
+  dayEffects: { framed: string[]; outage: boolean; silenced: string | null };
+  /** Framed tonight: the Auditor reads them as Spy. */
+  framedTonight: string[];
+  ballots: Record<string, Ballot>;
+  tiebreakIds: string[];
+  morning: MorningReport | null;
+  lastVote: VoteResult | null;
+  notes: Record<string, PrivateNote[]>;
+  log: LogEntry[];
+  winner: Winner | null;
+  seekerWinners: string[];
+  /** Rotates each night; breaks Spy ballot ties. */
+  spyLeadIndex: number;
+}
+
+export type Intent =
+  | { type: 'spy'; action: SpyAction; target: string | null }
+  | { type: 'silence'; target: string }
+  | { type: 'audit'; target: string }
+  | { type: 'protect'; target: string }
+  | { type: 'logs'; target: string }
+  | { type: 'survey'; answer: string }
+  | { type: 'swear'; role: Role }
+  | { type: 'vote'; target: string | null };
+
+export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string };

@@ -1,0 +1,44 @@
+{
+  "employee": {
+    "name": "Employee", "faction": "employees",
+    "ability": "No night power. Talk, vote, and file a Sworn Statement if it helps.",
+    "goal": "Find and remove every Corporate Spy.",
+    "flavor": "You came for networking, free drinks and a tote bag. Now save the company."
+  },
+  "auditor": {
+    "name": "Internal Auditor", "faction": "employees",
+    "ability": "Each night, audit one player. You learn Spy, Not Spy, or Perjury (they lied on a Sworn Statement).",
+    "goal": "Find and remove every Corporate Spy.",
+    "flavor": "Follow the paper trail, the expense reports and the smell of panic."
+  },
+  "hr": {
+    "name": "HR Business Partner", "faction": "employees",
+    "ability": "Each night, protect one player from being Offboarded. Not the same player two nights in a row. Yourself once per game.",
+    "goal": "Find and remove every Corporate Spy.",
+    "flavor": "You cannot stop violence, but you can schedule a meeting about it."
+  },
+  "it": {
+    "name": "IT Admin", "faction": "employees",
+    "ability": "Each night, pull one player's logs. You learn who they targeted that night, if anyone.",
+    "goal": "Find and remove every Corporate Spy.",
+    "flavor": "Password resets, suspicious logins, deleted messages. You see everything."
+  },
+  "spy": {
+    "name": "Corporate Spy", "faction": "spies",
+    "ability": "Each night, vote with your fellow Spies: Offboard someone, Frame someone, or cause a Calendar Outage.",
+    "goal": "Reach as many living Spies as everyone else combined.",
+    "flavor": "You are not here for the retreat. You are here for the org chart."
+  },
+  "blackmailer": {
+    "name": "Blackmailer", "faction": "spies",
+    "ability": "Vote on the Spy action like any Spy. Also, each night, put one player under NDA: tomorrow they may only speak in corporate buzzwords.",
+    "goal": "Reach as many living Spies as everyone else combined.",
+    "flavor": "Every conversation is better when one person is terrified."
+  },
+  "seeker": {
+    "name": "Severance Seeker", "faction": "neutral",
+    "ability": "No night power. You win alone if the group votes you out. The game goes on without you.",
+    "goal": "Get voted out by day. Not Offboarded at night: that pays nothing.",
+    "flavor": "You have read the severance policy. Twice. It is generous."
+  }
+}
