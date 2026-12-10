@@ -2,7 +2,7 @@
 import { avatar, connect, esc, fmt, FACTION_LABEL, hash, line, loadData, secondsLeft, type Narration, type RoleInfo, type ServerState } from './common.ts';
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
-import { cinematic, confetti, isMuted, setMuted, speak, sting, unlockAudio } from './fx.ts';
+import { cinematic, confetti, isMuted, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
 
 const app = document.getElementById('app')!;
 let st: ServerState | null = null;
@@ -52,8 +52,11 @@ function header(): string {
   </header>`;
 }
 
+/** Roster layout class: the grid never needs more than three rows, so it always fits the TV. */
+const density = (n: number) => (n > 9 ? 'dense d4' : n > 6 ? 'dense' : '');
+
 function roster(g: PublicView): string {
-  return `<div class="grid">${g.players
+  return `<div class="grid ${density(g.players.length)}">${g.players
     .map((p) => {
       const tags = [
         p.sworn ? `<span class="tag sworn">Sworn: ${esc(roles[p.sworn].name)}</span>` : '',
@@ -92,12 +95,12 @@ function hostBar(): string {
 function lobby(): string {
   return `${header()}
   <div class="stage">
-    <div class="panel"><h2>Attendance is mandatory</h2>
+    <div class="panel hero"><img class="keyart" src="/art/splash-title.webp" alt="" onerror="this.remove()"><h2>Attendance is mandatory</h2>
       <p class="narr">${esc(line(narr, 'intro', hash(st!.code)))}</p>
       <p class="muted">On your phone, open <b>${esc(joinUrl())}</b> and enter code <b>${esc(st!.code)}</b>. ${st!.minPlayers} to ${st!.maxPlayers} players. Playing remotely? Share this screen on your call.</p>
     </div>
     <div class="panel"><h3>${st!.lobby.length} / ${st!.maxPlayers} employees checked in</h3>
-      <div class="grid">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${esc(p.name)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''}</div></div>`).join('')}</div>
+      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${esc(p.name)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''}</div></div>`).join('')}</div>
     </div>
   </div>${hostBar()}`;
 }
@@ -139,12 +142,12 @@ function morningText(g: PublicView, seed: number): string {
   const out: string[] = [];
   if (m.offboarded) {
     const p = g.players.find((x) => x.id === m.offboarded)!;
-    out.push(`<p class="narr">${esc(line(narr, 'offboarded', seed, { name: p.name }))}</p>`);
+    out.push(`<p class="narr"><b>${esc(p.name)}</b> has been offboarded. ${esc(line(narr, 'offboarded', seed))}</p>`);
     if (p.revealedFaction) out.push(`<p>They were ${p.revealedRole ? `the <b>${esc(roles[p.revealedRole].name)}</b>` : `<b>${FACTION_LABEL[p.revealedFaction]}</b> side`}.</p>`);
   } else if (m.protectedSave) out.push(`<p class="narr">${esc(line(narr, 'saved', seed))}</p>`);
   else out.push(`<p class="narr">${esc(line(narr, 'quiet', seed))}</p>`);
   if (m.outage) out.push(`<p class="narr">${esc(line(narr, 'outage', seed))}</p>`);
-  if (m.silenced) out.push(`<p class="narr">${esc(line(narr, 'silenced', seed, { name: nameOf(g, m.silenced) }))}</p>`);
+  if (m.silenced) out.push(`<p class="narr"><b>${esc(nameOf(g, m.silenced))}</b> is under NDA. ${esc(line(narr, 'silenced', seed))}</p>`);
   return out.join('');
 }
 
@@ -154,14 +157,14 @@ function results(g: PublicView, seed: number): string {
   const totals = Object.entries(v.totals).sort((a, b) => b[1] - a[1]);
   const out = v.eliminated ? g.players.find((p) => p.id === v.eliminated)! : null;
   let head = '';
-  if (out && v.seekerWin) head = line(narr, 'seeker', seed, { name: out.name });
-  else if (out) head = `${out.name} has been let go.`;
+  if (out && v.seekerWin) head = line(narr, 'seeker', seed);
+  else if (out) head = line(narr, 'fired', seed);
   else head = line(narr, v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew', seed);
   const reveal = out && v.revealed ? `<p>They were ${v.revealed.role ? `the <b>${esc(roles[v.revealed.role].name)}</b>` : `on the <b>${FACTION_LABEL[v.revealed.faction!]}</b> side`}.</p>` : '';
   const leaks = v.leaks
-    .map((b) => `<div class="leak">${esc(line(narr, 'leak', seed, { voter: nameOf(g, b.voter), target: b.target ? nameOf(g, b.target) : 'Abstain' }))}</div>`)
+    .map((b) => `<div class="leak"><b>SURVEY LEAK:</b> ${esc(nameOf(g, b.voter))} voted for ${esc(b.target ? nameOf(g, b.target) : 'Abstain')}. <span class="muted">${esc(line(narr, 'leak', seed))}</span></div>`)
     .join('');
-  return `<div class="panel ${out ? 'death' : ''}"><h2>Results</h2><p class="narr">${esc(head)}</p>${reveal}
+  return `<div class="panel ${out ? 'death' : ''}"><h2>Results</h2><p class="narr">${out ? `<b>${esc(out.name)}</b> has been let go. ` : ''}${esc(head)}</p>${reveal}
     <p>${totals.map(([id, n]) => `${esc(nameOf(g, id))}: <b>${n}</b>`).join(' &nbsp; ')} ${v.abstains ? `&nbsp; Abstain: ${v.abstains}` : ''}</p>${leaks}</div>`;
 }
 
@@ -173,10 +176,24 @@ function ended(g: PublicView, seed: number): string {
     <details><summary class="muted">What really happened</summary><p class="muted" style="font-size:.6em">${(g.endLog ?? []).map(esc).join('<br>')}</p></details></div>`;
 }
 
+/** Shrinks a panel's text until everything in it fits: a TV cannot scroll. */
+function fit(): void {
+  app.querySelectorAll<HTMLElement>('.stage > .panel').forEach((el) => {
+    let scale = 1;
+    el.style.fontSize = '';
+    while (el.scrollHeight > el.clientHeight + 1 && scale > 0.5) {
+      scale -= 0.04;
+      el.style.fontSize = `${scale}em`;
+    }
+  });
+}
+window.addEventListener('resize', fit);
+
 function render(): void {
   if (!st || !roles) return;
   const g = st.game;
   document.body.classList.toggle('night', g?.phase === 'night');
+  document.body.dataset.scene = !g ? 'lobby' : g.phase === 'ended' ? `ended-${g.winner}` : g.phase === 'night' || g.phase === 'morning' ? g.phase : 'boardroom';
   if (!g) {
     app.innerHTML = lobby();
   } else {
@@ -186,11 +203,16 @@ function render(): void {
     b.onclick = () => {
       unlockAudio();
       const what = b.dataset.do!;
+      if (!st!.game && !welcomed && what !== 'start' && what !== 'mute') {
+        welcomed = true;
+        void speak(nl('intro', hash(st!.code)));
+      }
       if (what === 'bots') send({ t: 'bots', count: 1 });
       else if (what === 'mute') (setMuted(!isMuted()), render());
       else send({ t: what });
     };
   });
+  fit();
   const sel = app.querySelector<HTMLSelectElement>('#reveal');
   if (sel) sel.onchange = () => send({ t: 'reveal', reveal: sel.value });
 }
@@ -219,18 +241,20 @@ function kpis(g: PublicView): string {
   return `<div class="kpis">
     <div class="kpi-tile"><span>Headcount</span><b>${alive} / ${g.players.length}</b></div>
     <div class="kpi-tile down"><span>Trust index</span><b>${trust}%</b></div>
-    <div class="kpi-tile"><span>Meetings that could have been emails</span><b>${meetings}</b></div></div>`;
+    <div class="kpi-tile"><span>Pointless meetings</span><b>${meetings}</b></div></div>`;
 }
 
 let lastBeat = '';
+/** The welcome line plays once, on the host's first click (browsers block sound before a click). */
+let welcomed = false;
 
-/** Index-stable narration line plus its audio clip key. */
-function nl(key: string, seed: number, vars: Record<string, string> = {}): { text: string; clip?: string } {
+/** Index-stable narration line plus the id of its recorded clip. */
+function nl(key: string, seed: number): Say {
   const list = narr[key] ?? [''];
-  const i = Math.abs(seed) % list.length;
-  const text = line(narr, key, seed, vars);
-  return { text, clip: list[i].includes('{') ? undefined : `${key}-${i}` };
+  return { text: line(narr, key, seed), clip: `${key}-${Math.abs(seed) % list.length}` };
 }
+
+const DEATH_SCENES = 4;
 
 /** Plays the cinematic and narration for each new story beat. */
 function present(): void {
@@ -244,18 +268,20 @@ function present(): void {
   switch (g.phase) {
     case 'night': {
       const l = nl(g.day === 1 ? 'orientation' : 'night', seed);
-      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>AGENDA ITEM ${g.day}</div><div class="title">Night ${g.day}</div><p class="sub">${esc(l.text)}</p></div>`, 5000, 'night');
+      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>AGENDA ITEM ${g.day}</div><div class="title">Night ${g.day}</div><p class="sub">${esc(l.text)}</p></div>`, 8000, 'night', 'bg-night-corridor');
       sting('night');
-      void speak(l.text, l.clip);
+      void speak(l);
       break;
     }
     case 'morning': {
       const m = g.morning;
       let html = '';
-      let say: { text: string; clip?: string };
+      let art = 'bg-morning-terrace';
+      let say: Say;
       if (m?.offboarded) {
         const p = g.players.find((x) => x.id === m.offboarded)!;
-        say = nl('offboarded', seed, { name: p.name });
+        say = nl('offboarded', seed);
+        art = `scene-offboarded-${(Math.abs(seed) % DEATH_SCENES) + 1}`;
         const rev = p.revealedFaction ? `They were ${p.revealedRole ? `the <b>${esc(roles[p.revealedRole].name)}</b>` : `on the <b>${FACTION_LABEL[p.revealedFaction]}</b> side`}.` : '';
         html = `<div class="kicker">INCIDENT REPORT, DAY ${g.day}</div><div class="victim">${avatar(p.name, idx(p.id))}<div class="nm">${esc(p.name)}</div><div class="stamp red">OFFBOARDED</div></div>
           <p class="sub reveal">${esc(say.text)}<br>${rev}</p>`;
@@ -269,30 +295,38 @@ function present(): void {
         html = `<div class="kicker">INCIDENT REPORT, DAY ${g.day}</div><div class="victim"><div class="nm">No incidents</div><div class="stamp amber below">SUSPICIOUS</div></div><p class="sub reveal">${esc(say.text)}</p>`;
         setTimeout(() => sting('chime'), 1400);
       }
-      const extra = [m?.outage ? nl('outage', seed).text : '', m?.silenced ? line(narr, 'silenced', seed, { name: nameOf(g, m.silenced) }) : ''].filter(Boolean);
-      if (extra.length) html += `<p class="sub reveal">${extra.map(esc).join('<br>')}</p>`;
-      cinematic(html, 9000, 'morning');
-      void speak([say.text, ...extra].join(' '), extra.length ? undefined : say.clip);
+      const extra: Say[] = [];
+      const notes: string[] = [];
+      if (m?.outage) {
+        extra.push(nl('outage', seed));
+        notes.push(esc(extra[extra.length - 1].text));
+      }
+      if (m?.silenced) {
+        extra.push(nl('silenced', seed));
+        notes.push(`<b>${name(m.silenced)}</b> is under NDA: buzzwords only today.`);
+      }
+      if (notes.length) html += `<p class="sub reveal">${notes.join('<br>')}</p>`;
+      cinematic(html, extra.length ? 16000 : 11000, 'morning', art);
+      void speak(say, ...extra);
       break;
     }
     case 'discussion': {
       sting('whoosh');
-      const l = nl('discussion', seed);
-      void speak(`Discussion is open. ${l.text}`);
+      void speak(nl('discussion', seed));
       break;
     }
     case 'vote': {
       sting('alarm');
       const l = nl('vote', seed);
-      cinematic(`<div class="slide"><div class="kicker">ANONYMOUS SURVEY</div><div class="title">Vote now</div><p class="sub">${esc(l.text)}</p></div>`, 3000);
-      void speak(l.text, l.clip);
+      cinematic(`<div class="slide"><div class="kicker">ANONYMOUS SURVEY</div><div class="title">Vote now</div><p class="sub">${esc(l.text)}</p></div>`, 5000, '', 'bg-boardroom');
+      void speak(l);
       break;
     }
     case 'tiebreak': {
       const l = nl('tie', seed);
-      cinematic(`<div class="slide"><div class="kicker">DEADLOCK</div><div class="title">${g.tiebreakIds.map((id) => name(id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, 4500);
+      cinematic(`<div class="slide"><div class="kicker">DEADLOCK</div><div class="title">${g.tiebreakIds.map((id) => name(id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, 6000, '', 'bg-boardroom');
       sting('alarm');
-      void speak(l.text, l.clip);
+      void speak(l);
       break;
     }
     case 'results': {
@@ -300,38 +334,36 @@ function present(): void {
       if (!v) break;
       const out = v.eliminated ? g.players.find((p) => p.id === v.eliminated)! : null;
       const leak = v.leaks[0];
-      const leakText = leak ? line(narr, 'leak', seed, { voter: nameOf(g, leak.voter), target: leak.target ? nameOf(g, leak.target) : 'Abstain' }) : '';
-      let head: string;
+      let head: Say;
       let card: string;
       if (out) {
-        head = v.seekerWin ? line(narr, 'seeker', seed, { name: out.name }) : `${out.name} has been let go. Please clear your desk.`;
+        head = nl(v.seekerWin ? 'seeker' : 'fired', seed);
         const rev = v.revealed ? `They were ${v.revealed.role ? `the <b>${esc(roles[v.revealed.role].name)}</b>` : `on the <b>${FACTION_LABEL[v.revealed.faction!]}</b> side`}.` : '';
-        card = `<div class="kicker">PERFORMANCE REVIEW</div><div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${esc(out.name)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${v.seekerWin ? 'SEVERANCE PAID' : 'FIRED'}</div></div><p class="sub reveal">${esc(head)}<br>${rev}</p>`;
+        card = `<div class="kicker">PERFORMANCE REVIEW</div><div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${esc(out.name)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${v.seekerWin ? 'SEVERANCE PAID' : 'FIRED'}</div></div><p class="sub reveal">${esc(head.text)}<br>${rev}</p>`;
       } else {
-        head = line(narr, v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew', seed);
-        card = `<div class="kicker">PERFORMANCE REVIEW</div><div class="victim"><div class="nm">Nobody fired</div><div class="stamp amber below">DEFERRED</div></div><p class="sub reveal">${esc(head)}</p>`;
+        head = nl(v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew', seed);
+        card = `<div class="kicker">PERFORMANCE REVIEW</div><div class="victim"><div class="nm">Nobody fired</div><div class="stamp amber below">DEFERRED</div></div><p class="sub reveal">${esc(head.text)}</p>`;
       }
-      cinematic(card, 5500);
+      cinematic(card, leak ? 30000 : 8000, '', out ? 'scene-fired' : 'bg-boardroom');
       setTimeout(() => sting('stamp'), 1400);
-      void speak(head);
-      if (leak) {
-        const at = lastBeat;
-        setTimeout(() => {
-          if (lastBeat !== at) return;
-          cinematic(`<div class="kicker">SURVEY LEAK</div><div class="ballot">${name(leak.voter)} voted for ${leak.target ? name(leak.target) : 'Abstain'}<div class="stamp amber" style="font-size:.9em">LEAKED</div></div><p class="sub reveal" style="animation-delay:1s">So much for anonymity.</p>`, 5000);
-          setTimeout(() => sting('stamp'), 1400);
-          void speak(leakText);
-        }, 6000);
-      }
+      const at = lastBeat;
+      // The leak reveal waits for the verdict line to finish, so the two never talk over each other.
+      void speak(head).then(() => {
+        if (!leak || lastBeat !== at) return;
+        const l = nl('leak', seed);
+        cinematic(`<div class="kicker">SURVEY LEAK</div><div class="ballot">${name(leak.voter)} voted for ${leak.target ? name(leak.target) : 'Abstain'}<div class="stamp amber" style="font-size:.9em">LEAKED</div></div><p class="sub reveal" style="animation-delay:1s">${esc(l.text)}</p>`, 8000, '', 'bg-boardroom');
+        setTimeout(() => sting('stamp'), 1400);
+        void speak(l);
+      });
       break;
     }
     case 'ended': {
       const spy = g.winner === 'spies';
       const l = nl(spy ? 'spyWin' : 'employeeWin', seed);
-      cinematic(`<div class="kicker">${spy ? 'HOSTILE TAKEOVER COMPLETE' : 'INTERNAL INVESTIGATION CLOSED'}</div><div class="title">${spy ? 'Under new management' : 'Trust restored'}</div><p class="sub">${esc(l.text)}</p>`, 7000, spy ? 'spywin' : 'empwin');
+      cinematic(`<div class="kicker">${spy ? 'HOSTILE TAKEOVER COMPLETE' : 'INTERNAL INVESTIGATION CLOSED'}</div><div class="title">${spy ? 'Under new management' : 'Trust restored'}</div><p class="sub">${esc(l.text)}</p>`, 10000, spy ? 'spywin' : 'empwin', spy ? 'splash-spies-win' : 'splash-employees-win');
       if (spy) sting('glitch');
       else (sting('fanfare'), confetti());
-      void speak(l.text, l.clip);
+      void speak(l);
       break;
     }
   }

@@ -1,66 +1,85 @@
 {
+  "_note": "Spoken lines are pre-recorded with ElevenLabs (tools/gen-voice.ts). [bracketed] audio tags steer delivery and are hidden on screen. Spoken lines never contain player names; the TV shows names on screen instead. Changing a line's text needs `npm run voice -- --force` (or deleting its clip) to re-record it.",
   "intro": [
-    "Welcome to the Blackridge Executive Leadership Retreat, where trust is mandatory, participation is tracked, and no one knows why the CFO brought night-vision goggles.",
-    "Welcome to the Blackridge Executive Leadership Retreat. Somebody here is lying in business casual."
+    "[warm, polished keynote host] Welcome to the Blackridge Executive Leadership Retreat! Where trust is mandatory, participation is tracked... and nobody knows why the CFO packed night-vision goggles.",
+    "[bright and welcoming] Good evening, team, and welcome to Blackridge. Somewhere in this room... [pause] someone is lying in business casual. [pleased] Let's make it a great quarter!",
+    "[cheerful announcer] Welcome, valued colleagues! This retreat is fully catered, fully mandatory, and only partially survivable."
   ],
   "night": [
-    "Night falls over the resort. Somewhere, a printer turns on by itself. That is never a good sign.",
-    "Lights out. The open bar is closed. The org chart is not.",
-    "The resort sleeps. Corporate espionage does not believe in work-life balance."
+    "[hushed, conspiratorial] Night falls over the resort. Somewhere down the hall... a printer turns on by itself. [beat] That is never a good sign.",
+    "[softly, slow] Lights out. The open bar is closed... [long pause] The org chart... is not.",
+    "[calm, soothing] The resort sleeps. Corporate espionage, however, does not believe in work-life balance.",
+    "[whispering] It's after hours. Please lock your laptops, hide your badges... and trust absolutely no one in Finance.",
+    "[gentle, bedtime-story tone] Goodnight, team. Remember: if you hear footsteps in the corridor, it's probably just a restructuring."
   ],
   "orientation": [
-    "Orientation night. No one gets Offboarded on day one. Legal was very clear about that."
+    "[warm, reassuring] Orientation night! Nobody gets offboarded on day one. [beat] Legal was very clear about that.",
+    "[bright] First night at the retreat. Rest easy, everyone. Our quarterly bloodshed doesn't officially begin until tomorrow."
   ],
   "offboarded": [
-    "{name} has been offboarded from the mortal plane. Let's thank them for their service and circle back never.",
-    "{name} was found beside Final_Final_v9_ACTUAL_FINAL.xlsx. Their badge still works, which feels like a compliance issue.",
-    "{name} has been promoted to a non-corporeal advisory role, effective immediately.",
-    "Unexpected headcount reduction: {name}. Their calendar remains fully booked."
+    "[upbeat, benefits-webinar cheer] Good morning! Overnight, one of our colleagues was offboarded... from the mortal plane. Let's thank them for their service, and circle back... never.",
+    "[cheerful, unbothered] Rise and shine! We've had an unexpected headcount reduction. Their calendar remains fully booked.",
+    "[delighted, unhurried] Exciting news! One of our colleagues has been promoted... [pause] to a non-corporeal advisory role. Effective immediately.",
+    "[professional, upbeat] Good morning. Housekeeping found a colleague beside a spreadsheet called Final, Final, version nine, actual final. [beat] Their badge still works, which feels like a compliance issue.",
+    "[bright, practiced] Quick update before breakfast! We said goodbye to a team member overnight. Their desk plant is now available. Please don't fight over it.",
+    "[sincere, then brisk] We regret to announce a sudden departure. [beat] Moving on! The omelette station is open until ten."
   ],
   "saved": [
-    "Someone tried to Offboard a colleague last night. HR intervened. HR is calling this a culture win."
+    "[pleased] Someone tried to offboard a colleague last night. HR intervened. [proudly] HR is calling this a culture win.",
+    "[relieved, upbeat] An overnight offboarding attempt was blocked! Somebody here is quietly doing their job. Suspicious."
   ],
   "quiet": [
-    "No one died tonight. HR is calling this a culture win.",
-    "A quiet night. Suspiciously quiet. Engagement scores are up."
+    "[pleased, gently smug] No one died tonight... [pause] HR is calling this a culture win.",
+    "[slowly, a little uneasy] A quiet night. [beat] Suspiciously quiet. Engagement scores are up.",
+    "[cheerful] Everyone survived the night! Please don't get comfortable. That's how they get you."
   ],
   "outage": [
-    "Calendar Outage. Today's discussion has been rescheduled to 60 seconds."
+    "[apologetic, corporate] Quick heads up: we're experiencing a Calendar Outage. Today's discussion has been rescheduled... [pause] to sixty seconds."
   ],
   "silenced": [
-    "{name} has signed an NDA overnight and may only speak in corporate buzzwords today."
+    "[matter-of-fact] Also, one colleague signed an NDA overnight. Today, they may only speak in corporate buzzwords."
   ],
   "discussion": [
-    "Let's circle back on who is terrible.",
-    "Who takes credit for wins and blames others for losses?",
-    "Someone here has been very quiet. Thoughts?",
-    "Which of your coworkers would sell you out for a corner office?",
-    "Who has the most suspicious expense report?"
+    "[energetic facilitator] Discussion is open! Let's circle back on who is terrible.",
+    "[curious] Discussion is open. Who takes credit for the wins, and blames others for the losses?",
+    "[leaning in] Discussion is open. Someone here has been very quiet. [beat] Thoughts?",
+    "[playful] Discussion is open. Which of your coworkers would sell you out for a corner office?",
+    "[mock-serious] Discussion is open. Who has the most suspicious expense report?",
+    "[encouraging] Discussion is open! Remember: there are no bad ideas. Only bad colleagues."
   ],
   "vote": [
-    "Your vote is anonymous, just like our employee surveys. Which is to say: probably.",
-    "Please vote. Please ignore the camera above the snack table."
+    "[reassuring, slightly too smooth] Time to vote. Your vote is anonymous, just like our employee surveys. [beat] Which is to say... probably.",
+    "[polite] Please vote now. And please ignore the camera above the snack table.",
+    "[brisk, chipper] Voting is open! Choose wisely... [pause] or quickly. Ideally both."
   ],
   "tie": [
-    "The vote is tied. Each tied employee gets 20 seconds to explain themselves. Then vote again."
+    "[mock-dramatic] The vote is tied! Each tied employee gets twenty seconds to explain themselves. Then we vote again."
   ],
   "secondTie": [
-    "Tied again. The decision has been deferred to next quarter."
+    "[sighing, corporate] Tied again. The decision has been deferred... to next quarter."
   ],
   "tooFew": [
-    "Not enough votes to fire anyone. Accountability has been postponed."
+    "[mildly disappointed] Not enough votes to fire anyone... [pause] Accountability has been postponed."
+  ],
+  "fired": [
+    "[cheerful, final] The people have spoken! Please clear your desk. Security will help you find the exit.",
+    "[warm but firm] And with that, a colleague has been let go. Your box is by the door. We kept the stapler.",
+    "[upbeat HR voice] Effective immediately, someone has been invited to pursue opportunities elsewhere... [pause] Far elsewhere.",
+    "[brisk] Decision made. Badge, laptop, and dignity can be left at the front desk."
   ],
   "leak": [
-    "SURVEY LEAK: {voter} voted for {target}. So much for anonymity."
+    "[scandalized, hushed] Uh oh. One ballot just fell out of the anonymous survey. [dry, pleased] How unfortunate... Let's all look at it.",
+    "[mock-apologetic] Due to a small technical error, one vote is now public. [pause] IT has been notified. IT does not care.",
+    "[cheerful] And now, a moment of transparency nobody asked for! One ballot... has leaked."
   ],
   "seeker": [
-    "{name} has been let go, and is delighted about it. They were the Severance Seeker. The package was generous."
+    "[amused] Well! That colleague is thrilled to be fired. They were the Severance Seeker. [beat] The package was generous."
   ],
   "spyWin": [
-    "The Corporate Spies have taken control. The company is under new management, and morale has been reclassified as optional."
+    "[ominous, then cheerful] The Corporate Spies have taken control. The company is under new management... and morale has been reclassified as optional."
   ],
   "employeeWin": [
-    "The Employees have eliminated the Spies. Trust has been restored, pending legal review."
+    "[triumphant keynote finale] The Employees have rooted out the Spies! Trust has been restored... [beat] pending legal review."
   ],
   "survey": [
     "Rate today's team-building activity from 1 to 5.",
@@ -69,10 +88,42 @@
     "Pick your spirit KPI."
   ],
   "surveyAnswers": [
-    ["1", "2", "3", "4", "5"],
-    ["Kale chips", "Free donut", "Mystery granola", "Espresso, alone"],
-    ["All of them", "Most", "Some", "Mine never could"],
-    ["Synergy", "Velocity", "Alignment", "Vibes"]
+    [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    [
+      "Kale chips",
+      "Free donut",
+      "Mystery granola",
+      "Espresso, alone"
+    ],
+    [
+      "All of them",
+      "Most",
+      "Some",
+      "Mine never could"
+    ],
+    [
+      "Synergy",
+      "Velocity",
+      "Alignment",
+      "Vibes"
+    ]
   ],
-  "buzzwords": ["synergy", "circle back", "low-hanging fruit", "move the needle", "bandwidth", "deep dive", "take it offline", "per my last email", "alignment", "value-add"]
+  "buzzwords": [
+    "synergy",
+    "circle back",
+    "low-hanging fruit",
+    "move the needle",
+    "bandwidth",
+    "deep dive",
+    "take it offline",
+    "per my last email",
+    "alignment",
+    "value-add"
+  ]
 }

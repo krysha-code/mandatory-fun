@@ -1,38 +1,47 @@
 /**
  * Generates cartoon art with the OpenAI image API, using the approved mockups as style references.
- * Usage: OPENAI_API_KEY=... npx tsx tools/gen-art.ts [only-this-id]
- * Optional: OPENAI_IMAGE_MODEL (default gpt-image-1). Prompts live in data/art-prompts.json.
+ * Writes full-size PNGs to art-src/ (not shipped). Run `python3 tools/optimize-art.py` afterwards to
+ * produce the small WebP files the game loads from public/art/.
+ *
+ * Usage: OPENAI_API_KEY=... npx tsx tools/gen-art.ts [id ...]   (naming ids forces a retake of those)
+ * Optional: OPENAI_IMAGE_MODEL (default gpt-image-2.6-sunburst). Prompts live in data/art-prompts.json.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
 const key = process.env.OPENAI_API_KEY;
 if (!key) throw new Error('Set OPENAI_API_KEY');
-const model = process.env.OPENAI_IMAGE_MODEL ?? 'gpt-image-1';
-const only = process.argv[2];
+const model = process.env.OPENAI_IMAGE_MODEL ?? 'gpt-image-2.6-sunburst';
+const only = new Set(process.argv.slice(2));
+type Item = { id: string; kind: 'portrait' | 'scene'; prompt: string };
 const spec = JSON.parse(readFileSync('data/art-prompts.json', 'utf8')) as {
-  style: string;
   references: string[];
-  items: { id: string; prompt: string; size: string; transparent?: boolean }[];
+  portrait_style: string;
+  scene_style: string;
+  items: Item[];
 };
-mkdirSync('public/art', { recursive: true });
+mkdirSync('art-src', { recursive: true });
 
-for (const item of spec.items) {
-  if (only && item.id !== only) continue;
-  const out = `public/art/${item.id}.png`;
-  if (existsSync(out) && !only) continue;
+async function make(item: Item): Promise<void> {
+  const out = `art-src/${item.id}.png`;
+  const portrait = item.kind === 'portrait';
   const form = new FormData();
   form.append('model', model);
-  form.append('prompt', `${spec.style}\n\n${item.prompt}`);
-  form.append('size', item.size);
+  form.append('prompt', `${portrait ? spec.portrait_style : spec.scene_style}\n\n${portrait ? 'Character' : 'Scene'}: ${item.prompt}`);
+  form.append('size', portrait ? '1024x1024' : '1536x1024');
   form.append('quality', 'high');
-  if (item.transparent) form.append('background', 'transparent');
-  for (const ref of spec.references) {
-    form.append('image[]', new Blob([readFileSync(ref)], { type: 'image/png' }), basename(ref));
-  }
+  if (portrait) form.append('background', 'transparent');
+  for (const ref of spec.references) form.append('image[]', new Blob([readFileSync(ref)], { type: 'image/png' }), basename(ref));
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: form });
   if (!res.ok) throw new Error(`${item.id}: ${res.status} ${await res.text()}`);
   const json = (await res.json()) as { data: { b64_json: string }[] };
   writeFileSync(out, Buffer.from(json.data[0].b64_json, 'base64'));
   console.log(`made ${out}`);
+}
+
+const todo = spec.items.filter((i) => (only.size ? only.has(i.id) : !existsSync(`art-src/${i.id}.png`)));
+// Four at a time keeps a full run to a few minutes.
+for (let i = 0; i < todo.length; i += 4) {
+  const results = await Promise.allSettled(todo.slice(i, i + 4).map(make));
+  for (const r of results) if (r.status === 'rejected') console.error(String(r.reason));
 }

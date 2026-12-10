@@ -43,3 +43,15 @@ and then gets out of the way so people can talk.
 2. 4 backgrounds: resort lobby, night corridor, morning terrace, boardroom.
 3. Death vignettes: 6 comedic "found beside the ..." scenes without gore, reused at random.
 4. Logo lockup and a Spy-win and Employee-win splash.
+
+## What shipped (Dec 10, 2026)
+- **Voice:** ElevenLabs "Brian" on the `eleven_v4` model, picked from a four-voice audition. Every spoken
+  line lives in `data/narration.json` with `[bracketed]` delivery tags (hidden on screen). Spoken lines
+  never contain a player's name: the TV shows the name, the voice says "a colleague". That keeps every
+  moment in the real voice with no robot fallback. Clips are in `public/audio/`; `manifest.json` there
+  records which text each clip was made from, so `npm run voice` re-records only lines that changed.
+- **Art:** OpenAI `gpt-image-2.6-sunburst`, high quality, mockups as style references. 12 portraits
+  (handed out in lobby order, cosmetic only), 4 phase backdrops, 4 offboarding scenes, a "fired" scene,
+  two win splashes and title key art. Prompts are in `data/art-prompts.json`. `npm run art` regenerates
+  missing pieces into `art-src/` (not committed) and shrinks them into `public/art/`.
+- **Not done yet:** ambient beds and real stinger sound effects (still the synth placeholders).
