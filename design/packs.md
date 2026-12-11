@@ -101,3 +101,7 @@ art, a narrator clip (or has one recorded from an older line), or a music track.
    `npm run voice -- --pack <new-id>`; `npm run music -- --pack <new-id>`.
 4. Add a `body[data-pack="<new-id>"]` block to `public/style.css` if it needs its own fonts.
 5. `npm test`, then play a game in each pack.
+
+## Spoken guidance and character names
+
+Each pack also carries how-to-play lines, per-character name clips (`cast`), role reveal lines (`reveal`) and optional `spokenNames`. See `design/narration.md`.

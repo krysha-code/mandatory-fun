@@ -10,6 +10,7 @@
   "factions": { "employees": "Employee", "spies": "Corporate Spy", "neutral": "Wildcard" },
   "portraits": ["powerpoint-pete", "regina-budget", "karen-q4", "synergy-steve", "crypto-craig", "hr-horrigan", "beanie-brad", "deliverable-diane", "slack-samantha", "reply-all-raj", "intern-ivy", "chairman-chuck"],
   "botNames": ["PowerPoint Pete", "Regina Budget", "Karen Q4", "Synergy Steve", "Crypto Craig", "HR Horrigan", "Beanie Brad", "Deliverable Diane", "Slack Samantha", "Reply-All Raj", "Intern Ivy", "Chairman Chuck"],
+  "spokenNames": {"HR Horrigan": "H R Horrigan", "Karen Q4": "Karen Q Four"},
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",
@@ -23,6 +24,16 @@
     "characterDeaths": ["powerpoint-pete", "regina-budget", "karen-q4", "synergy-steve", "crypto-craig", "hr-horrigan", "beanie-brad", "deliverable-diane", "slack-samantha", "reply-all-raj", "intern-ivy", "chairman-chuck"]
   },
   "ui": {
+    "suspenseKilled": "There has been a headcount change",
+    "suspenseVote": "The votes are in",
+    "playingAs": "Today you are {character}",
+    "roleHint": "Tap the card below to see your secret role. Show nobody.",
+    "againCall": "Run it back? Press Play again, same team",
+    "tieGetReady": "{name} speaks first",
+    "leakVoted": "{voter} voted for {target}",
+    "abstained": "nobody (abstained)",
+    "nightHelp": "Everyone: look at your phone and do your task. Every phone has one, so nobody can tell who has a power.",
+    "listenNote": "Listen to the narrator. Your phone tells you what to do.",
     "lobbyTitle": "Attendance is mandatory",
     "lobbyCount": "{n} / {max} employees checked in",
     "nightProgress": "Engagement: {done} of {total} phones submitted",

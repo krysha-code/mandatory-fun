@@ -1,11 +1,13 @@
 /** TV / host screen. Shows only public information. Share this tab on a call for remote play. */
 import qrcode from 'qrcode-generator';
-import { applyPack, artUrl, avatar, clean, connect, esc, faceOf, factionLabel, fmt, hash, loadPack, loadPackList, secondsLeft, ui, uiHtml, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
+import { applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, factionLabel, fmt, fullName, hash, nameTag, loadPack, loadPackList, secondsLeft, ui, uiHtml, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
-import { cinematic, confetti, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
+import { audibleTracks, cinematic, closeCinematic, confetti, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
 
 const app = document.getElementById('app')!;
+// For the automated audio checks: lets a test ask which music tracks are audible.
+Object.assign(window, { mfDebug: { audibleTracks } });
 let st: ServerState | null = null;
 let skew = 0;
 let lanJoinUrl: string | null = null;
@@ -36,6 +38,7 @@ const send = connect(
       void usePack(m.pack).then(() => {
         render();
         present();
+        lobbyCall();
       });
     }
     if (m.t === 'error') {
@@ -58,7 +61,7 @@ async function usePack(id: string): Promise<void> {
   if (announce && !st.game) {
     announce = false;
     welcomed = true;
-    void speak(nl('intro'));
+    void speak(nl('intro'), nl('howToJoin'));
   }
 }
 
@@ -77,6 +80,28 @@ function joinQr(): string {
 
 const nameOf = (g: PublicView, id: string | null | undefined) => (id ? g.players.find((p) => p.id === id)?.name ?? '?' : '');
 const idx = (id: string) => st!.lobby.findIndex((p) => p.id === id);
+/** A player's two names as a tag: the name they typed, and under it the character the narrator calls them by. */
+const tag = (g: PublicView, id: string) => nameTag(nameOf(g, id), idx(id));
+/** Both names in one line, character first: "Big Sal (Kris)". Already escaped. */
+const full = (g: PublicView, id: string | null | undefined) => (id ? esc(fullName(nameOf(g, id), idx(id))) : '');
+
+/**
+ * A line the narrator says about one player, using their character's name: "Big Sal... got whacked."
+ * `kind` is a key of the pack's `cast` lines; each was recorded once per character.
+ */
+function castSay(kind: string, g: PublicView, id: string): Say {
+  const name = nameOf(g, id);
+  const face = faceOf(name, idx(id));
+  const text = clean((narr.cast?.[kind] ?? '{name}.').replaceAll('{name}', characterOf(name, idx(id)) || name));
+  return { text, clip: face ? `cast-${kind}-${face}` : undefined };
+}
+
+/** What the narrator says when an eliminated player's role or side is revealed; null when nothing is revealed. */
+function revealSay(role: Role | null | undefined, faction: string | null | undefined): Say | null {
+  if (role && narr.reveal?.[role]) return { text: clean(narr.reveal[role]), clip: `reveal-${role}` };
+  if (faction) return nl(faction === 'spies' ? 'sideSpies' : faction === 'employees' ? 'sideEmployees' : 'sideNeutral');
+  return null;
+}
 
 function header(): string {
   const left = secondsLeft(st, skew);
@@ -102,7 +127,7 @@ function roster(g: PublicView): string {
         g.phase === 'ended' ? winsTag(p.id) : '',
         (g.phase === 'vote' || g.phase === 'tiebreak') && p.hasVoted ? '<span class="tag">Voted</span>' : '',
       ].join(' ');
-      return `<div class="card ${p.alive ? '' : 'dead'}">${avatar(p.name, idx(p.id))}<div><div class="nm">${esc(p.name)}</div>${tags}</div></div>`;
+      return `<div class="card ${p.alive ? '' : 'dead'}">${avatar(p.name, idx(p.id))}<div><div class="nm">${nameTag(p.name, idx(p.id))}</div>${tags}</div></div>`;
     })
     .join('')}</div>`;
 }
@@ -168,7 +193,7 @@ function lobby(): string {
       <p class="muted"><b>${esc(ui('qrHelp'))}</b><br>Or open <b>${esc(joinUrl())}</b> and enter code <b>${esc(st!.code)}</b>. ${st!.minPlayers} to ${st!.maxPlayers} players. Playing remotely? Share this screen on your call.</p></div>
     </div>
     <div class="panel"><h3>${esc(ui('lobbyCount', { n: st!.lobby.length, max: st!.maxPlayers }))}</h3>
-      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${esc(p.name)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''} ${winsTag(p.id)}</div></div>`).join('')}</div>
+      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${nameTag(p.name, i)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''} ${winsTag(p.id)}</div></div>`).join('')}</div>
     </div>
   </div>${hostBar()}`;
 }
@@ -196,7 +221,7 @@ function phaseBody(g: PublicView): string {
     case 'night':
       return `<div class="panel"><div class="big">Night ${g.day}</div>
         <p class="narr">${esc(nl(g.day === 1 ? 'orientation' : 'night').text)}</p>
-        <p class="muted">Everyone: look at your phone and do your task. Every phone has one, so nobody can tell who has a power.</p>
+        <p class="muted">${esc(ui('nightHelp'))}</p>
         <div class="bar"><i style="width:${(100 * g.progress.done) / Math.max(1, g.progress.total)}%"></i></div>
         <p class="kpi">${esc(ui('nightProgress', { done: g.progress.done, total: g.progress.total }))}</p></div>`;
     case 'morning':
@@ -221,26 +246,34 @@ function phaseBody(g: PublicView): string {
   }
 }
 
-/** Whose turn it is to speak in a standoff (null once it is time to revote), and the seconds left in that turn. */
+/**
+ * Whose turn it is to speak in a standoff, and the seconds left in that turn. `speaker` is -1 while the
+ * narrator is still introducing the standoff, and null once it is time to revote.
+ */
 function standoffTurn(g: PublicView): { speaker: number | null; left: number } {
-  const total = st!.standoff.speech * g.tiebreakIds.length + st!.standoff.vote;
+  const so = st!.standoff;
+  const intro = so.intro ?? 0;
+  const total = intro + so.speech * g.tiebreakIds.length + so.vote;
   const left = secondsLeft(st, skew) ?? 0;
   const elapsed = Math.max(0, total - left);
-  const i = Math.floor(elapsed / st!.standoff.speech);
+  if (elapsed < intro) return { speaker: -1, left: Math.ceil(intro - elapsed) };
+  const i = Math.floor((elapsed - intro) / so.speech);
   if (i >= g.tiebreakIds.length) return { speaker: null, left };
-  return { speaker: i, left: Math.max(0, st!.standoff.speech * (i + 1) - elapsed) };
+  return { speaker: i, left: Math.max(0, intro + so.speech * (i + 1) - elapsed) };
 }
 
 /** The standoff as a turn-by-turn display: who has the floor, their own countdown, who is next. */
 function standoffHtml(g: PublicView): string {
   const turn = standoffTurn(g);
   const cards = g.tiebreakIds
-    .map((id, i) => `<div class="speaker ${turn.speaker === i ? 'on' : turn.speaker === null || i < turn.speaker ? 'done' : ''}">${avatar(nameOf(g, id), idx(id))}<div class="nm">${esc(nameOf(g, id))}</div></div>`)
+    .map((id, i) => `<div class="speaker ${turn.speaker === i ? 'on' : turn.speaker === null || (turn.speaker >= 0 && i < turn.speaker) ? 'done' : ''}">${avatar(nameOf(g, id), idx(id))}<div class="nm">${tag(g, id)}</div></div>`)
     .join('<div class="vs">vs</div>');
-  const next = turn.speaker !== null && turn.speaker + 1 < g.tiebreakIds.length ? `<span class="muted">${esc(ui('tieNext', { name: nameOf(g, g.tiebreakIds[turn.speaker + 1]) }))}</span>` : '';
+  const next = turn.speaker !== null && turn.speaker >= 0 && turn.speaker + 1 < g.tiebreakIds.length ? `<span class="muted">${esc(ui('tieNext', { name: fullName(nameOf(g, g.tiebreakIds[turn.speaker + 1]), idx(g.tiebreakIds[turn.speaker + 1])) }))}</span>` : '';
   const head = turn.speaker === null
     ? `<div class="floor vote"><b>${esc(ui('tieVoteNow'))}</b><span class="clock" id="turnclock">${fmt(turn.left)}</span></div>`
-    : `<div class="floor"><b>${uiHtml('tieSpeaking', { name: esc(nameOf(g, g.tiebreakIds[turn.speaker])) })}</b><span class="clock" id="turnclock">${fmt(turn.left)}</span>${next}</div>`;
+    : turn.speaker < 0
+      ? `<div class="floor"><b>${uiHtml('tieGetReady', { name: full(g, g.tiebreakIds[0]) })}</b><span class="clock" id="turnclock">${fmt(turn.left)}</span></div>`
+      : `<div class="floor"><b>${uiHtml('tieSpeaking', { name: full(g, g.tiebreakIds[turn.speaker]) })}</b><span class="clock" id="turnclock">${fmt(turn.left)}</span>${next}</div>`;
   return `<div class="speakers">${cards}</div>${head}`;
 }
 
@@ -261,12 +294,12 @@ function morningText(g: PublicView): string {
   const out: string[] = [];
   if (m.offboarded) {
     const p = g.players.find((x) => x.id === m.offboarded)!;
-    out.push(`<p class="narr">${uiHtml('killedLine', { name: esc(p.name) })} ${esc(nl('offboarded').text)}</p>`);
+    out.push(`<p class="narr">${uiHtml('killedLine', { name: full(g, p.id) })} ${esc(nl('offboarded').text)}</p>`);
     if (p.revealedFaction) out.push(`<p>${wasText(p.revealedRole, p.revealedFaction)}</p>`);
   } else if (m.protectedSave) out.push(`<p class="narr">${esc(nl('saved').text)}</p>`);
   else out.push(`<p class="narr">${esc(nl(isFirstMorning(g) ? 'firstMorning' : 'quiet').text)}</p>`);
   if (m.outage) out.push(`<p class="narr">${esc(nl('outage').text)}</p>`);
-  if (m.silenced) out.push(`<p class="narr">${uiHtml('silencedLine', { name: esc(nameOf(g, m.silenced)) })} ${esc(nl('silenced').text)}</p>`);
+  if (m.silenced) out.push(`<p class="narr">${uiHtml('silencedLine', { name: full(g, m.silenced) })} ${esc(nl('silenced').text)}</p>`);
   return out.join('');
 }
 
@@ -285,9 +318,9 @@ function results(g: PublicView): string {
     : `<p>${row(v.totals, v.abstains)}</p>`;
   const reveal = out && v.revealed ? `<p>${wasText(v.revealed.role, v.revealed.faction)}</p>` : '';
   const leaks = v.leaks
-    .map((b) => `<div class="leak"><b>${esc(ui('leakLabel'))}:</b> ${esc(nameOf(g, b.voter))} voted for ${esc(b.target ? nameOf(g, b.target) : 'Abstain')}. <span class="muted">${esc(nl('leak').text)}</span></div>`)
+    .map((b) => `<div class="leak"><b>${esc(ui('leakLabel'))}:</b> ${uiHtml('leakVoted', { voter: full(g, b.voter), target: b.target ? full(g, b.target) : esc(ui('abstained')) })}. <span class="muted">${esc(nl('leak').text)}</span></div>`)
     .join('');
-  return `<div class="panel ${out ? 'death' : ''}"><h2>${esc(ui('resultsTitle'))}</h2><p class="narr">${out ? `${uiHtml('votedOutLine', { name: esc(out.name) })} ` : ''}${esc(head)}</p>${reveal}
+  return `<div class="panel ${out ? 'death' : ''}"><h2>${esc(ui('resultsTitle'))}</h2><p class="narr">${out ? `${uiHtml('votedOutLine', { name: full(g, out.id) })} ` : ''}${esc(head)}</p>${reveal}
     ${tallies}${leaks}</div>`;
 }
 
@@ -295,7 +328,14 @@ function ended(g: PublicView): string {
   const spyWin = g.winner === 'spies';
   return `<div class="panel death"><div class="big" style="color:${spyWin ? 'var(--red)' : 'var(--blue)'}">${esc(ui(spyWin ? 'spiesWin' : 'employeesWin'))}</div>
     <p class="narr">${esc(nl(spyWin ? 'spyWin' : 'employeeWin').text)}</p>
-    <h3>Awards</h3><div class="awards">${(g.awards ?? []).map((a) => `<div class="award"><b>${esc(a.title)}</b><span class="who">${esc(a.name)}</span><span class="muted">${esc(a.why)}</span></div>`).join('')}</div>${replayNotes()}</div>`;
+    <h3>Awards</h3><div class="awards">${(g.awards ?? []).map((a) => `<div class="award"><b>${esc(a.title)}</b><span class="who">${esc(a.name)}</span><span class="muted">${esc(a.why)}</span></div>`).join('')}</div>${againCall()}${replayNotes()}</div>`;
+}
+
+/** The invitation to play again, in the middle of the end screen where nobody can miss it. */
+function againCall(): string {
+  const r = st!.replay;
+  if (r.max > 0 && r.streak >= r.max) return '';
+  return `<div class="again-call"><span>${esc(ui('againCall'))}</span><button class="primary" data-do="again">${esc(ui('playAgain'))}${r.max ? ` <small>${esc(ui('gameOf', { n: r.streak + 2, max: r.max + 1 }))}</small>` : ''}</button></div>`;
 }
 
 /** The whole game, day by day, as a full-screen page the host opens from the end screen. */
@@ -363,8 +403,11 @@ function render(): void {
       const what = b.dataset.do!;
       if (!st!.game && !welcomed && what !== 'start' && what !== 'mute') {
         welcomed = true;
-        void speak(nl('intro'));
+        void speak(nl('intro'), nl('howToJoin'));
       }
+      // The host moving the game along cuts the narrator off; otherwise a sentence always finishes.
+      if (what === 'start' || what === 'skip' || what === 'again' || what === 'rematch') hush();
+      if (what === 'again' || what === 'rematch') closeCinematic();
       if (what === 'recap') ((recapOpen = !recapOpen), render());
       else if (what === 'bots') send({ t: 'bots', count: 1 });
       else if (what === 'mute') (setMuted(!isMuted()), render());
@@ -405,7 +448,12 @@ setInterval(() => {
     const turn = standoffTurn(g);
     const key = String(turn.speaker);
     if (box.dataset.turn !== key) {
-      if (box.dataset.turn !== undefined) sting(turn.speaker === null ? 'alarm' : 'chime');
+      if (box.dataset.turn !== undefined) {
+        sting(turn.speaker === null ? 'alarm' : 'chime');
+        // The narrator hands the floor to each speaker by character name, then calls the revote.
+        if (turn.speaker === null) void speak(nl('tieRevote'));
+        else if (turn.speaker >= 0) void speak(castSay('name', g, g.tiebreakIds[turn.speaker]), nl('floorGo'));
+      }
       box.dataset.turn = key;
       box.innerHTML = standoffHtml(g);
     } else {
@@ -413,7 +461,23 @@ setInterval(() => {
       if (c) c.textContent = fmt(turn.left);
     }
   }
+  reminders();
 }, 250);
+
+/** Spoken reminders that depend on the clock; each is said once per phase. */
+let reminded = '';
+function reminders(): void {
+  const g = st?.game;
+  const left = secondsLeft(st, skew);
+  if (!g || left === null || reminded === lastBeat) return;
+  if (g.phase === 'night' && left <= 15 && left > 4 && g.progress.done < g.progress.total) {
+    reminded = lastBeat;
+    void speak(nl('nightNudge'));
+  } else if (g.phase === 'discussion' && left <= 30 && left > 22 && g.discussionSeconds > 60) {
+    reminded = lastBeat;
+    void speak(nl('discussWarn'));
+  }
+}
 
 /** Cosmetic dashboard tiles. Public facts only: never anything secret. */
 function kpis(g: PublicView): string {
@@ -491,83 +555,159 @@ function heardSoFar(): Record<string, number[]> {
 }
 
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Time to read a line on screen when the narrator is switched off. */
+const readMs = (text: string) => Math.min(9000, 1500 + text.length * 45);
+
+/**
+ * Has the narrator say `lines` for the current story beat. With the narrator switched off, each line
+ * still gets its moment on screen (its onStart runs and it is given time to be read).
+ * Resolves true when the beat was told to the end and is still the current one.
+ */
+async function perform(lines: Say[]): Promise<boolean> {
+  const at = lastBeat;
+  if (!isMuted()) {
+    const told = await speak(...lines);
+    if (told) return lastBeat === at;
+    // Cut short: by a newer line (not finished), or because the host switched the narrator off.
+    if (!isMuted()) return false;
+    await sleep(1500);
+    return lastBeat === at;
+  }
+  for (const l of lines) {
+    if (lastBeat !== at) return false;
+    l.onStart?.();
+    await sleep(readMs(l.text));
+  }
+  return lastBeat === at;
+}
+
+/**
+ * Tells a scene nobody acts in (the morning, the vote results), then closes its cinematic and tells
+ * the server the scene is over so the game moves on without dead air.
+ */
+async function tell(g: PublicView, lines: Say[]): Promise<void> {
+  const t0 = Date.now();
+  const done = await perform(lines);
+  if (!done) return;
+  // Leave the last picture up for a moment, and never flash a scene past in under a few seconds.
+  await sleep(Math.max(900, 5000 - (Date.now() - t0)));
+  if (st?.game?.phase !== g.phase || st.game.day !== g.day) return;
+  closeCinematic();
+  send({ t: 'narrated', phase: g.phase, day: g.day });
+}
+
+/** Longest a cinematic stays up if nothing closes it sooner. */
+const CINE_MAX = 60000;
+
+/** True in the first game a room plays: the narrator explains each step in full. Later games get the short version. */
+const firstGame = () => (st?.gameNo ?? 1) <= 1;
+
+/** True when exactly one player is out: the moment to explain what ghosts can do. */
+const firstGhost = (g: PublicView) => g.players.filter((p) => !p.alive).length === 1;
+
+/** In the lobby: once there are enough players, the narrator tells the host to start. */
+let readyCalled = false;
+function lobbyCall(): void {
+  if (!st || st.game) {
+    readyCalled = false;
+    return;
+  }
+  if (st.lobby.length < st.minPlayers) readyCalled = false;
+  else if (!readyCalled && welcomed) {
+    readyCalled = true;
+    void speak(nl('lobbyReady'));
+  }
+}
+
 /** Plays the cinematic and narration for each new story beat. */
 function present(): void {
   const g = st?.game;
   if (!g || !pack) return;
   const a = pack.art;
-  const beat = `${st!.code}:${g.phase}:${g.day}:${g.tiebreakIds.join(',')}`;
+  const beat = `${st!.code}:${st!.gameNo}:${g.phase}:${g.day}:${g.tiebreakIds.join(',')}`;
   if (beat === lastBeat) return;
   lastBeat = beat;
-  const name = (id: string | null | undefined) => esc(nameOf(g, id));
+  welcomed = true;
+  /** Closes the cinematic when the narrator moves from the story line to the instructions. */
+  const thenClose = (l: Say): Say => ({ ...l, onStart: () => closeCinematic() });
   switch (g.phase) {
     case 'night': {
       const l = nl(g.day === 1 ? 'orientation' : 'night');
       // A replay opens with the narrator acknowledging it, then the usual first-night line.
       const again = g.day === 1 && isReplay() ? nl(isLastRound() ? 'lastRound' : 'replay') : null;
       const kicker = again ? `${ui(isLastRound() ? 'lastRoundKicker' : 'replayKicker')} · ${gameLabel().toUpperCase()}` : ui('nightKicker', { day: g.day });
-      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>${esc(kicker)}</div><div class="title">Night ${g.day}</div>${again ? `<p class="sub">${esc(again.text)}</p>` : ''}<p class="sub">${esc(l.text)}</p></div>`, again ? 17000 : 8000, 'night', sceneArt('night'));
+      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>${esc(kicker)}</div><div class="title">Night ${g.day}</div>${again ? `<p class="sub">${esc(again.text)}</p>` : ''}<p class="sub">${esc(l.text)}</p></div>`, CINE_MAX, 'night', sceneArt('night'));
       sting('night');
-      if (again) void speak(again, l);
-      else void speak(l);
+      // Story first, then what to do. The first night of a room's first game explains it in full.
+      const how: Say[] = g.day === 1 && firstGame() ? [nl('roles'), nl('nightHow')] : [nl('nightGo')];
+      how[0] = thenClose(how[0]);
+      void perform([...(again ? [again] : []), l, ...how]).then((done) => done && closeCinematic());
       break;
     }
     case 'morning': {
       const m = g.morning;
-      let html = '';
-      let art = sceneArt('morning');
-      let say: Say;
       const kicker = esc(ui('morningKicker', { day: g.day }));
-      if (m?.offboarded) {
-        const p = g.players.find((x) => x.id === m.offboarded)!;
-        say = nl('offboarded');
-        art = deathArt(g, p.id);
-        const rev = wasText(p.revealedRole, p.revealedFaction);
-        html = `<div class="kicker">${kicker}</div><div class="victim">${avatar(p.name, idx(p.id))}<div class="nm">${esc(p.name)}</div><div class="stamp red">${esc(ui('stampKilled'))}</div></div>
-          <p class="sub reveal">${esc(say.text)}<br>${rev}</p>`;
-        setTimeout(() => sting('stamp'), 1400);
-      } else if (m?.protectedSave) {
-        say = nl('saved');
-        html = `<div class="kicker">${kicker}</div><div class="victim"><div class="nm">${esc(ui('savedTitle'))}</div><div class="stamp green below">${esc(ui('stampSaved'))}</div></div><p class="sub reveal">${esc(say.text)}</p>`;
-        setTimeout(() => sting('stamp'), 1400);
-      } else {
-        const first = isFirstMorning(g);
-        say = nl(first ? 'firstMorning' : 'quiet');
-        html = `<div class="kicker">${kicker}</div><div class="victim"><div class="nm">${esc(ui(first ? 'firstMorningTitle' : 'quietTitle'))}</div><div class="stamp amber below">${esc(ui(first ? 'stampFirstMorning' : 'stampQuiet'))}</div></div><p class="sub reveal">${esc(say.text)}</p>`;
-        setTimeout(() => sting('chime'), 1400);
-      }
-      const extra: Say[] = [];
+      const lines: Say[] = [];
       const notes: string[] = [];
+      const extra: Say[] = [];
       if (m?.outage) {
         extra.push(nl('outage'));
         notes.push(esc(extra[extra.length - 1].text));
       }
       if (m?.silenced) {
-        extra.push(nl('silenced'));
-        notes.push(uiHtml('silencedNote', { name: name(m.silenced) }));
+        extra.push(nl('silenced'), castSay('name', g, m.silenced));
+        notes.push(uiHtml('silencedNote', { name: full(g, m.silenced) }));
       }
-      if (notes.length) html += `<p class="sub reveal">${notes.join('<br>')}</p>`;
-      cinematic(html, extra.length ? 18000 : isFirstMorning(g) ? 15000 : 11000, m?.offboarded ? 'morning death' : 'morning', art);
-      void speak(say, ...extra);
+      const notesHtml = notes.length ? `<p class="sub reveal">${notes.join('<br>')}</p>` : '';
+      if (m?.offboarded) {
+        const p = g.players.find((x) => x.id === m.offboarded)!;
+        const say = nl('offboarded');
+        const rev = wasText(p.revealedRole, p.revealedFaction);
+        // The story line builds suspense over the morning scene; the name line reveals the victim.
+        cinematic(`<div class="slide suspense"><div class="kicker">${kicker}</div><div class="title">${esc(ui('suspenseKilled'))}</div><p class="sub">${esc(say.text)}</p></div>`, CINE_MAX, 'morning', sceneArt('morning'));
+        const named = castSay('killed', g, p.id);
+        named.onStart = () => {
+          cinematic(`<div class="kicker">${kicker}</div><div class="victim">${avatar(p.name, idx(p.id))}<div class="nm">${tag(g, p.id)}</div><div class="stamp red">${esc(ui('stampKilled'))}</div></div>
+          <p class="sub reveal" style="animation-delay:.6s">${esc(named.text)}<br>${rev}</p>${notesHtml}`, CINE_MAX, 'morning death', deathArt(g, p.id));
+          setTimeout(() => sting('stamp'), 500);
+        };
+        lines.push({ ...say, pause: 500 }, named);
+        const r = revealSay(p.revealedRole, p.revealedFaction);
+        if (r) lines.push(r);
+        if (firstGhost(g)) lines.push(nl('ghostHow'));
+      } else {
+        const saved = !!m?.protectedSave;
+        const first = isFirstMorning(g);
+        const say = nl(saved ? 'saved' : first ? 'firstMorning' : 'quiet');
+        const title = ui(saved ? 'savedTitle' : first ? 'firstMorningTitle' : 'quietTitle');
+        const stamp = saved ? `<div class="stamp green below">${esc(ui('stampSaved'))}</div>` : `<div class="stamp amber below">${esc(ui(first ? 'stampFirstMorning' : 'stampQuiet'))}</div>`;
+        cinematic(`<div class="kicker">${kicker}</div><div class="victim"><div class="nm">${esc(title)}</div>${stamp}</div><p class="sub reveal">${esc(say.text)}</p>${notesHtml}`, CINE_MAX, 'morning', sceneArt('morning'));
+        setTimeout(() => sting(saved ? 'stamp' : 'chime'), 1400);
+        lines.push(say);
+      }
+      void tell(g, [...lines, ...extra]);
       break;
     }
     case 'discussion': {
       sting('whoosh');
-      void speak(nl('discussion'));
+      closeCinematic();
+      void perform([nl('discussion'), nl(g.day === 1 && firstGame() ? 'discussHow' : 'discussGo')]);
       break;
     }
     case 'vote': {
       sting('alarm');
       const l = nl('vote');
-      cinematic(`<div class="slide"><div class="kicker">${esc(ui('voteKicker'))}</div><div class="title">${esc(ui('voteCineTitle'))}</div><p class="sub">${esc(l.text)}</p></div>`, 5000, '', sceneArt('day'));
-      void speak(l);
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('voteKicker'))}</div><div class="title">${esc(ui('voteCineTitle'))}</div><p class="sub">${esc(l.text)}</p></div>`, 9000, '', sceneArt('day'));
+      const lines = g.day === 1 && firstGame() ? [l, thenClose(nl('voteHow'))] : [l];
+      void perform(lines).then((done) => done && closeCinematic());
       break;
     }
     case 'tiebreak': {
       const l = nl('tie');
-      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title">${g.tiebreakIds.map((id) => name(id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, 6000, '', sceneArt('day'));
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title">${g.tiebreakIds.map((id) => full(g, id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, (st!.standoff.intro || 6) * 1000, '', sceneArt('day'));
       sting('alarm');
-      void speak(l);
+      void perform([l]);
       break;
     }
     case 'results': {
@@ -575,38 +715,62 @@ function present(): void {
       if (!v) break;
       const out = v.eliminated ? g.players.find((p) => p.id === v.eliminated)! : null;
       const leak = v.leaks[0];
-      let head: Say;
-      let card: string;
+      const kicker = `<div class="kicker">${esc(ui('resultsKicker'))}</div>`;
+      const lines: Say[] = [];
       if (out) {
-        head = nl(v.seekerWin ? 'seeker' : 'fired');
+        const head = nl(v.seekerWin ? 'seeker' : 'fired');
         const rev = v.revealed ? wasText(v.revealed.role, v.revealed.faction) : '';
-        card = `<div class="kicker">${esc(ui('resultsKicker'))}</div><div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${esc(out.name)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${esc(ui(v.seekerWin ? 'stampSeeker' : 'stampVotedOut'))}</div></div><p class="sub reveal">${esc(head.text)}<br>${rev}</p>`;
+        const named = castSay('out', g, out.id);
+        const card = () => {
+          cinematic(`${kicker}<div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${tag(g, out.id)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${esc(ui(v.seekerWin ? 'stampSeeker' : 'stampVotedOut'))}</div></div><p class="sub reveal" style="animation-delay:.6s">${esc(v.seekerWin ? head.text : named.text)}<br>${rev}</p>`, CINE_MAX, '', sceneArt('votedOut'));
+          setTimeout(() => sting('stamp'), 500);
+        };
+        named.onStart = card;
+        if (v.seekerWin) {
+          // The wildcard's line only makes sense once everyone knows who was voted out: name first.
+          lines.push(named, head);
+        } else {
+          cinematic(`<div class="slide suspense">${kicker}<div class="title">${esc(ui('suspenseVote'))}</div><p class="sub">${esc(head.text)}</p></div>`, CINE_MAX, '', sceneArt('day'));
+          lines.push({ ...head, pause: 500 }, named);
+          const r = v.revealed ? revealSay(v.revealed.role, v.revealed.faction) : null;
+          if (r) lines.push(r);
+          if (firstGhost(g)) lines.push(nl('ghostHow'));
+        }
       } else {
-        head = nl(v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew');
-        card = `<div class="kicker">${esc(ui('resultsKicker'))}</div><div class="victim"><div class="nm">${esc(ui('nobodyOutTitle'))}</div><div class="stamp amber below">${esc(ui('stampNobodyOut'))}</div></div><p class="sub reveal">${esc(head.text)}</p>`;
-      }
-      cinematic(card, leak ? 30000 : 8000, '', out ? sceneArt('votedOut') : sceneArt('day'));
-      setTimeout(() => sting('stamp'), 1400);
-      const at = lastBeat;
-      // The leak reveal waits for the verdict line to finish, so the two never talk over each other.
-      void speak(head).then(() => {
-        if (!leak || lastBeat !== at) return;
-        const l = nl('leak');
-        cinematic(`<div class="kicker">${esc(ui('leakLabel'))}</div><div class="ballot">${name(leak.voter)} voted for ${leak.target ? name(leak.target) : 'Abstain'}<div class="stamp amber" style="font-size:.9em">${esc(ui('stampLeaked'))}</div></div><p class="sub reveal" style="animation-delay:1s">${esc(l.text)}</p>`, 8000, '', sceneArt('day'));
+        const head = nl(v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew');
+        cinematic(`${kicker}<div class="victim"><div class="nm">${esc(ui('nobodyOutTitle'))}</div><div class="stamp amber below">${esc(ui('stampNobodyOut'))}</div></div><p class="sub reveal">${esc(head.text)}</p>`, CINE_MAX, '', sceneArt('day'));
         setTimeout(() => sting('stamp'), 1400);
-        void speak(l);
-      });
+        lines.push(head);
+      }
+      if (leak) {
+        // The leaked ballot gets its own card: first the tease, then who voted, then for whom.
+        const l = nl('leak');
+        const label = `<div class="kicker">${esc(ui('leakLabel'))}</div>`;
+        const from = castSay('leakFrom', g, leak.voter);
+        const target = leak.target ? castSay('name', g, leak.target) : nl('leakAbstain');
+        const ballot = (shown: boolean) =>
+          cinematic(`${label}<div class="ballot">${shown ? uiHtml('leakVoted', { voter: full(g, leak.voter), target: leak.target ? full(g, leak.target) : esc(ui('abstained')) }) : `${full(g, leak.voter)}...`}<div class="stamp amber" style="font-size:.9em">${esc(ui('stampLeaked'))}</div></div><p class="sub reveal" style="animation-delay:.3s">${esc(l.text)}</p>`, CINE_MAX, '', sceneArt('day'));
+        lines.push(
+          { ...l, onStart: () => cinematic(`<div class="slide suspense">${label}<p class="sub">${esc(l.text)}</p></div>`, CINE_MAX, '', sceneArt('day')) },
+          { ...from, pause: 700, onStart: () => ballot(false) },
+          { ...target, onStart: () => (ballot(true), setTimeout(() => sting('stamp'), 300)) },
+        );
+      }
+      void tell(g, lines);
       break;
     }
     case 'ended': {
       const spy = g.winner === 'spies';
       const l = nl(spy ? 'spyWin' : 'employeeWin');
-      cinematic(`<div class="kicker">${esc(ui(spy ? 'spiesWinKicker' : 'employeesWinKicker'))}</div><div class="title">${esc(ui(spy ? 'spiesWinTitle' : 'employeesWinTitle'))}</div><p class="sub">${esc(l.text)}</p>`, 10000, spy ? 'spywin' : 'empwin', spy ? a.spiesWin : a.employeesWin);
+      cinematic(`<div class="kicker">${esc(ui(spy ? 'spiesWinKicker' : 'employeesWinKicker'))}</div><div class="title">${esc(ui(spy ? 'spiesWinTitle' : 'employeesWinTitle'))}</div><p class="sub">${esc(l.text)}</p>`, 16000, spy ? 'spywin' : 'empwin', spy ? a.spiesWin : a.employeesWin);
       // A pack with its own victory music skips the synth stinger.
       if (spy && !pack.music.spiesWin) sting('glitch');
       if (!spy && !pack.music.employeesWin) sting('fanfare');
       if (!spy) confetti();
-      void speak(l);
+      // After the ending, the narrator points at the Play again button (or sends everyone to the lobby).
+      const r = st!.replay;
+      const capped = r.max > 0 && r.streak >= r.max;
+      void perform([l, thenClose(nl(capped ? 'capReached' : 'again'))]).then((done) => done && closeCinematic());
       break;
     }
   }

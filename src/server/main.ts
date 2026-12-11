@@ -99,6 +99,7 @@ wss.on('connection', (ws: WebSocket) => {
         const e = rooms.start(room);
         if (e) err(e);
       } else if (t === 'skip') rooms.skip(room);
+      else if (t === 'narrated') rooms.narrated(room, String(msg.phase), Number(msg.day));
       else if (t === 'bots') rooms.addBots(room, Math.max(1, Math.min(11, Number(msg.count ?? 1))));
       else if (t === 'remove') rooms.removeSeat(room, String(msg.id));
       else if (t === 'reveal' && ['faction', 'role', 'none'].includes(String(msg.reveal))) rooms.setReveal(room, msg.reveal as RevealMode);

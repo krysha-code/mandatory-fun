@@ -2,7 +2,8 @@
  * TV presentation effects: cinematic overlays, narrator voice and placeholder sound.
  * Narration plays the current pack's recorded ElevenLabs clips in public/packs/<pack>/audio/
  * (see manifest.json there), and falls back to the browser's built-in speech voice for any line
- * without a clip. A pack with a soundtrack also gets looping music that ducks under the narrator.
+ * without a clip. A pack with a soundtrack also gets looping music: one track at a time, dropped almost to silence
+ * while the narrator talks.
  */
 
 let audioCtx: AudioContext | null = null;
@@ -17,66 +18,94 @@ export function setMuted(m: boolean): void {
   muted = m;
   localStorage.setItem('mf-muted', m ? '1' : '0');
   if (m) hush();
-  if (tune) {
-    if (m) tune.pause();
-    else void tune.play().catch(() => {});
+  for (const t of tracks) {
+    if (m) t.el.pause();
+    else if (t === tune) void t.el.play().catch(() => {});
+    else kill(t);
   }
 }
 
-const MUSIC_VOLUME = 0.32;
-const MUSIC_DUCKED = 0.09;
-let tune: HTMLAudioElement | null = null;
-let tuneName: string | null = null;
-let talking = 0;
-let fadeTimer: ReturnType<typeof setInterval> | null = null;
+const MUSIC_VOLUME = 0.3;
+/** Music level while the narrator talks: barely there, so every word is clear. */
+const MUSIC_DUCKED = 0.035;
+/** Seconds for the music to drop under the narrator, and to come back afterwards. */
+const DUCK_DOWN = 0.25;
+const DUCK_UP = 1.4;
+const CROSSFADE = 1.2;
 
-/** Glides the music volume to `to` (and stops the old track when `then` is given). */
-function fade(a: HTMLAudioElement, to: number, then?: () => void): void {
-  const step = () => {
-    const d = to - a.volume;
-    if (Math.abs(d) < 0.02) {
-      a.volume = to;
+/** One music track. Every track fades on its own timer, so one fade can never cancel another. */
+interface Track {
+  el: HTMLAudioElement;
+  name: string;
+  timer: ReturnType<typeof setInterval> | null;
+}
+/** Every track that is still audible: the current one plus any that are fading out. */
+const tracks = new Set<Track>();
+let tune: Track | null = null;
+let talking = 0;
+
+/** Glides a track's volume to `to` over about `seconds`, then calls `then`. */
+function fade(t: Track, to: number, seconds: number, then?: () => void): void {
+  if (t.timer) clearInterval(t.timer);
+  const from = t.el.volume;
+  const steps = Math.max(1, Math.round((seconds * 1000) / 40));
+  let n = 0;
+  t.timer = setInterval(() => {
+    n++;
+    t.el.volume = Math.max(0, Math.min(1, from + ((to - from) * n) / steps));
+    if (n >= steps) {
+      if (t.timer) clearInterval(t.timer);
+      t.timer = null;
       then?.();
-      return true;
     }
-    a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.02));
-    return false;
-  };
-  if (a === tune) {
-    if (fadeTimer) clearInterval(fadeTimer);
-    fadeTimer = setInterval(() => step() && fadeTimer && clearInterval(fadeTimer), 40);
-  } else {
-    const t = setInterval(() => step() && clearInterval(t), 40);
-  }
+  }, 40);
+}
+
+/** Silences a track for good and frees it. */
+function kill(t: Track): void {
+  if (t.timer) clearInterval(t.timer);
+  t.timer = null;
+  t.el.pause();
+  t.el.removeAttribute('src');
+  t.el.load();
+  tracks.delete(t);
 }
 
 /**
  * Plays a track of the current pack's soundtrack, cross-fading from the last one. Pass null for silence.
+ * Only one track is ever the current one: every other track is faded out and stopped.
  * Asking for the track that is already playing does nothing, so it is safe to call on every render.
  */
 export function music(name: string | null | undefined, loop = true): void {
   const want = name ? `${packId}/${name}` : null;
-  if (want === tuneName) {
-    if (tune && tune.paused && !muted && !tune.ended) void tune.play().catch(() => {});
+  if (want === (tune?.name ?? null)) {
+    if (tune && tune.el.paused && !muted && !tune.el.ended) void tune.el.play().catch(() => {});
     return;
   }
-  tuneName = want;
-  const old = tune;
-  if (old) fade(old, 0, () => old.pause());
   tune = null;
-  if (!name) return;
-  const a = new Audio(audioUrl(name));
-  a.loop = loop;
-  a.volume = 0;
-  tune = a;
-  if (!muted) void a.play().catch(() => {});
-  fade(a, talking ? MUSIC_DUCKED : MUSIC_VOLUME);
+  for (const old of tracks) fade(old, 0, CROSSFADE, () => kill(old));
+  if (!name || !want) return;
+  const el = new Audio(audioUrl(name));
+  el.loop = loop;
+  el.volume = 0;
+  const t: Track = { el, name: want, timer: null };
+  tracks.add(t);
+  tune = t;
+  if (!muted) void el.play().catch(() => {});
+  fade(t, talking ? MUSIC_DUCKED : MUSIC_VOLUME, CROSSFADE);
 }
 
-/** Lowers the music while the narrator talks. */
+/** Drops the music under the narrator while they talk, and brings it back when they stop. */
 function duck(on: boolean): void {
   talking = Math.max(0, talking + (on ? 1 : -1));
-  if (tune) fade(tune, talking ? MUSIC_DUCKED : MUSIC_VOLUME);
+  if (tune) fade(tune, talking ? MUSIC_DUCKED : MUSIC_VOLUME, talking ? DUCK_DOWN : DUCK_UP);
+  // A track that is on its way out leaves quickly, so it is never heard under the narrator.
+  if (talking) for (const t of tracks) if (t !== tune) fade(t, 0, DUCK_DOWN, () => kill(t));
+}
+
+/** How many music tracks are audible right now (two during a cross-fade). For tests and debugging. */
+export function audibleTracks(): { name: string; volume: number; paused: boolean }[] {
+  return [...tracks].map((t) => ({ name: t.name, volume: t.el.volume, paused: t.el.paused }));
 }
 
 /** Browsers only allow sound after a click; call this from any host click. */
@@ -120,7 +149,7 @@ function recorded(): Promise<Record<string, string>> {
   return m;
 }
 
-/** Stops whatever the narrator is saying. */
+/** Stops whatever the narrator is saying, and anything they were about to say. */
 export function hush(): void {
   speakToken++;
   playing?.pause();
@@ -133,7 +162,10 @@ function playClip(url: string): Promise<void> {
     const a = new Audio(url);
     playing = a;
     // onpause: an interrupted clip must also finish, or the music would stay ducked.
-    a.onended = a.onerror = a.onpause = () => resolve();
+    a.onended = a.onerror = a.onpause = () => {
+      if (playing === a) playing = null;
+      resolve();
+    };
     a.play().catch(() => resolve());
   });
 }
@@ -155,27 +187,45 @@ function browserSay(text: string): Promise<void> {
 export interface Say {
   text: string;
   clip?: string;
+  /** Extra silence after this line, in milliseconds (a dramatic pause before a name, say). */
+  pause?: number;
+  /** Called when this line starts, so the screen can reveal something in time with the voice. */
+  onStart?: () => void;
 }
 
+/** The sentence being spoken right now finishes before anything new starts. */
+let current: Promise<void> = Promise.resolve();
+
 /**
- * Speaks narrator lines one after another. Recorded clips are used when they exist;
- * anything unrecorded falls back to the browser's built-in voice. A new call interrupts the last.
+ * Speaks narrator lines one after another. Recorded clips are used when they exist; anything
+ * unrecorded falls back to the browser's built-in voice.
+ *
+ * A new call takes over from the last one politely: the sentence being spoken is allowed to finish,
+ * the rest of the old lines are dropped, and then the new lines start. So the narrator is never cut
+ * off mid-word and two lines never overlap. Call hush() first to cut the narrator off at once.
+ * Resolves true when every line was spoken, false when a later call (or mute) took over.
  */
-export async function speak(...lines: Say[]): Promise<void> {
-  hush();
-  if (muted) return;
-  const token = speakToken;
+export async function speak(...lines: Say[]): Promise<boolean> {
+  const token = ++speakToken;
+  if (muted) return false;
   const have = await recorded();
+  await current;
+  if (token !== speakToken || muted) return false;
+  let finish!: () => void;
+  current = new Promise<void>((r) => (finish = r));
   duck(true);
   try {
     for (const l of lines) {
-      if (token !== speakToken || muted) return;
+      if (token !== speakToken || muted) return false;
+      l.onStart?.();
       if (l.clip && have[l.clip]) await playClip(audioUrl(l.clip));
-      else await browserSay(l.text);
-      if (token === speakToken) await new Promise((r) => setTimeout(r, 250));
+      else if (l.text) await browserSay(l.text);
+      if (token === speakToken) await new Promise((r) => setTimeout(r, l.pause ?? 280));
     }
+    return token === speakToken;
   } finally {
     duck(false);
+    finish();
   }
 }
 
@@ -231,7 +281,10 @@ export function sting(kind: Sting): void {
 
 let cineTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** Shows a full-screen cinematic overlay for `ms` milliseconds, optionally over a piece of the current pack's art. */
+/**
+ * Shows a full-screen cinematic overlay, optionally over a piece of the current pack's art.
+ * It closes by itself after `ms` milliseconds at the latest; closeCinematic() closes it sooner.
+ */
 export function cinematic(html: string, ms: number, cls = '', art = ''): void {
   let el = document.getElementById('cine');
   if (!el) {
@@ -241,10 +294,24 @@ export function cinematic(html: string, ms: number, cls = '', art = ''): void {
   }
   el.className = `cine show ${cls} ${art ? 'has-art' : ''}`;
   el.innerHTML = `${art ? `<div class="art" style="background-image:url(/packs/${packId}/art/${art}.webp)"></div><div class="shade"></div>` : ''}<div class="cine-body">${html}</div>`;
+  // A click anywhere puts the overlay away, so it can never trap the host behind it.
+  el.onclick = () => closeCinematic();
   if (cineTimer) clearTimeout(cineTimer);
+  cineTimer = setTimeout(closeCinematic, ms);
+}
+
+/** Fades the cinematic overlay out, if one is showing. */
+export function closeCinematic(): void {
+  if (cineTimer) clearTimeout(cineTimer);
+  cineTimer = null;
+  const el = document.getElementById('cine');
+  if (!el || !el.classList.contains('show')) return;
+  el.classList.remove('show');
+  el.classList.add('hide');
+  // Belt and braces: once the fade is over the overlay is taken out of the page's way entirely.
   cineTimer = setTimeout(() => {
-    el!.className = `cine hide ${cls} ${art ? 'has-art' : ''}`;
-  }, ms);
+    if (el.classList.contains('hide')) el.classList.add('gone');
+  }, 700);
 }
 
 /** Simple confetti burst for the Employee win. */

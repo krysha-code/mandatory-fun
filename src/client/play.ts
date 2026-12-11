@@ -1,5 +1,5 @@
 /** Phone screen: private role, night tasks, Sworn Statements and votes. No sound, no vibration. */
-import { applyPack, artUrl, avatar, connect, esc, factionLabel, loadPack, loadPackList, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
+import { applyPack, artUrl, avatar, characterOf, connect, esc, nameTag, factionLabel, loadPack, loadPackList, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { Role, SpyAction } from '../engine/types.ts';
 
 const app = document.getElementById('app')!;
@@ -10,6 +10,9 @@ let roles: Record<Role, RoleInfo>;
 let narr: Narration;
 let err = '';
 let showRole = false;
+/** The player has opened their role card at least once this game. */
+let seenRole = false;
+let seenGame = '';
 let spyAction: SpyAction | null = null;
 let swearOpen = false;
 /** The role a player has picked to swear to, waiting for them to confirm. */
@@ -39,6 +42,13 @@ const send = connect(
       }
       st = m;
       err = '';
+      // A new game deals a new role: hide the card again so the reminder to read it comes back.
+      const gameKey = `${m.code}:${m.gameNo}`;
+      if (gameKey !== seenGame) {
+        seenGame = gameKey;
+        seenRole = false;
+        showRole = false;
+      }
       if (pack?.id !== m.pack) {
         void loadPack(m.pack).then((p) => {
           if (st?.pack !== p.id) return;
@@ -91,7 +101,7 @@ function targets(kind: string, filter: (id: string) => boolean): string {
   const g = st!.game!;
   return `<div class="targets">${g.players
     .filter((p) => p.alive && filter(p.id))
-    .map((p) => `<button data-target="${p.id}" data-kind="${kind}">${avatar(p.name, idx(p.id))}<span>${esc(p.name)}</span></button>`)
+    .map((p) => `<button data-target="${p.id}" data-kind="${kind}">${avatar(p.name, idx(p.id))}${nameTag(p.name, idx(p.id))}</button>`)
     .join('')}</div>`;
 }
 
@@ -209,12 +219,16 @@ function render(): void {
   const g = st.game;
   document.body.classList.toggle('night', g?.phase === 'night');
   const phaseKey = g ? `ph${g.phase[0].toUpperCase()}${g.phase.slice(1)}` : '';
-  const top = `<div class="row"><span class="grow"><b>${esc(stored()?.name ?? '')}</b> <span class="muted">room ${esc(st.code)}</span></span>${g ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
+  const myName = st.lobby.find((p) => p.id === st!.you)?.name ?? stored()?.name ?? '';
+  const myChar = characterOf(myName, idx(st.you ?? ''));
+  const top = `<div class="row"><span class="grow"><b>${esc(myName)}</b>${myChar && myChar !== myName ? ` <span class="tag">${esc(myChar)}</span>` : ''} <span class="muted">room ${esc(st.code)}</span></span>${g ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
   let body = '';
   if (!g || !st.me) {
-    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3><p class="muted">${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.</p></div>`;
+    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.</p></div>`;
   } else {
     body = roleCard();
+    // Night one: the narrator tells everyone to read their role, so the phone points at the card too.
+    if (g.phase === 'night' && g.day === 1 && !showRole && !seenRole) body = `<div class="panel center"><p><b>${esc(ui('roleHint'))}</b></p></div>` + body;
     if (g.phase === 'night') body += night();
     else if (g.phase === 'morning' || g.phase === 'discussion') body += day() + notes();
     else if (g.phase === 'vote' || g.phase === 'tiebreak') body += vote() + day();
@@ -227,7 +241,7 @@ function render(): void {
 
 function wire(): void {
   const rc = app.querySelector('#rolecard');
-  if (rc) (rc as HTMLElement).onclick = () => ((showRole = !showRole), render());
+  if (rc) (rc as HTMLElement).onclick = () => ((showRole = !showRole), (seenRole = true), render());
   app.querySelectorAll<HTMLButtonElement>('[data-spy]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.spy as SpyAction;

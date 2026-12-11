@@ -68,16 +68,19 @@
     }
   },
   "timers": {
+    "_note": "morningSeconds and resultsSeconds are upper limits: the TV tells the server when the narrator has finished those two scenes and the game moves on straight away. tiebreakIntroSeconds is the pause before the first standoff speaker, while the narrator explains the standoff.",
     "nightSeconds": 45,
-    "morningSeconds": 24,
+    "firstNightSeconds": 80,
+    "morningSeconds": 50,
     "discussionSeconds": 180,
     "discussionPerEliminationSeconds": 15,
     "discussionMinSeconds": 90,
     "outageDiscussionSeconds": 60,
-    "voteSeconds": 30,
+    "voteSeconds": 40,
+    "tiebreakIntroSeconds": 12,
     "tiebreakSpeechSeconds": 20,
     "tiebreakVoteSeconds": 20,
-    "resultsSeconds": 20
+    "resultsSeconds": 60
   },
   "rules": {
     "noOffboardOnNightOne": true,
