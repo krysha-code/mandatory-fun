@@ -4,7 +4,9 @@
   "private": true,
   "description": "Mandatory Fun, a phone-and-TV social deduction party game with switchable theme packs",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "npm run build:client && tsx src/server/main.ts",
     "start": "tsx src/server/main.ts",
@@ -17,6 +19,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "qrcode-generator": "^1.4.4",
     "ws": "^8.18.0"
   },
   "devDependencies": {

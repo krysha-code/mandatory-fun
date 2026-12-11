@@ -126,6 +126,102 @@
       "id": "splash-title",
       "kind": "scene",
       "prompt": "Key art, no text: a line-up of twelve suspicious cartoon office workers in business casual standing shoulder to shoulder in front of the Blackridge resort at night, all with forced smiles, each hiding something behind their back (a stapler, shredded papers, a dagger-shaped letter opener, a severance envelope), a huge red moon and pine trees behind, one long devil-tailed shadow among their shadows on the ground. Leave the top third of the image as dark sky for a title."
+    },
+    {
+      "id": "death-powerpoint-pete",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-powerpoint-pete.webp"
+      ],
+      "prompt": "The star of this picture is PowerPoint Pete, a smug middle-aged presenter with slick dark hair and a huge salesman grin, navy blazer, holding up a presentation clicker, laser-pointer gleam in his eye. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The resort conference stage at dawn. A giant projector screen has fallen flat onto the stage with a presentation clicker and one loafer beside it, rows of empty chairs facing it. His ghost stands at the podium still presenting with a huge salesman grin, laser pointer aimed at nothing."
+    },
+    {
+      "id": "death-regina-budget",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-regina-budget.webp"
+      ],
+      "prompt": "The star of this picture is Regina Budget, a razor-sharp finance director with a severe red bob, cat-eye reading glasses on a chain, one eyebrow raised in judgment, clutching a calculator like a weapon. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A resort office at dawn. A collapsed tower of binders and expense receipts has buried a desk, with a calculator and a pair of cat-eye glasses on a chain resting on top. Her ghost floats above it, one eyebrow raised, glaring at a ghostly expense receipt."
+    },
+    {
+      "id": "death-karen-q4",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-karen-q4.webp"
+      ],
+      "prompt": "The star of this picture is Karen Q4, a relentlessly cheerful sales manager with a big blonde blowout, a headset mic, a too-wide smile and slightly manic eyes, coral blazer. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The sales war room in the morning. A big brass sales gong has fallen off its stand onto the carpet, flattening a chalk outline; a headset dangles from the stand. Her ghost floats beside it with a too-wide manic smile, still mid sales call on a ghostly headset."
+    },
+    {
+      "id": "death-synergy-steve",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-synergy-steve.webp"
+      ],
+      "prompt": "The star of this picture is Synergy Steve, a buzzword-spewing management consultant, Black man with a neat fade and designer glasses, grey vest and rolled sleeves, giving finger guns with a knowing wink. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A glass-walled workshop room at dawn. A whiteboard has tipped over in an avalanche of blank coloured sticky notes that bury the floor, a pair of designer glasses on top. His ghost leans casually against the wall giving finger guns and a wink."
+    },
+    {
+      "id": "death-crypto-craig",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-crypto-craig.webp"
+      ],
+      "prompt": "The star of this picture is Crypto Craig, a twitchy startup founder wearing mirrored sunglasses indoors, hoodie under a sport coat, patchy stubble, nervous sweaty grin, holding a phone. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The resort pool at sunrise. Mirrored sunglasses and a glowing phone float on the water next to an abandoned inflatable unicorn, a hoodie draped on a lounger. His ghost hovers over the water staring in horror at a ghostly phone, sweating."
+    },
+    {
+      "id": "death-hr-horrigan",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-hr-horrigan.webp"
+      ],
+      "prompt": "The star of this picture is HR Horrigan, an unsettlingly calm HR partner, auburn-bearded man with a soothing closed-mouth smile and dead eyes, cardigan, lanyard, hugging a clipboard. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The team-building ballroom at dawn. An empty 'trust fall' platform with a chalk outline on the mat below it, a clipboard and a lanyard beside the outline. His ghost floats above with a soothing closed-mouth smile, calmly taking notes about his own incident on a ghostly clipboard."
+    },
+    {
+      "id": "death-beanie-brad",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-beanie-brad.webp"
+      ],
+      "prompt": "The star of this picture is Beanie Brad, a laid-back developer with a slouchy beanie, big over-ear headphones around his neck, scruffy beard, flannel shirt, sipping an energy drink with half-closed eyes. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A dim server room. A collapsed pyramid of empty energy drink cans has buried an office chair, with a slouchy beanie and big headphones on top. His ghost floats cross-legged above the pile with half-closed eyes, sipping a ghostly energy drink."
+    },
+    {
+      "id": "death-deliverable-diane",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-deliverable-diane.webp"
+      ],
+      "prompt": "The star of this picture is Deliverable Diane, an over-caffeinated project manager, South Asian woman with a tight high bun and round glasses, stressed forced smile, eye twitch, gripping a giant coffee tumbler covered in sticky notes. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A project war room at dawn. A wall of blank sticky notes has peeled off and buried a desk completely, a giant coffee tumbler rolling on the floor still steaming, round glasses on top of the heap. Her ghost floats above, eye twitching, anxiously checking a ghostly wristwatch."
+    },
+    {
+      "id": "death-slack-samantha",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-slack-samantha.webp"
+      ],
+      "prompt": "The star of this picture is Slack Samantha, a chronically online young marketing lead with purple hair, hoop earrings, a smirk, thumbs flying on a phone that lights her face from below. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A hotel corridor at night. A phone lies glowing on the carpet in the middle of a chalk outline, surrounded by dozens of floating blank notification bubbles. Her ghost floats above it with a smirk, thumbs still flying on a ghostly phone that lights her face from below."
+    },
+    {
+      "id": "death-reply-all-raj",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-reply-all-raj.webp"
+      ],
+      "prompt": "The star of this picture is Reply-All Raj, an eager middle manager, Indian man with a neat moustache and side part, short-sleeved shirt and tie, lanyard, one finger raised mid-'actually', laptop under his arm. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The resort mail room in the morning. An avalanche of blank envelopes pours out of a pigeonhole wall and buries the floor, with a necktie and a laptop sticking out. His ghost floats above the heap with one finger raised mid-'actually'."
+    },
+    {
+      "id": "death-intern-ivy",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-intern-ivy.webp"
+      ],
+      "prompt": "The star of this picture is Intern Ivy, a wide-eyed terrified new intern, East Asian young woman with bangs and a ponytail, oversized blazer, enormous visitor badge, balancing a cardboard tray of far too many coffees. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The resort lobby coffee station at dawn. A catastrophic spill of a dozen coffee cups and a cardboard tray across the marble floor, an enormous blank visitor badge lying in the puddle. Her ghost floats above, wide-eyed and terrified, still carefully balancing a ghostly tray of far too many coffees."
+    },
+    {
+      "id": "death-chairman-chuck",
+      "kind": "scene",
+      "refs": [
+        "public/packs/corporate-hell/art/portrait-chairman-chuck.webp"
+      ],
+      "prompt": "The star of this picture is Chairman Chuck, an ancient board chairman with huge white eyebrows and a bald spotted head, three-piece pinstripe suit, pocket watch chain, scowling over a cigar-shaped pen. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The boardroom at dusk. A huge leather chairman's chair has tipped over backwards at the head of the long table, a pocket watch swinging from the armrest and a three-piece suit jacket draped over it. His ghost floats above the chair scowling under huge white eyebrows, chewing a cigar-shaped pen."
     }
   ]
 }

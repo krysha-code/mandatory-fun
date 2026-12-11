@@ -1,5 +1,5 @@
 /** Phone screen: private role, night tasks, Sworn Statements and votes. No sound, no vibration. */
-import { applyPack, avatar, connect, esc, factionLabel, hash, loadPack, ui, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
+import { applyPack, artUrl, avatar, connect, esc, factionLabel, loadPack, loadPackList, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { Role, SpyAction } from '../engine/types.ts';
 
 const app = document.getElementById('app')!;
@@ -12,6 +12,8 @@ let err = '';
 let showRole = false;
 let spyAction: SpyAction | null = null;
 let swearOpen = false;
+/** The role a player has picked to swear to, waiting for them to confirm. */
+let swearPick: Role | null = null;
 let joining: { code: string; name: string } | null = null;
 let ws: ((m: object) => void) | null = null;
 
@@ -33,6 +35,7 @@ const send = connect(
       if (st?.game?.phase !== m.game?.phase) {
         spyAction = null;
         swearOpen = false;
+        swearPick = null;
       }
       st = m;
       err = '';
@@ -66,7 +69,7 @@ const actionName = (a: string | null) => ui(a === 'offboard' ? 'actionOffboard' 
 function joinForm(): string {
   const seat = stored();
   return `<div class="brand center" style="font-size:2em"><span class="mf">MANDATORY FUN</span><span class="ch">JOIN THE GAME</span></div>
-  <div class="panel"><h3>Enter the code on the TV</h3>
+  <div class="panel"><h3>${esc(pack ? ui('joinTitle') : 'Join the game')}</h3><p class="muted">Enter the code on the TV.</p>
     <p><input id="code" placeholder="Room code" maxlength="4" autocapitalize="characters" value="${esc(params.get('code') ?? seat?.code ?? '')}"></p>
     <p><input id="name" placeholder="Your name" maxlength="18" value="${esc(seat?.name ?? '')}"></p>
     <button class="primary" id="join" style="width:100%">Join</button></div>`;
@@ -122,7 +125,7 @@ function night(): string {
     case 'logs':
       return `<div class="panel"><h3>${esc(ui('logsTitle'))}</h3><p class="muted">${esc(ui('logsHelp'))}</p>${targets('logs', notSelf)}</div>`;
     case 'survey': {
-      const n = Math.abs(hash(self) + g.day) % narr.survey.length;
+      const n = variant('survey', narr.survey.length, `${st!.code}:${st!.gameNo}:${self}`, g.day - 1);
       return `<div class="panel"><h3>${esc(ui('surveyTitle'))}</h3><p>${esc(narr.survey[n])}</p><div class="actions">${narr.surveyAnswers[n].map((a) => `<button data-survey="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`;
     }
   }
@@ -145,7 +148,10 @@ function day(): string {
   }
   if (me.you.alive) {
     if (me.you.sworn) parts.push(`<div class="panel"><p>${esc(ui('swornYours', { role: roles[me.you.sworn].name }))}</p></div>`);
-    else if (swearOpen) {
+    else if (swearPick) {
+      parts.push(`<div class="panel confirm"><h3>${esc(ui('swearTitle'))}</h3><p>${esc(ui('swearConfirm', { role: roles[swearPick].name }))}</p>
+        <div class="actions"><button class="primary" data-swear-yes="1">${esc(ui('swearYes'))}</button><button class="ghost" data-do="swear">${esc(ui('swearNo'))}</button></div></div>`);
+    } else if (swearOpen) {
       const options = (Object.keys(roles) as Role[]).map((r) => `<button data-swear="${r}">${esc(roles[r].name)}</button>`).join('');
       parts.push(`<div class="panel"><h3>${esc(ui('swearTitle'))}</h3><p class="muted">${esc(ui('swearHelp'))}</p><div class="actions">${options}</div><p><button class="ghost" data-do="cancel">Cancel</button></p></div>`);
     } else parts.push(`<div class="panel"><button data-do="swear" style="width:100%">${esc(ui('swearTitle'))}</button></div>`);
@@ -160,16 +166,24 @@ function vote(): string {
   const ghostNote = !me.you.alive ? `<p><b>${esc(ui('ghostVote'))}</b> you can vote once for the rest of the game. Use it now or save it.</p>` : '';
   const pool = (id: string) => id !== me.you.id && (g.phase === 'vote' || g.tiebreakIds.includes(id));
   const current = me.myBallot === undefined ? '' : `<p class="muted">Your vote: <b>${me.myBallot ? esc(nameOf(me.myBallot)) : 'Abstain'}</b>. You can change it until voting closes.</p>`;
-  return `<div class="panel"><h3>${g.phase === 'tiebreak' ? 'Tiebreak vote' : esc(ui('votePrompt'))}</h3>${ghostNote}${current}
+  return `<div class="panel"><h3>${esc(ui(g.phase === 'tiebreak' ? 'tiebreakVoteTitle' : 'votePrompt'))}</h3>${ghostNote}${current}
     ${targets('vote', pool)}<p><button class="ghost" data-vote-abstain="1" style="width:100%">Abstain</button></p></div>`;
 }
 
 function ended(): string {
   const me = st!.me!;
   const g = st!.game!;
-  const faction = roles[me.you.role].faction;
-  const won = (faction === 'spies' && g.winner === 'spies') || (faction === 'employees' && g.winner === 'employees') || (me.you.role === 'seeker' && g.seekerWinners.includes(me.you.id));
-  return `<div class="panel center"><h2>${won ? 'You win' : 'You lose'}</h2><p>${esc(ui(g.winner === 'spies' ? 'endSpies' : 'endEmployees'))}</p><p class="muted">Look at the TV for awards. Rematch?</p></div>`;
+  const r = roles[me.you.role];
+  const seekerWon = me.you.role === 'seeker' && g.seekerWinners.includes(me.you.id);
+  const won = (r.faction === 'spies' && g.winner === 'spies') || (r.faction === 'employees' && g.winner === 'employees') || seekerWon;
+  const art = artUrl(g.winner === 'spies' ? pack!.art.spiesWin : pack!.art.employeesWin);
+  const mine = (g.awards ?? []).filter((a) => a.name === me.you.name);
+  return `<div class="endcard ${won ? 'won' : 'lost'}" style="background-image:url(${art})"><div class="endcard-body">
+      <div class="verdict">${esc(ui(seekerWon ? 'phoneSeekerWin' : won ? 'phoneWin' : 'phoneLose'))}</div>
+      <p>${esc(ui(g.winner === 'spies' ? 'endSpies' : 'endEmployees'))}</p>
+      <p><span class="tag ${r.faction}">${esc(ui('phoneEndRole', { role: r.name }))}</span></p>
+      ${mine.map((a) => `<p class="award"><b>${esc(a.title)}</b><br><span class="muted">${esc(a.why)}</span></p>`).join('')}
+    </div></div><div class="panel center"><p class="muted">${esc(ui('phoneEndHint'))}</p></div>`;
 }
 
 function render(): void {
@@ -187,7 +201,8 @@ function render(): void {
   }
   const g = st.game;
   document.body.classList.toggle('night', g?.phase === 'night');
-  const top = `<div class="row"><span class="grow"><b>${esc(stored()?.name ?? '')}</b> <span class="muted">room ${esc(st.code)}</span></span>${g ? `<span class="tag">${g.phase === 'ended' ? 'Game over' : `Day ${g.day}: ${g.phase}`}</span>` : ''}</div>`;
+  const phaseKey = g ? `ph${g.phase[0].toUpperCase()}${g.phase.slice(1)}` : '';
+  const top = `<div class="row"><span class="grow"><b>${esc(stored()?.name ?? '')}</b> <span class="muted">room ${esc(st.code)}</span></span>${g ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
   let body = '';
   if (!g || !st.me) {
     body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3><p class="muted">${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.</p></div>`;
@@ -196,7 +211,7 @@ function render(): void {
     if (g.phase === 'night') body += night();
     else if (g.phase === 'morning' || g.phase === 'discussion') body += day() + notes();
     else if (g.phase === 'vote' || g.phase === 'tiebreak') body += vote() + day();
-    else if (g.phase === 'results') body += `<div class="panel"><p class="muted">Results are on the TV.</p></div>` + notes();
+    else if (g.phase === 'results') body += `<div class="panel"><p class="muted">${esc(ui('resultsOnTv'))}</p></div>` + notes();
     else body += ended() + notes();
   }
   app.innerHTML = top + (err ? `<div class="err">${esc(err)}</div>` : '') + body;
@@ -225,16 +240,34 @@ function wire(): void {
   app.querySelectorAll<HTMLButtonElement>('[data-survey]').forEach((b) => (b.onclick = () => act({ type: 'survey', answer: b.dataset.survey })));
   app.querySelectorAll<HTMLButtonElement>('[data-swear]').forEach((b) => {
     b.onclick = () => {
-      if (confirm(ui('swearConfirm', { role: roles[b.dataset.swear as Role].name }))) act({ type: 'swear', role: b.dataset.swear });
+      swearPick = b.dataset.swear as Role;
+      render();
     };
+  });
+  app.querySelector<HTMLButtonElement>('[data-swear-yes]')?.addEventListener('click', () => {
+    if (swearPick) act({ type: 'swear', role: swearPick });
+    swearPick = null;
   });
   app.querySelector<HTMLButtonElement>('[data-vote-abstain]')?.addEventListener('click', () => act({ type: 'vote', target: null }));
   app.querySelectorAll<HTMLButtonElement>('[data-do]').forEach((b) => {
     b.onclick = () => {
       swearOpen = b.dataset.do === 'swear';
+      swearPick = null;
       render();
     };
   });
 }
 
 render();
+
+// Before a room is joined, the join page wears the default pack's look.
+void loadPackList().then(async ({ defaultId }) => {
+  if (st || pack) return;
+  const p = await loadPack(defaultId);
+  if (st || pack) return;
+  applyPack(p);
+  pack = p;
+  roles = p.roles;
+  narr = p.narr;
+  render();
+});
