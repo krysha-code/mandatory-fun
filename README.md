@@ -1,8 +1,19 @@
-# Mandatory Fun: Corporate Hell
+# Mandatory Fun
 
 A phone-and-TV social deduction party game for 6 to 12 players. One screen runs the
-retreat; everyone plays on their own phone in the browser. Corporate Spies try to take
-over the company; Employees try to find them first.
+show; everyone plays on their own phone in the browser. A hidden team works against
+the group, and the group tries to find them first.
+
+Mandatory Fun is the game. The story it tells comes from a **pack**, picked on the host
+screen before each game. Every pack plays by the same rules and has its own characters,
+roles, script, art, narrator and music:
+
+| Pack | Story |
+| --- | --- |
+| **Mafia Classic** (default) | A Little Italy neighborhood against the Family, told like an overly dramatic mob movie. |
+| **Corporate Hell** | A leadership retreat where Corporate Spies try to take over the company. |
+
+How packs are built, and how to add one: [design/packs.md](design/packs.md).
 
 Built on the [Claude Code Game Studios](docs/STUDIO-TEMPLATE-README.md) template.
 Rules: [design/v2-rules.md](design/v2-rules.md). Original concept: [design/handoff/](design/handoff/).
@@ -30,6 +41,9 @@ Then:
 | `npm test` | Rules engine tests plus a full networked game |
 | `npm run sim -- 3000` | Balance simulator: Spy win rate per player count (target 40 to 55%) |
 | `npm run typecheck` | TypeScript check |
+| `npm run voice -- --pack <id>` | Re-records a pack's narrator lines (needs `ELEVENLABS_API_KEY`) |
+| `npm run art -- --pack <id>` | Redraws a pack's missing art (needs `OPENAI_API_KEY`), then `python3 tools/optimize-art.py <id>` |
+| `npm run music -- --pack <id>` | Generates a pack's missing music tracks (needs `ELEVENLABS_API_KEY`) |
 
 ## Layout
 
@@ -39,5 +53,7 @@ Then:
 | `src/sim/` | Bot players and the balance simulator |
 | `src/server/` | HTTP + WebSocket room server, phase timers |
 | `src/client/` | TV and phone screens (vanilla TypeScript, bundled by esbuild) |
-| `data/` | Presets, timers, roles and narration. Tune the game here, not in code. |
+| `data/` | Presets and timers (`balance.json`). Tune the game here, not in code. |
+| `data/packs/` | One folder per pack: roles, script, on-screen wording, art and music prompts |
+| `public/packs/` | Each pack's finished art and audio |
 | `tests/` | Engine and end-to-end tests |

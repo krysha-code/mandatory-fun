@@ -20,6 +20,7 @@ import {
 import { pick } from '../engine/rng.ts';
 import type { GameState, Intent, RevealMode } from '../engine/types.ts';
 import { playerView, publicView } from '../engine/views.ts';
+import type { Pack, PackSet } from './packs.ts';
 
 export interface Seat {
   id: string;
@@ -35,6 +36,8 @@ export interface Room {
   hosts: Set<WebSocket>;
   seats: Seat[];
   reveal: RevealMode;
+  /** Theme pack id: which story the room is playing. */
+  pack: string;
   game: GameState | null;
   deadline: number | null;
   timer: NodeJS.Timeout | null;
@@ -43,12 +46,11 @@ export interface Room {
 }
 
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
-const BOT_NAMES = ['PowerPoint Pete', 'Regina Budget', 'Karen Q4', 'Synergy Steve', 'Crypto Craig', 'HR Horrigan', 'Beanie Brad', 'Deliverable Diane', 'Slack Samantha', 'Reply-All Raj', 'Intern Ivy', 'Chairman Chuck'];
 
 export class RoomManager {
   rooms = new Map<string, Room>();
 
-  constructor(private balance: BalanceData) {
+  constructor(private balance: BalanceData, private packSet: PackSet) {
     setInterval(() => this.sweep(), 60_000).unref();
   }
 
@@ -78,6 +80,7 @@ export class RoomManager {
       hosts: new Set([host]),
       seats: [],
       reveal: this.balance.rules.defaultReveal,
+      pack: this.packSet.defaultId,
       game: null,
       deadline: null,
       timer: null,
@@ -108,9 +111,25 @@ export class RoomManager {
 
   addBots(room: Room, count: number): void {
     for (let i = 0; i < count && room.seats.length < this.balance.maxPlayers; i++) {
-      const name = BOT_NAMES.find((n) => !room.seats.some((s) => s.name === n)) ?? `Bot ${room.seats.length + 1}`;
+      const name = this.packOf(room).botNames.find((n) => !room.seats.some((s) => s.name === n)) ?? `Bot ${room.seats.length + 1}`;
       room.seats.push({ id: randomBytes(4).toString('hex'), name, token: randomBytes(12).toString('hex'), socket: null, bot: true });
     }
+    this.broadcast(room);
+  }
+
+  private packOf(room: Room): Pack {
+    return this.packSet.packs.get(room.pack)!;
+  }
+
+  /** Host picks the theme pack in the lobby. Test bots are renamed to the new pack's characters. */
+  setPack(room: Room, id: string): void {
+    if (room.game) return;
+    if (!this.packSet.packs.has(id) || id === room.pack) return;
+    room.pack = id;
+    const names = this.packOf(room).botNames;
+    const humans = new Set(room.seats.filter((s) => !s.bot).map((s) => s.name.toLowerCase()));
+    const free = names.filter((n) => !humans.has(n.toLowerCase()));
+    room.seats.filter((s) => s.bot).forEach((s, i) => (s.name = free[i] ?? `Bot ${i + 1}`));
     this.broadcast(room);
   }
 
@@ -125,7 +144,7 @@ export class RoomManager {
     if (n < this.balance.minPlayers) return `Need at least ${this.balance.minPlayers} players (have ${n}).`;
     room.game = createGame(
       room.seats.map((s) => ({ id: s.id, name: s.name })),
-      { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal },
+      { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal, text: this.packOf(room).engineText },
     );
     room.gamesPlayed++;
     this.enterPhase(room);
@@ -256,6 +275,7 @@ export class RoomManager {
     const base = {
       code: room.code,
       reveal: room.reveal,
+      pack: room.pack,
       deadline: room.deadline,
       serverNow: Date.now(),
       lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, connected: s.bot || !!s.socket })),

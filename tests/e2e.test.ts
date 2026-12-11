@@ -41,6 +41,20 @@ test('a full game runs over the network to a winner', { timeout: 60_000 }, async
       await c.next((m) => m.t === 'joined');
       phones.push(c);
     }
+    // The host can switch theme packs in the lobby; test bots take the new pack's character names.
+    assert.equal(host.last().pack, 'mafia-classic');
+    host.send({ t: 'bots', count: 1 });
+    await host.next((m) => m.t === 'state' && m.lobby.length === 7);
+    assert.equal(host.last().lobby[6].name, 'Big Sal');
+    host.send({ t: 'pack', pack: 'corporate-hell' });
+    await host.next((m) => m.t === 'state' && m.pack === 'corporate-hell');
+    assert.equal(host.last().lobby[6].name, 'PowerPoint Pete');
+    host.send({ t: 'pack', pack: 'no-such-pack' });
+    host.send({ t: 'remove', id: host.last().lobby[6].id });
+    await host.next((m) => m.t === 'state' && m.lobby.length === 6);
+    assert.equal(host.last().pack, 'corporate-hell');
+    host.send({ t: 'pack', pack: 'mafia-classic' });
+    await host.next((m) => m.t === 'state' && m.pack === 'mafia-classic');
     host.send({ t: 'start' });
     await host.next((m) => m.t === 'state' && m.game?.phase === 'night');
     let guard = 0;

@@ -1,0 +1,90 @@
+# Packs
+
+Mandatory Fun is the game. A **pack** is the story it tells. The host picks the pack on the TV
+lobby before a game; phones follow automatically. Decided Dec 11, 2026: the corporate theme was
+too niche to lead with, so **Mafia Classic** is the flagship and default, and **Corporate Hell**
+stays as the second pack, unchanged.
+
+## What a pack changes, and what it never changes
+
+A pack changes words, characters, art, narrator voice, music and colours. It never changes the
+rules: the roles, night actions, voting, leaks and win conditions in `design/v2-rules.md` are the
+same in every pack, so `data/balance.json` and the balance simulator apply to all of them. This is
+deliberate. One tuned ruleset means a new pack is a writing and art job, not a rebalancing job.
+
+| Rules concept (engine id) | Corporate Hell | Mafia Classic |
+| --- | --- | --- |
+| Town side (`employees`) | Employees | The Neighborhood |
+| Hidden side (`spies`) | Corporate Spies | The Family |
+| Plain townsperson (`employee`) | Employee | Paesano |
+| Investigator (`auditor`) | Internal Auditor | Detective |
+| Protector (`hr`) | HR Business Partner | Doc |
+| Tracker (`it`) | IT Admin | Nonna (watches from her window) |
+| Hidden-side member (`spy`) | Corporate Spy | Mafioso |
+| Silencer (`blackmailer`) | Blackmailer (NDA: buzzwords only) | Consigliere (Omertà: Italian food words only) |
+| Wants to be voted out (`seeker`) | Severance Seeker | Snitch (witness protection) |
+| Night kill (`offboard`) | Offboard | Whack |
+| Frame (`frame`) | Frame | Frame |
+| Short discussion (`outage`) | Calendar Outage | Call in a Raid |
+| Public role claim | Sworn Statement / Perjury | Swear on Your Mother / Liar |
+| Leaked ballot | Survey Leak | A little bird sang |
+| Ghost's one vote | Severance Vote | Vote from the Grave |
+| Decoy night task | Mandatory survey | Nonna has a question |
+
+## Mafia Classic direction
+
+- **Premise:** a 1940s New York Little Italy neighborhood. The Family is taking it over one
+  night at a time; the neighbors hold a sit-down every day to run somebody out of town.
+- **Tone:** an old storyteller who treats everything as grand opera. The joke is the gap between
+  the gravity of the delivery and the smallness of the subject (cannoli, bingo night, a tab at Sal's).
+- **Originality rule:** the tone borrows from mob-movie melodrama; nothing else does. No film
+  characters, quotes, likenesses or musical themes. Every character, line and track is original.
+- **Cast (portraits and test-bot names):** Big Sal, Nonna Lucia, Vinnie Watches, Donna Bianca,
+  Father Fettuccine, Gina Pistachio, Frankie the Fish, Rosa the Florist, Accordion Aldo,
+  Officer O'Malley, Tiny Tino, Don Cannoli.
+- **Art:** same thick-outline cel-shaded cartoon style as Corporate Hell so the two packs read as
+  one game, with a burgundy, espresso and gold palette and noir lighting. Deaths are funny, never gory.
+- **Narrator:** ElevenLabs library voice "Jerry B. - New York Italian Mobster"
+  (`QzTKubutNn9TjrB7Xb2Q`), model `eleven_v4`. Spoken lines never contain player names.
+- **Music:** five original instrumentals from ElevenLabs Music: lobby waltz, night suspense,
+  sit-down tango (these three loop and duck under the narrator), and two short win themes.
+- **Look:** serif type (Didot / Bodoni headings on a Mac), gold on dark brown, italic titles.
+
+## Files
+
+```
+data/packs/index.json                 which packs exist, picker order, and the default
+data/packs/<id>/pack.json             name, tagline, colours, cast, art slots, voice, music, all on-screen wording
+data/packs/<id>/roles.json            the 7 role cards (name, faction, ability, goal, flavor)
+data/packs/<id>/narration.json        narrator lines per story beat, decoy questions, silenced-player word list
+data/packs/<id>/art-prompts.json      prompts for tools/gen-art.ts
+data/packs/<id>/music-prompts.json    prompts for tools/gen-music.ts (only if the pack has music)
+public/packs/<id>/art/*.webp          finished art
+public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
+```
+
+### pack.json fields
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `name`, `tagline`, `loading` | Identity and picker text. `id` is the folder name. |
+| `voice` | ElevenLabs `voiceId`, `model`, `stability` (0 to 1, lower is more expressive), `similarity` (0 to 1). |
+| `music` | Track file names for `lobby`, `night`, `day`, `spiesWin`, `employeesWin`. `{}` means no soundtrack. |
+| `theme` | CSS colour variables to override (see `:root` in `public/style.css`). `{}` keeps the defaults. Fonts and other pack styling live in `style.css` under `body[data-pack="<id>"]`. |
+| `factions` | Display names for `employees`, `spies`, `neutral`. |
+| `portraits`, `botNames` | 12 each, same order. Portrait files are `portrait-<name>.webp`. Bot names are at most 18 characters. |
+| `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. |
+| `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
+| `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
+
+`tests/packs.test.ts` fails if a pack is missing a string, a role, a narration key, a piece of
+art, a narrator clip (or has one recorded from an older line), or a music track.
+
+## Adding a pack
+
+1. Copy `data/packs/mafia-classic/` to `data/packs/<new-id>/` and rewrite every file.
+2. Add the id to `data/packs/index.json`.
+3. `npm run art -- --pack <new-id>` then `python3 tools/optimize-art.py <new-id>`;
+   `npm run voice -- --pack <new-id>`; `npm run music -- --pack <new-id>`.
+4. Add a `body[data-pack="<new-id>"]` block to `public/style.css` if it needs its own fonts.
+5. `npm test`, then play a game in each pack.

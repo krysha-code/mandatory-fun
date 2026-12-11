@@ -10,11 +10,12 @@ import { networkInterfaces } from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { BalanceData } from '../engine/game.ts';
 import type { Intent, RevealMode } from '../engine/types.ts';
+import { loadPacks } from './packs.ts';
 import { RoomManager, type Room, type Seat } from './rooms.ts';
 
 const root = new URL('../../', import.meta.url).pathname;
 const balance = JSON.parse(readFileSync(join(root, 'data/balance.json'), 'utf8')) as BalanceData;
-const rooms = new RoomManager(balance);
+const rooms = new RoomManager(balance, loadPacks(root));
 const PORT = Number(process.env.PORT ?? 3000);
 
 const TYPES: Record<string, string> = {
@@ -100,6 +101,7 @@ wss.on('connection', (ws: WebSocket) => {
       else if (t === 'bots') rooms.addBots(room, Math.max(1, Math.min(11, Number(msg.count ?? 1))));
       else if (t === 'remove') rooms.removeSeat(room, String(msg.id));
       else if (t === 'reveal' && ['faction', 'role', 'none'].includes(String(msg.reveal))) rooms.setReveal(room, msg.reveal as RevealMode);
+      else if (t === 'pack') rooms.setPack(room, String(msg.pack));
       else if (t === 'rematch') rooms.rematch(room);
       return;
     }

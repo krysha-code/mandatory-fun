@@ -1,0 +1,97 @@
+{
+  "_note": "Mafia Classic narration: an old storyteller who treats every small thing as an opera. Spoken lines are pre-recorded with ElevenLabs (npm run voice -- --pack mafia-classic). [bracketed] audio tags steer delivery and are hidden on screen. Spoken lines never contain player names; the TV shows names instead. All lines are original: the tone borrows from mob-movie melodrama, the words do not.",
+  "intro": [
+    "[gravelly, slow, grave] Welcome... to the neighborhood. Here, we honor three things. Family. Loyalty. [pause] And whoever is paying for dinner. [darkly] Tonight, one of those is going to be a problem.",
+    "[low, solemn, theatrical] Sit. Eat. You are among friends. [beat] Mostly. Some of you belong to the Family. The rest of you... [sighs] belong to the neighborhood. Only one side goes home with the cannoli.",
+    "[hushed, reverent] In this neighborhood, a person's word is their bond. [pause] Which is unfortunate... because everybody at this table is a liar."
+  ],
+  "night": [
+    "[whispering, ominous] Night falls on the neighborhood. The shutters close. The streetlights flicker. [beat] And somewhere... a man in a very nice coat is making a very bad decision.",
+    "[slow, mournful] The city sleeps. But the Family... [pause] the Family never sleeps. The Family naps. Briefly. In shifts.",
+    "[grave] Go to bed, my friends. Lock the door. Say your prayers. [beat] And if somebody knocks... you were never home.",
+    "[hushed] It is late. The espresso machine is cold. The alley cats have gone quiet. [darkly] Even they know what is coming.",
+    "[gentle, sinister lullaby] Sleep now. Dream of your mother's cooking. [pause] For one of you... it is the last meal you will ever dream about."
+  ],
+  "orientation": [
+    "[warm, grandfatherly] The first night. Nobody gets hurt on the first night. [beat] It is tradition. Also... the boys are still digesting.",
+    "[solemn] Tonight, the Family only watches. [pause] It is rude to whack somebody before you have learned their name."
+  ],
+  "offboarded": [
+    "[heavy, operatic grief] A tragedy. This morning, a friend of ours was found... [pause] no longer with us. They leave behind a grieving family, and an unpaid tab at Sal's.",
+    "[somber] The church bells ring this morning. [beat] One of our own has gone to a better place. [dry] Technically... the river.",
+    "[slow, pained] I have terrible news. Last night, somebody took a long walk... off a short pier. [sighs] They were wearing their good shoes, too.",
+    "[mournful, then practical] We lost a dear friend in the night. [pause] Flowers may be sent to the family. Cash... may be sent to me.",
+    "[grave] The baker found them at dawn. [beat] Face down... in a tray of tiramisu. [reverent] It is how they would have wanted to go.",
+    "[whispering, devastated] Mamma mia. Another empty chair at the table. [pause] More lasagna for the rest of us. But at what cost? [beat] At what cost."
+  ],
+  "saved": [
+    "[astonished, reverent] A miracle! Last night, the Family came for one of you... and the Doc got there first. [beat] Eleven stitches, two aspirin, and a bowl of soup.",
+    "[relieved, dramatic] Somebody was supposed to disappear last night. [pause] Instead, they are having breakfast. The Doc makes house calls... and the Family is very upset about it."
+  ],
+  "quiet": [
+    "[suspicious, slow] Nobody died last night. [long pause] I don't like it. In this neighborhood, a quiet night is just a loud night that is running late.",
+    "[uneasy] Everyone is alive this morning. [beat] Either the Family is getting soft... or the Family is getting clever. [darkly] I pray it is soft.",
+    "[dry] A peaceful night. The birds sing. The children play. [pause] Enjoy it. It will not happen again."
+  ],
+  "outage": [
+    "[urgent, hushed] Bad news. Somebody tipped off the cops, and they are coming to break up this meeting. [beat] You have sixty seconds to talk. Make them count."
+  ],
+  "silenced": [
+    "[grave] Also... one of you has taken the vow of silence. Omertà. [beat] Today, they may speak only in the sacred language of Italian food."
+  ],
+  "discussion": [
+    "[commanding] The sit-down begins. Speak freely. [beat] But remember... everything you say can, and will, be held against you by your friends.",
+    "[slow, probing] The sit-down begins. Look around the table. Somebody here kissed your cheek this morning... [pause] and sharpened a knife last night.",
+    "[leaning in] The sit-down begins. Ask yourselves. Who has been buying things they cannot afford? [beat] Who suddenly has a boat?",
+    "[grave] The sit-down begins. Somebody at this table has been very quiet. [pause] In my experience, the quiet ones are either guilty... or chewing.",
+    "[theatrical] The sit-down begins. Accuse with your heart. Defend with your hands. [beat] It is the only way our people know how to talk.",
+    "[dry] The sit-down begins. Who here would sell out their own mother? [pause] Don't answer. Your face already did."
+  ],
+  "vote": [
+    "[solemn] It is time. Cast your vote. It is secret... [pause] as secret as anything ever is in this neighborhood. [dry] So. Give it an hour.",
+    "[grave, slow] Vote now. Choose with your conscience. [beat] Or, if you don't have one... choose whoever looked at you funny.",
+    "[hushed] The time for talking is over. Point the finger. [pause] Quietly. On your phone. Like a coward."
+  ],
+  "tie": [
+    "[dramatic] A tie! The neighborhood is divided. Each of the accused gets twenty seconds to beg for mercy. [beat] Then... we vote again."
+  ],
+  "secondTie": [
+    "[weary sigh] Another tie. Nobody leaves town today. [beat] Go home. Hug your children. We try again tomorrow."
+  ],
+  "tooFew": [
+    "[disappointed, slow] Not enough votes. Nobody is going anywhere. [pause] I have seen more courage... in a bowl of minestrone."
+  ],
+  "fired": [
+    "[final, heavy] The neighborhood has spoken. Pack a bag. There is a bus at midnight. [beat] You will be on it.",
+    "[cold, slow] It is decided. One of you is no longer welcome at this table. [pause] Leave the house keys. And the meatball recipe. [beat] Especially the recipe.",
+    "[sorrowful, operatic] And so, we say goodbye. Not with violence... [beat] but with a one-way ticket to New Jersey. [darkly] Some say that is worse.",
+    "[grave] The vote is in. Somebody is leaving town tonight. [pause] Don't write. Don't call. [beat] Maybe... send a postcard."
+  ],
+  "leak": [
+    "[scandalized whisper] Ah. But somebody has been talking. [beat] A little bird sang this morning... and it sang about one of your votes.",
+    "[dry, pleased] In this neighborhood, there are no secrets. Only things my cousin has not told me yet. [pause] He just told me one.",
+    "[theatrical] And now... a betrayal! One secret vote has found its way onto the street. [beat] Look at it. Look at what you did."
+  ],
+  "seeker": [
+    "[stunned, then amused] Wait. They are smiling. [beat] You fools! That was the Snitch! The Feds were waiting outside the whole time. [pause] They are going to a lovely condo in Arizona."
+  ],
+  "spyWin": [
+    "[triumphant, dark] It is done. The Family owns this neighborhood now. The bakery, the docks, the Tuesday bingo... [beat] all of it. [softly] From now on, you will pay for protection. Mostly from us."
+  ],
+  "employeeWin": [
+    "[proud, emotional] The neighborhood has won! The Family is finished. The streets are safe, the children can play... [beat] and somebody still has to pay Sal for all that food."
+  ],
+  "survey": [
+    "Nonna wants to know: what is the correct shape of pasta?",
+    "How many cannoli is too many?",
+    "Somebody put pineapple on a pizza. What happens to them?",
+    "Every wiseguy needs a nickname. Pick yours."
+  ],
+  "surveyAnswers": [
+    ["Rigatoni", "Spaghetti", "Bow ties", "Whatever Nonna says"],
+    ["Three", "Six", "A dozen", "No such number"],
+    ["A stern talk", "Exile", "The river", "It was me"],
+    ["Two Thumbs", "The Accountant", "Knuckles", "Big Sal's Thin Cousin"]
+  ],
+  "buzzwords": ["mozzarella", "gabagool", "cannoli", "rigatoni", "marinara", "prosciutto", "tiramisu", "parmigiano", "spaghetti", "meatball"]
+}

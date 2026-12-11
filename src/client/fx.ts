@@ -1,7 +1,8 @@
 /**
  * TV presentation effects: cinematic overlays, narrator voice and placeholder sound.
- * Narration plays the recorded ElevenLabs clips in public/audio/ (see manifest.json there),
- * and falls back to the browser's built-in speech voice for any line without a clip.
+ * Narration plays the current pack's recorded ElevenLabs clips in public/packs/<pack>/audio/
+ * (see manifest.json there), and falls back to the browser's built-in speech voice for any line
+ * without a clip. A pack with a soundtrack also gets looping music that ducks under the narrator.
  */
 
 let audioCtx: AudioContext | null = null;
@@ -16,6 +17,66 @@ export function setMuted(m: boolean): void {
   muted = m;
   localStorage.setItem('mf-muted', m ? '1' : '0');
   if (m) hush();
+  if (tune) {
+    if (m) tune.pause();
+    else void tune.play().catch(() => {});
+  }
+}
+
+const MUSIC_VOLUME = 0.32;
+const MUSIC_DUCKED = 0.09;
+let tune: HTMLAudioElement | null = null;
+let tuneName: string | null = null;
+let talking = 0;
+let fadeTimer: ReturnType<typeof setInterval> | null = null;
+
+/** Glides the music volume to `to` (and stops the old track when `then` is given). */
+function fade(a: HTMLAudioElement, to: number, then?: () => void): void {
+  const step = () => {
+    const d = to - a.volume;
+    if (Math.abs(d) < 0.02) {
+      a.volume = to;
+      then?.();
+      return true;
+    }
+    a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.02));
+    return false;
+  };
+  if (a === tune) {
+    if (fadeTimer) clearInterval(fadeTimer);
+    fadeTimer = setInterval(() => step() && fadeTimer && clearInterval(fadeTimer), 40);
+  } else {
+    const t = setInterval(() => step() && clearInterval(t), 40);
+  }
+}
+
+/**
+ * Plays a track of the current pack's soundtrack, cross-fading from the last one. Pass null for silence.
+ * Asking for the track that is already playing does nothing, so it is safe to call on every render.
+ */
+export function music(name: string | null | undefined, loop = true): void {
+  const want = name ? `${packId}/${name}` : null;
+  if (want === tuneName) {
+    if (tune && tune.paused && !muted && !tune.ended) void tune.play().catch(() => {});
+    return;
+  }
+  tuneName = want;
+  const old = tune;
+  if (old) fade(old, 0, () => old.pause());
+  tune = null;
+  if (!name) return;
+  const a = new Audio(audioUrl(name));
+  a.loop = loop;
+  a.volume = 0;
+  tune = a;
+  if (!muted) void a.play().catch(() => {});
+  fade(a, talking ? MUSIC_DUCKED : MUSIC_VOLUME);
+}
+
+/** Lowers the music while the narrator talks. */
+function duck(on: boolean): void {
+  talking = Math.max(0, talking + (on ? 1 : -1));
+  if (tune) fade(tune, talking ? MUSIC_DUCKED : MUSIC_VOLUME);
 }
 
 /** Browsers only allow sound after a click; call this from any host click. */
@@ -32,16 +93,31 @@ function pickVoice(): SpeechSynthesisVoice | null {
   return voice;
 }
 
-let manifest: Promise<Record<string, string>> | null = null;
+let packId = 'corporate-hell';
+const manifests = new Map<string, Promise<Record<string, string>>>();
 let playing: HTMLAudioElement | null = null;
 let speakToken = 0;
 
-/** Clips that were actually recorded (public/audio/manifest.json, written by tools/gen-voice.ts). */
+const audioUrl = (name: string) => `/packs/${packId}/audio/${name}.mp3`;
+
+/** Points the narrator, music and cinematic art at a theme pack. */
+export function setAudioPack(id: string): void {
+  if (id === packId) return;
+  hush();
+  music(null);
+  packId = id;
+}
+
+/** Clips that were actually recorded for the current pack (manifest.json, written by tools/gen-voice.ts). */
 function recorded(): Promise<Record<string, string>> {
-  manifest ??= fetch('/audio/manifest.json')
-    .then((r) => (r.ok ? r.json() : {}))
-    .catch(() => ({}));
-  return manifest;
+  let m = manifests.get(packId);
+  if (!m) {
+    m = fetch(`/packs/${packId}/audio/manifest.json`)
+      .then((r) => (r.ok ? r.json() : {}))
+      .catch(() => ({}));
+    manifests.set(packId, m);
+  }
+  return m;
 }
 
 /** Stops whatever the narrator is saying. */
@@ -56,7 +132,8 @@ function playClip(url: string): Promise<void> {
   return new Promise((resolve) => {
     const a = new Audio(url);
     playing = a;
-    a.onended = a.onerror = () => resolve();
+    // onpause: an interrupted clip must also finish, or the music would stay ducked.
+    a.onended = a.onerror = a.onpause = () => resolve();
     a.play().catch(() => resolve());
   });
 }
@@ -89,11 +166,16 @@ export async function speak(...lines: Say[]): Promise<void> {
   if (muted) return;
   const token = speakToken;
   const have = await recorded();
-  for (const l of lines) {
-    if (token !== speakToken || muted) return;
-    if (l.clip && have[l.clip]) await playClip(`/audio/${l.clip}.mp3`);
-    else await browserSay(l.text);
-    if (token === speakToken) await new Promise((r) => setTimeout(r, 250));
+  duck(true);
+  try {
+    for (const l of lines) {
+      if (token !== speakToken || muted) return;
+      if (l.clip && have[l.clip]) await playClip(audioUrl(l.clip));
+      else await browserSay(l.text);
+      if (token === speakToken) await new Promise((r) => setTimeout(r, 250));
+    }
+  } finally {
+    duck(false);
   }
 }
 
@@ -149,7 +231,7 @@ export function sting(kind: Sting): void {
 
 let cineTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** Shows a full-screen cinematic overlay for `ms` milliseconds, optionally over a piece of art from public/art/. */
+/** Shows a full-screen cinematic overlay for `ms` milliseconds, optionally over a piece of the current pack's art. */
 export function cinematic(html: string, ms: number, cls = '', art = ''): void {
   let el = document.getElementById('cine');
   if (!el) {
@@ -158,7 +240,7 @@ export function cinematic(html: string, ms: number, cls = '', art = ''): void {
     document.body.appendChild(el);
   }
   el.className = `cine show ${cls} ${art ? 'has-art' : ''}`;
-  el.innerHTML = `${art ? `<div class="art" style="background-image:url(/art/${art}.webp)"></div><div class="shade"></div>` : ''}<div class="cine-body">${html}</div>`;
+  el.innerHTML = `${art ? `<div class="art" style="background-image:url(/packs/${packId}/art/${art}.webp)"></div><div class="shade"></div>` : ''}<div class="cine-body">${html}</div>`;
   if (cineTimer) clearTimeout(cineTimer);
   cineTimer = setTimeout(() => {
     el!.className = `cine hide ${cls} ${art ? 'has-art' : ''}`;

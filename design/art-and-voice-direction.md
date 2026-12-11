@@ -29,7 +29,7 @@ and then gets out of the way so people can talk.
 - **Persona:** the retreat's events host. A warm, over-polished keynote MC who reads death notices
   with the cheer of a benefits webinar. Never winks at the joke; the deadpan is the joke.
 - **Delivery:** mid-pace, crisp consonants, small pause before the punchline. Names spoken clearly.
-- **Production:** one ElevenLabs voice, every line generated ahead of time into `public/audio/`.
+- **Production:** one ElevenLabs voice, every line generated ahead of time into `public/packs/corporate-hell/audio/`.
   Lines with a player name are split: the fixed part is pre-recorded and the name is read by the
   browser voice, or we use name-free variants ("our colleague") until runtime TTS is worth paying for.
 - **Stand-in:** until the files exist, the TV reads lines with the browser's built-in speech voice.
@@ -46,12 +46,15 @@ and then gets out of the way so people can talk.
 
 ## What shipped (Dec 10, 2026)
 - **Voice:** ElevenLabs "Brian" on the `eleven_v4` model, picked from a four-voice audition. Every spoken
-  line lives in `data/narration.json` with `[bracketed]` delivery tags (hidden on screen). Spoken lines
+  line lives in `data/packs/corporate-hell/narration.json` with `[bracketed]` delivery tags (hidden on screen). Spoken lines
   never contain a player's name: the TV shows the name, the voice says "a colleague". That keeps every
-  moment in the real voice with no robot fallback. Clips are in `public/audio/`; `manifest.json` there
+  moment in the real voice with no robot fallback. Clips are in `public/packs/corporate-hell/audio/`; `manifest.json` there
   records which text each clip was made from, so `npm run voice` re-records only lines that changed.
 - **Art:** OpenAI `gpt-image-2.6-sunburst`, high quality, mockups as style references. 12 portraits
   (handed out in lobby order, cosmetic only), 4 phase backdrops, 4 offboarding scenes, a "fired" scene,
-  two win splashes and title key art. Prompts are in `data/art-prompts.json`. `npm run art` regenerates
-  missing pieces into `art-src/` (not committed) and shrinks them into `public/art/`.
+  two win splashes and title key art. Prompts are in `data/packs/corporate-hell/art-prompts.json`. `npm run art` regenerates
+  missing pieces into `art-src/` (not committed) and shrinks them into `public/packs/corporate-hell/art/`.
 - **Not done yet:** ambient beds and real stinger sound effects (still the synth placeholders).
+
+
+> This document covers the **Corporate Hell** pack. Mafia Classic's direction is in `design/packs.md`.
