@@ -3,7 +3,10 @@
   "intro": [
     "[warm, polished keynote host] Welcome to the Blackridge Executive Leadership Retreat! Where trust is mandatory, participation is tracked... and nobody knows why the CFO packed night-vision goggles.",
     "[bright and welcoming] Good evening, team, and welcome to Blackridge. Somewhere in this room... [pause] someone is lying in business casual. [pleased] Let's make it a great quarter!",
-    "[cheerful announcer] Welcome, valued colleagues! This retreat is fully catered, fully mandatory, and only partially survivable."
+    "[cheerful announcer] Welcome, valued colleagues! This retreat is fully catered, fully mandatory, and only partially survivable.",
+    "[polished, welcoming] Welcome to Blackridge, where our people are our greatest asset. [beat] And tonight... several of those assets are being liquidated.",
+    "[cheerful host] Hello, team! Please find your seats, silence your phones, and take a good look at the person next to you. [pause] HR says one of you is a flight risk.",
+    "[bright] Welcome to the leadership retreat! We have a packed agenda: trust exercises, breakout sessions... [beat] and a small amount of corporate espionage. Lanyards on!"
   ],
   "night": [
     "[hushed, conspiratorial] Night falls over the resort. Somewhere down the hall... a printer turns on by itself. [beat] That is never a good sign.",
@@ -19,7 +22,10 @@
   ],
   "orientation": [
     "[warm, reassuring] Orientation night! Nobody gets offboarded on day one. [beat] Legal was very clear about that.",
-    "[bright] First night at the retreat. Rest easy, everyone. Our quarterly bloodshed doesn't officially begin until tomorrow."
+    "[bright] First night at the retreat. Rest easy, everyone. Our quarterly bloodshed doesn't officially begin until tomorrow.",
+    "[soothing] Night one. The Spies are only gathering requirements tonight. [beat] Nobody gets offboarded until the project is properly scoped.",
+    "[warm] Relax, everyone. Tonight is strictly a discovery phase. [pause] The eliminations are scheduled to begin tomorrow, pending approval.",
+    "[reassuring] No one is offboarded on the first night. [beat] Think of it as your probation period. In reverse."
   ],
   "offboarded": [
     "[upbeat, benefits-webinar cheer] Good morning! Overnight, one of our colleagues was offboarded... from the mortal plane. Let's thank them for their service, and circle back... never.",
@@ -37,7 +43,9 @@
   ],
   "saved": [
     "[pleased] Someone tried to offboard a colleague last night. HR intervened. [proudly] HR is calling this a culture win.",
-    "[relieved, upbeat] An overnight offboarding attempt was blocked! Somebody here is quietly doing their job. Suspicious."
+    "[relieved, upbeat] An overnight offboarding attempt was blocked! Somebody here is quietly doing their job. Suspicious.",
+    "[pleased] An offboarding was attempted last night... and HR shut it down. [beat] The paperwork was not in order. It never is.",
+    "[upbeat] Good news! Someone's termination was reversed overnight. [pause] HR stepped in at the last minute. They would like you to remember this at review time."
   ],
   "quiet": [
     "[pleased, gently smug] No one died tonight... [pause] HR is calling this a culture win.",
@@ -62,7 +70,9 @@
     "[smooth] Due to circumstances nobody will take ownership of, this meeting has a hard stop... [beat] in one minute."
   ],
   "silenced": [
-    "[matter-of-fact] Also, one colleague signed an NDA overnight. Today, they may only speak in corporate buzzwords."
+    "[matter-of-fact] Also, one colleague signed an NDA overnight. Today, they may only speak in corporate buzzwords.",
+    "[matter-of-fact] One more item. A colleague received some legal paperwork overnight. [beat] Today, they may only communicate in corporate buzzwords.",
+    "[breezy] Also, somebody has been placed under NDA. [pause] For the rest of today, they speak in buzzwords only. Please leverage your patience."
   ],
   "discussion": [
     "[energetic facilitator] Discussion is open! Let's circle back on who is terrible.",
@@ -83,10 +93,14 @@
     "[warm] Please cast your vote. Your feedback is a gift. [pause] To someone, it's a severance."
   ],
   "tie": [
-    "[mock-dramatic] The vote is tied! Each tied employee gets twenty seconds to explain themselves. Then we vote again."
+    "[mock-dramatic] The vote is tied! Each tied employee gets twenty seconds to explain themselves. Then we vote again.",
+    "[delighted] We have a tie! Each tied employee gets twenty seconds to present their case. [beat] No slides. Then we vote again.",
+    "[brisk] The vote is deadlocked. The tied colleagues each have twenty seconds to justify their headcount. [pause] Then everyone votes again."
   ],
   "secondTie": [
-    "[sighing, corporate] Tied again. The decision has been deferred... to next quarter."
+    "[sighing, corporate] Tied again. The decision has been deferred... to next quarter.",
+    "[flat, corporate] Another tie. No decision was reached, which makes this... [beat] a very normal meeting. Nobody is offboarded today.",
+    "[sighing] Tied again. We'll take this offline. [pause] Everyone keeps their job until tomorrow."
   ],
   "tooFew": [
     "[mildly disappointed] Not enough votes to fire anyone... [pause] Accountability has been postponed.",
@@ -133,6 +147,19 @@
     "[triumphant] Every Spy has been escorted from the premises! [beat] Productivity is up. Paranoia remains at record highs.",
     "[warm, proud] You did it, team. The company is safe. [pause] Please submit your overtime. It will be denied.",
     "[booming] The Employees win! Trust falls for everyone! [beat] Catching is still optional."
+  ],
+  "replay": [
+    "[bright, unbothered] Welcome back, team! Leadership reviewed the last session and decided... [beat] to run it again. New roles are in your inbox. Same trust issues.",
+    "[cheerful] Great news, everyone! This retreat has been extended. [pause] Attendance remains mandatory. Please forget everything you learned about your colleagues.",
+    "[smooth] Let's circle back. Same room, same people, brand new betrayals. [beat] Think of it as a follow-up meeting... that could not have been an email.",
+    "[upbeat announcer] And we're back! The org chart has been quietly reshuffled. [pause] If you were innocent last time... [pleased] no promises.",
+    "[warm, corporate] Thank you for your continued participation. Previous alliances have been archived in line with our data retention policy. [beat] Let's begin again.",
+    "[peppy] More team building! [beat] Studies show that trust falls work better with repetition. [lower] Those studies were written by the Spies."
+  ],
+  "lastRound": [
+    "[bright] One final session before we break, team! [beat] Please leave it all on the conference table. [lower] Some of you will anyway.",
+    "[warm] Last session of the night. After this, a short recess, light refreshments... [pause] and a full review of who betrayed whom.",
+    "[brisk, cheerful] Final agenda item, everyone. Any grudges not used in this session... [beat] will not roll over to next quarter."
   ],
   "survey": [
     "Rate today's team-building activity from 1 to 5.",
@@ -223,16 +250,5 @@
       "I brought my own"
     ]
   ],
-  "buzzwords": [
-    "synergy",
-    "circle back",
-    "low-hanging fruit",
-    "move the needle",
-    "bandwidth",
-    "deep dive",
-    "take it offline",
-    "per my last email",
-    "alignment",
-    "value-add"
-  ]
+  "buzzwords": ["synergy", "circle back", "low-hanging fruit", "move the needle", "bandwidth", "deep dive", "take it offline", "per my last email", "alignment", "value-add"]
 }

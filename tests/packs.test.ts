@@ -49,7 +49,8 @@ for (const id of ids) {
 
   test(`${id}: every piece of art, narrator clip and music track it names is on disk`, () => {
     const a = pack.art;
-    const art = [a.title, a.lobby, a.night, a.morning, a.day, a.votedOut, a.spiesWin, a.employeesWin, ...a.deaths, ...pack.portraits.map((p: string) => `portrait-${p}`)];
+    // night, morning, day and votedOut may list several interchangeable versions.
+    const art = [a.title, a.lobby, ...[a.night, a.morning, a.day, a.votedOut].flat(), a.spiesWin, a.employeesWin, ...a.deaths, ...pack.portraits.map((p: string) => `portrait-${p}`)];
     for (const name of art) assert.ok(existsSync(`${ROOT}public/packs/${id}/art/${name}.webp`), `art ${name}`);
     const manifest = read(`public/packs/${id}/audio/manifest.json`);
     for (const [clip, text] of spokenLines(narr)) {

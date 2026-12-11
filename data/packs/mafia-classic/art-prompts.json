@@ -222,6 +222,41 @@
         "public/packs/mafia-classic/art/portrait-don-cannoli.webp"
       ],
       "prompt": "The star of this picture is Don Cannoli, a tiny, completely bald elderly crime boss with enormous bushy white eyebrows, small round gold glasses and a clean-shaven wrinkled face, wearing a cream white dinner jacket with a gold bow tie, chin raised with absurd solemn dignity, cradling a fluffy white Pomeranian dog wearing a matching gold bow tie. An original character: not a likeness of any actor or film character. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A grand study at night. A huge red leather armchair sits empty with a pair of small round gold glasses and a gold bow tie on the cushion; beside it a comically giant cannoli has toppled off a silver cart. A fluffy white Pomeranian howls at the ceiling. His tiny ghost floats above the chair, chin raised with absurd solemn dignity."
+    },
+    {
+      "id": "bg-night-docks",
+      "kind": "scene",
+      "prompt": "Night at the neighborhood docks: fog rolling over black water, a wooden pier with coiled rope and stacked fish crates, one hanging lantern swinging, a long black 1940s sedan parked with its trunk slightly open, silhouettes of two men in fedoras and long coats carrying a suspiciously heavy rolled-up carpet, a seagull watching with deep judgment, a tugboat light far out in the mist. Moody deep blues and gold."
+    },
+    {
+      "id": "bg-night-rooftops",
+      "kind": "scene",
+      "prompt": "Night over the neighborhood rooftops: tenement roofs with water towers, pigeon coops and laundry lines under a huge yellow moon, lit windows below, on a fire escape a silhouette in a fedora climbing with a violin case, another silhouette on the next roof signalling with a flashlight, a tiny grandmother in a nightgown watching through opera glasses from her window. Moody deep blues and gold."
+    },
+    {
+      "id": "bg-morning-market",
+      "kind": "scene",
+      "prompt": "Morning at the neighborhood street market: sunrise down a brownstone street, pushcarts piled with tomatoes, lemons and bread, striped awnings, a fishmonger frozen mid-shout, neighbors clustered around one newspaper whispering with hands on cheeks, a single fedora lying in the middle of the cobblestones with nobody willing to pick it up. Warm golden morning light, long shadows."
+    },
+    {
+      "id": "bg-morning-stoop",
+      "kind": "scene",
+      "prompt": "Morning on the tenement stoops: golden sunrise on a row of brownstone front steps, milk bottles at every door, laundry lines overhead, neighbors leaning out of every window gossiping across the street with wild hand gestures, a priest crossing himself, a dog howling next to one doorstep where the milk bottle is still untouched and a wreath is already being delivered. Warm golden morning light."
+    },
+    {
+      "id": "bg-sitdown-social-club",
+      "kind": "scene",
+      "prompt": "The sit-down at the neighborhood social club: a basement card room with a round green felt table, a single cone lamp in a haze of cigar smoke, espresso cups and a tray of cannoli, a dozen neighbors and wiseguys standing and pointing accusing fingers at each other with wildly dramatic hand gestures, one man hiding behind his cards, framed saints and a dartboard on the wood-panelled wall. Deep shadows."
+    },
+    {
+      "id": "bg-sitdown-kitchen",
+      "kind": "scene",
+      "prompt": "The sit-down in Nonna's kitchen: a cramped warm tenement kitchen, a huge pot of red sauce steaming on the stove, garlic braids and copper pans hanging, a long table crowded with a dozen neighbors and wiseguys arguing and pointing at each other with wildly dramatic hand gestures, a tiny stern grandmother at the head of the table holding a wooden spoon like a judge's gavel. Warm lamplight, deep shadows."
+    },
+    {
+      "id": "scene-voted-out-2",
+      "kind": "scene",
+      "prompt": "Run out of town: at dawn on a train platform, a sweating person in a rumpled suit with a hastily packed suitcase bursting with socks is being marched onto a steam train by a crowd of furious neighbors, a tiny grandmother shoving from behind with a rolling pin, a florist throwing a bouquet at their head, the conductor impatiently holding the door. Comedic and dramatic, steam and golden light."
     }
   ]
 }

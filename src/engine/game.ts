@@ -31,6 +31,8 @@ export interface BalanceData {
   presets: Record<string, Preset>;
   timers: Timers;
   rules: RulesConfig;
+  /** Room-level replay settings; the rules engine itself does not use them. Design: design/replay.md. */
+  replay?: { maxInARow: number };
 }
 
 export interface NewGameOptions {

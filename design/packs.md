@@ -74,6 +74,7 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | `factions` | Display names for `employees`, `spies`, `neutral`. |
 | `portraits`, `botNames` | 12 each, same order. Portrait files are `portrait-<name>.webp`. Bot names are at most 18 characters. |
 | `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. `characterDeaths` lists the portraits that have their own `death-<portrait>.webp` scene; the TV shows the victim's own scene and falls back to `deaths` for anyone not listed. |
+| | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
 

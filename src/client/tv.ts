@@ -22,7 +22,7 @@ let recapOpen = false;
 const saved = JSON.parse(sessionStorage.getItem('mf-host') ?? 'null') as { code: string; hostToken: string } | null;
 
 const send = connect(
-  (s) => s({ t: 'host', code: saved?.code, hostToken: saved?.hostToken }),
+  (s) => s({ t: 'host', code: saved?.code, hostToken: saved?.hostToken, recent: heardSoFar() }),
   (m) => {
     if (m.t === 'hosted') {
       sessionStorage.setItem('mf-host', JSON.stringify({ code: m.code, hostToken: m.hostToken }));
@@ -30,6 +30,7 @@ const send = connect(
     }
     if (m.t === 'state') {
       st = m;
+      noteHeard();
       skew = m.serverNow - Date.now();
       err = '';
       void usePack(m.pack).then(() => {
@@ -80,7 +81,7 @@ const idx = (id: string) => st!.lobby.findIndex((p) => p.id === id);
 function header(): string {
   const left = secondsLeft(st, skew);
   return `<header>
-    <div class="brand"><span class="mf">MANDATORY FUN</span><span class="ch">${esc(pack!.name.toUpperCase())}</span></div>
+    <div class="brand"><span class="mf">MANDATORY FUN</span><span class="ch">${esc(pack!.name.toUpperCase())}</span>${st!.game && gameLabel() ? `<span class="game-no">${esc(gameLabel().toUpperCase())}</span>` : ''}</div>
     <div class="code"><span class="muted">Join at ${esc(joinUrl())}</span><b>${esc(st!.code)}</b>
     ${st!.game && st!.game.phase !== 'ended' && left !== null ? `<div class="timer">${fmt(left)}</div>` : ''}</div>
   </header>`;
@@ -98,11 +99,37 @@ function roster(g: PublicView): string {
         p.revealedFaction && g.phase !== 'ended' ? `<span class="tag ${p.revealedFaction}">${esc(p.revealedRole ? roles[p.revealedRole].name : factionLabel(p.revealedFaction))}</span>` : '',
         !p.alive && !p.revealedFaction ? '<span class="tag">Ghost</span>' : '',
         g.phase === 'ended' && p.role ? `<span class="tag ${roles[p.role].faction}">${esc(roles[p.role].name)}</span>` : '',
+        g.phase === 'ended' ? winsTag(p.id) : '',
         (g.phase === 'vote' || g.phase === 'tiebreak') && p.hasVoted ? '<span class="tag">Voted</span>' : '',
       ].join(' ');
       return `<div class="card ${p.alive ? '' : 'dead'}">${avatar(p.name, idx(p.id))}<div><div class="nm">${esc(p.name)}</div>${tags}</div></div>`;
     })
     .join('')}</div>`;
+}
+
+/** A seat's tally in tonight's standings, shown once the lobby has played more than one game. */
+function winsTag(id: string): string {
+  const s = st!.lobby.find((p) => p.id === id);
+  if (!s || !st!.lobby.some((p) => p.games > 1)) return '';
+  return `<span class="tag wins">${esc(ui('winsTag', { wins: s.wins, games: s.games }))}</span>`;
+}
+
+/** Notes under the end-screen verdict: which game of the run this was, who is away, and the replay cap. */
+function replayNotes(): string {
+  const r = st!.replay;
+  const out: string[] = [];
+  const capped = r.max > 0 && r.streak >= r.max;
+  if (capped) out.push(`<p class="replay-note"><b>${esc(ui('replayCapNote', { n: r.streak + 1 }))}</b></p>`);
+  const away = st!.lobby.filter((p) => !p.connected).map((p) => p.name);
+  if (away.length && !capped) out.push(`<p class="replay-note muted">${esc(ui('awayNote', { names: away.join(', ') }))}</p>`);
+  return out.join('');
+}
+
+/** "Game 2 of 4" while a lobby is on a run of replays; empty for a first game. */
+function gameLabel(): string {
+  const r = st!.replay;
+  if (!r.streak) return '';
+  return r.max ? ui('gameOf', { n: r.streak + 1, max: r.max + 1 }) : ui('gameNumber', { n: r.streak + 1 });
 }
 
 function hostBar(): string {
@@ -118,7 +145,11 @@ function hostBar(): string {
     parts.push(`<button class="ghost" data-do="bots">Add test bot</button>`);
     parts.push(`<button class="primary" data-do="start" ${st!.lobby.length < st!.minPlayers ? 'disabled' : ''}>Start game (${st!.lobby.length}/${st!.minPlayers}+)</button>`);
   } else if (g.phase === 'ended') {
-    parts.push(`<button class="primary" data-do="rematch">Rematch</button>`);
+    // Play again deals new roles to the same lobby. Once the replay cap is reached, only the lobby is offered.
+    const r = st!.replay;
+    const capped = r.max > 0 && r.streak >= r.max;
+    if (!capped) parts.push(`<button class="primary" data-do="again">${esc(ui('playAgain'))}${r.max ? ` <small>${esc(ui('gameOf', { n: r.streak + 2, max: r.max + 1 }))}</small>` : ''}</button>`);
+    parts.push(`<button class="${capped ? 'primary' : 'ghost'}" data-do="rematch">${esc(ui('toLobby'))}</button>`);
     parts.push(`<button data-do="recap">${esc(ui('recapButton'))}</button>`);
   } else {
     parts.push(`<button class="ghost" data-do="skip">${g.phase === 'discussion' ? 'Skip to vote' : 'Skip phase'}</button>`);
@@ -137,7 +168,7 @@ function lobby(): string {
       <p class="muted"><b>${esc(ui('qrHelp'))}</b><br>Or open <b>${esc(joinUrl())}</b> and enter code <b>${esc(st!.code)}</b>. ${st!.minPlayers} to ${st!.maxPlayers} players. Playing remotely? Share this screen on your call.</p></div>
     </div>
     <div class="panel"><h3>${esc(ui('lobbyCount', { n: st!.lobby.length, max: st!.maxPlayers }))}</h3>
-      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${esc(p.name)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''}</div></div>`).join('')}</div>
+      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${esc(p.name)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''} ${winsTag(p.id)}</div></div>`).join('')}</div>
     </div>
   </div>${hostBar()}`;
 }
@@ -264,7 +295,7 @@ function ended(g: PublicView): string {
   const spyWin = g.winner === 'spies';
   return `<div class="panel death"><div class="big" style="color:${spyWin ? 'var(--red)' : 'var(--blue)'}">${esc(ui(spyWin ? 'spiesWin' : 'employeesWin'))}</div>
     <p class="narr">${esc(nl(spyWin ? 'spyWin' : 'employeeWin').text)}</p>
-    <h3>Awards</h3><div class="awards">${(g.awards ?? []).map((a) => `<div class="award"><b>${esc(a.title)}</b><span class="who">${esc(a.name)}</span><span class="muted">${esc(a.why)}</span></div>`).join('')}</div></div>`;
+    <h3>Awards</h3><div class="awards">${(g.awards ?? []).map((a) => `<div class="award"><b>${esc(a.title)}</b><span class="who">${esc(a.name)}</span><span class="muted">${esc(a.why)}</span></div>`).join('')}</div>${replayNotes()}</div>`;
 }
 
 /** The whole game, day by day, as a full-screen page the host opens from the end screen. */
@@ -315,7 +346,7 @@ function render(): void {
   const a = pack!.art;
   const scene = !g ? 'lobby' : g.phase === 'ended' ? `ended-${g.winner}` : g.phase === 'night' || g.phase === 'morning' ? g.phase : 'day';
   document.body.dataset.scene = scene;
-  const backdrop = scene === 'lobby' ? a.lobby : scene === 'night' ? a.night : scene === 'morning' ? a.morning : scene === 'day' ? a.day : g!.winner === 'spies' ? a.spiesWin : a.employeesWin;
+  const backdrop = scene === 'lobby' ? a.lobby : scene === 'night' ? sceneArt('night') : scene === 'morning' ? sceneArt('morning') : scene === 'day' ? sceneArt('day') : g!.winner === 'spies' ? a.spiesWin : a.employeesWin;
   document.body.style.setProperty('--scene', `url(${artUrl(backdrop)})`);
   const m = pack!.music;
   if (scene.startsWith('ended')) music(g!.winner === 'spies' ? m.spiesWin : m.employeesWin, false);
@@ -405,8 +436,58 @@ const salt = () => `${st?.code}:${st?.gameNo}`;
 /** This game's pick of a narration line for today, plus the id of its recorded clip. */
 function nl(key: string): Say {
   const list = narr[key] ?? [''];
-  const i = variant(key, list.length, salt(), (st?.game?.day ?? 1) - 1);
+  // The server deals each beat so nothing repeats across replays; the local shuffle is only a fallback.
+  const dealt = st?.picks?.[key];
+  const i = dealt !== undefined && dealt < list.length ? dealt : variant(key, list.length, salt(), (st?.game?.day ?? 1) - 1);
   return { text: clean(list[i] ?? ''), clip: `${key}-${i}` };
+}
+
+/** The art for a scene slot. A slot with several versions shows the one the server dealt for today. */
+function sceneArt(slot: 'night' | 'morning' | 'day' | 'votedOut'): string {
+  const v = pack!.art[slot];
+  if (!Array.isArray(v)) return v;
+  return v[(st?.picks?.[`art:${slot}`] ?? 0) % v.length];
+}
+
+/** True when the game on screen is a replay: the same lobby went straight into another game. */
+const isReplay = () => (st?.replay?.streak ?? 0) > 0;
+/** True when the replay cap is reached, so this game is the last before the room returns to the lobby. */
+const isLastRound = () => !!st?.replay?.max && st.replay.streak >= st.replay.max;
+
+const HEARD_KEY = 'mf-heard';
+const HEARD_LIMIT = 40;
+const noted = new Set<string>();
+/**
+ * Remembers on this TV which version of each beat was played, so the next room it opens can start
+ * with lines and scenes it has not used lately. Sent to the server when a new room is created.
+ */
+function noteHeard(): void {
+  if (!st) return;
+  let heard: Record<string, number[]> | null = null;
+  for (const [beat, v] of Object.entries(st.picks ?? {})) {
+    const once = `${st.code}:${st.gameNo}:${st.game?.day ?? 0}:${st.pack}/${beat}`;
+    if (noted.has(once)) continue;
+    noted.add(once);
+    heard ??= heardSoFar();
+    const list = (heard[`${st.pack}/${beat}`] ??= []);
+    if (list[list.length - 1] !== v) list.push(v);
+    if (list.length > HEARD_LIMIT) list.splice(0, list.length - HEARD_LIMIT);
+  }
+  if (heard) {
+    try {
+      localStorage.setItem(HEARD_KEY, JSON.stringify(heard));
+    } catch {
+      /* Private browsing: variety still works inside the room, just not across rooms. */
+    }
+  }
+}
+
+function heardSoFar(): Record<string, number[]> {
+  try {
+    return JSON.parse(localStorage.getItem(HEARD_KEY) ?? '{}') as Record<string, number[]>;
+  } catch {
+    return {};
+  }
 }
 
 
@@ -422,15 +503,19 @@ function present(): void {
   switch (g.phase) {
     case 'night': {
       const l = nl(g.day === 1 ? 'orientation' : 'night');
-      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>${esc(ui('nightKicker', { day: g.day }))}</div><div class="title">Night ${g.day}</div><p class="sub">${esc(l.text)}</p></div>`, 8000, 'night', a.night);
+      // A replay opens with the narrator acknowledging it, then the usual first-night line.
+      const again = g.day === 1 && isReplay() ? nl(isLastRound() ? 'lastRound' : 'replay') : null;
+      const kicker = again ? `${ui(isLastRound() ? 'lastRoundKicker' : 'replayKicker')} · ${gameLabel().toUpperCase()}` : ui('nightKicker', { day: g.day });
+      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>${esc(kicker)}</div><div class="title">Night ${g.day}</div>${again ? `<p class="sub">${esc(again.text)}</p>` : ''}<p class="sub">${esc(l.text)}</p></div>`, again ? 17000 : 8000, 'night', sceneArt('night'));
       sting('night');
-      void speak(l);
+      if (again) void speak(again, l);
+      else void speak(l);
       break;
     }
     case 'morning': {
       const m = g.morning;
       let html = '';
-      let art = a.morning;
+      let art = sceneArt('morning');
       let say: Say;
       const kicker = esc(ui('morningKicker', { day: g.day }));
       if (m?.offboarded) {
@@ -474,13 +559,13 @@ function present(): void {
     case 'vote': {
       sting('alarm');
       const l = nl('vote');
-      cinematic(`<div class="slide"><div class="kicker">${esc(ui('voteKicker'))}</div><div class="title">${esc(ui('voteCineTitle'))}</div><p class="sub">${esc(l.text)}</p></div>`, 5000, '', a.day);
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('voteKicker'))}</div><div class="title">${esc(ui('voteCineTitle'))}</div><p class="sub">${esc(l.text)}</p></div>`, 5000, '', sceneArt('day'));
       void speak(l);
       break;
     }
     case 'tiebreak': {
       const l = nl('tie');
-      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title">${g.tiebreakIds.map((id) => name(id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, 6000, '', a.day);
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title">${g.tiebreakIds.map((id) => name(id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, 6000, '', sceneArt('day'));
       sting('alarm');
       void speak(l);
       break;
@@ -500,14 +585,14 @@ function present(): void {
         head = nl(v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew');
         card = `<div class="kicker">${esc(ui('resultsKicker'))}</div><div class="victim"><div class="nm">${esc(ui('nobodyOutTitle'))}</div><div class="stamp amber below">${esc(ui('stampNobodyOut'))}</div></div><p class="sub reveal">${esc(head.text)}</p>`;
       }
-      cinematic(card, leak ? 30000 : 8000, '', out ? a.votedOut : a.day);
+      cinematic(card, leak ? 30000 : 8000, '', out ? sceneArt('votedOut') : sceneArt('day'));
       setTimeout(() => sting('stamp'), 1400);
       const at = lastBeat;
       // The leak reveal waits for the verdict line to finish, so the two never talk over each other.
       void speak(head).then(() => {
         if (!leak || lastBeat !== at) return;
         const l = nl('leak');
-        cinematic(`<div class="kicker">${esc(ui('leakLabel'))}</div><div class="ballot">${name(leak.voter)} voted for ${leak.target ? name(leak.target) : 'Abstain'}<div class="stamp amber" style="font-size:.9em">${esc(ui('stampLeaked'))}</div></div><p class="sub reveal" style="animation-delay:1s">${esc(l.text)}</p>`, 8000, '', a.day);
+        cinematic(`<div class="kicker">${esc(ui('leakLabel'))}</div><div class="ballot">${name(leak.voter)} voted for ${leak.target ? name(leak.target) : 'Abstain'}<div class="stamp amber" style="font-size:.9em">${esc(ui('stampLeaked'))}</div></div><p class="sub reveal" style="animation-delay:1s">${esc(l.text)}</p>`, 8000, '', sceneArt('day'));
         setTimeout(() => sting('stamp'), 1400);
         void speak(l);
       });

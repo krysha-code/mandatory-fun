@@ -3,7 +3,10 @@
   "intro": [
     "[gravelly, slow, grave] Welcome... to the neighborhood. Here, we honor three things. Family. Loyalty. [pause] And whoever is paying for dinner. [darkly] Tonight, one of those is going to be a problem.",
     "[low, solemn, theatrical] Sit. Eat. You are among friends. [beat] Mostly. Some of you belong to the Family. The rest of you... [sighs] belong to the neighborhood. Only one side goes home with the cannoli.",
-    "[hushed, reverent] In this neighborhood, a person's word is their bond. [pause] Which is unfortunate... because everybody at this table is a liar."
+    "[hushed, reverent] In this neighborhood, a person's word is their bond. [pause] Which is unfortunate... because everybody at this table is a liar.",
+    "[grand, slow] Come in, come in. Take a chair. Any chair. [beat] Not that one. That one belonged to a fella who asked too many questions. [warmly] Anyway... welcome.",
+    "[hushed, storyteller] Every neighborhood has a story. This one has a butcher, a baker... [pause] and a handful of people who will sell you out before dessert. [beat] Let us find out which ones.",
+    "[gravelly, amused] Look at you all. So friendly. So trusting. [pause] I give it ten minutes. [darkly] Welcome to the neighborhood."
   ],
   "night": [
     "[whispering, ominous] Night falls on the neighborhood. The shutters close. The streetlights flicker. [beat] And somewhere... a man in a very nice coat is making a very bad decision.",
@@ -19,7 +22,10 @@
   ],
   "orientation": [
     "[warm, grandfatherly] The first night. Nobody gets hurt on the first night. [beat] It is tradition. Also... the boys are still digesting.",
-    "[solemn] Tonight, the Family only watches. [pause] It is rude to whack somebody before you have learned their name."
+    "[solemn] Tonight, the Family only watches. [pause] It is rude to whack somebody before you have learned their name.",
+    "[low, patient] Night one. The Family keeps its hands in its pockets tonight. [beat] They are only looking. Picking. Like fruit at the market.",
+    "[grandfatherly] Rest easy tonight. Nobody disappears on the first night. [pause] The Family likes to know who it is dealing with... before it deals with them.",
+    "[dry] The first night is safe. Call it a courtesy. [beat] Tomorrow night... the courtesy runs out."
   ],
   "offboarded": [
     "[heavy, operatic grief] A tragedy. This morning, a friend of ours was found... [pause] no longer with us. They leave behind a grieving family, and an unpaid tab at Sal's.",
@@ -37,7 +43,9 @@
   ],
   "saved": [
     "[astonished, reverent] A miracle! Last night, the Family came for one of you... and the Doc got there first. [beat] Eleven stitches, two aspirin, and a bowl of soup.",
-    "[relieved, dramatic] Somebody was supposed to disappear last night. [pause] Instead, they are having breakfast. The Doc makes house calls... and the Family is very upset about it."
+    "[relieved, dramatic] Somebody was supposed to disappear last night. [pause] Instead, they are having breakfast. The Doc makes house calls... and the Family is very upset about it.",
+    "[awed] The Family knocked on a door last night. [beat] The Doc answered it. [pause] Nobody is dead. Somebody is very bandaged. And the Family is furious.",
+    "[dramatic relief] Last night should have ended with a funeral. Instead... a house call. [beat] The Doc patched them up before breakfast. [dry] The bill will be worse than the hit."
   ],
   "quiet": [
     "[suspicious, slow] Nobody died last night. [long pause] I don't like it. In this neighborhood, a quiet night is just a loud night that is running late.",
@@ -62,7 +70,9 @@
     "[dry, rushed] The law is on its way up the stairs. [pause] You have sixty seconds to settle this like family. Loudly, and all at once."
   ],
   "silenced": [
-    "[grave] Also... one of you has taken the vow of silence. Omertà. [beat] Today, they may speak only in the sacred language of Italian food."
+    "[grave] Also... one of you has taken the vow of silence. Omertà. [beat] Today, they may speak only in the sacred language of Italian food.",
+    "[hushed] One more thing. Somebody at this table got a visit last night, and now they are sworn to silence. [beat] Today, they speak only in Italian food. Listen closely to the menu.",
+    "[dry, grave] Also. One of you has been persuaded to keep quiet. Omertà. [pause] Until sundown, the only words out of their mouth are Italian food."
   ],
   "discussion": [
     "[commanding] The sit-down begins. Speak freely. [beat] But remember... everything you say can, and will, be held against you by your friends.",
@@ -83,10 +93,14 @@
     "[slow, heavy] Now we decide. One name each. [beat] Choose carefully. In this neighborhood... people remember."
   ],
   "tie": [
-    "[dramatic] A tie! The neighborhood is divided. Each of the accused gets twenty seconds to beg for mercy. [beat] Then... we vote again."
+    "[dramatic] A tie! The neighborhood is divided. Each of the accused gets twenty seconds to beg for mercy. [beat] Then... we vote again.",
+    "[relishing it] A standoff! The votes are split down the middle. [beat] The accused each get twenty seconds to plead their case. Then the neighborhood votes again.",
+    "[grave] The table cannot agree. [pause] So. Each of the accused gets twenty seconds. Cry, beg, blame your cousin. [beat] Then we vote again."
   ],
   "secondTie": [
-    "[weary sigh] Another tie. Nobody leaves town today. [beat] Go home. Hug your children. We try again tomorrow."
+    "[weary sigh] Another tie. Nobody leaves town today. [beat] Go home. Hug your children. We try again tomorrow.",
+    "[exasperated] Tied. Again. [pause] Unbelievable. Nobody leaves town today. [beat] Go home, all of you, before I change my mind.",
+    "[dry] Still a tie. [beat] You people could not agree on lunch. Nobody goes anywhere today. We settle it tomorrow."
   ],
   "tooFew": [
     "[disappointed, slow] Not enough votes. Nobody is going anywhere. [pause] I have seen more courage... in a bowl of minestrone.",
@@ -133,6 +147,19 @@
     "[joyful, booming] It is over! The last of the Family is gone! [beat] Open the wine. Wake the band. Tonight, even the priest dances.",
     "[proud, tearful] The neighborhood stands. The Family falls. [pause] Your grandmothers are watching from their windows... and for once, they approve.",
     "[triumphant] Justice! Slow, loud, and very badly organized... but justice! [beat] The streets are yours again."
+  ],
+  "replay": [
+    "[amused, gravelly] Back again? [beat] Good. In this neighborhood, nobody leaves the table after one helping. [darkly] Same faces. New secrets.",
+    "[slow, theatrical] So. You want to go again. [pause] Fine. Everybody forgets what they saw. Everybody forgets what they said. [beat] We are very good at that here.",
+    "[warm, then sinister] Sit back down. The night is young, the wine is open... [beat] and somebody new is working for the Family now. [pause] Maybe it is you this time.",
+    "[dry] Another round. Whatever happened before... never happened. [beat] That is not a rule of the game. That is just how we do things.",
+    "[conspiratorial] Shuffle the chairs. Wipe the slate. [pause] The friend you trusted an hour ago? [beat] Forget them. They have a new boss now.",
+    "[grand, operatic] Again! The neighborhood demands an encore! [beat] New loyalties. New lies. [dry] Same terrible poker faces."
+  ],
+  "lastRound": [
+    "[grave, slow] One last time. After this, we clear the table and everybody stretches their legs. [beat] So make it count. Settle your scores tonight.",
+    "[weary, fond] Last round, my friends. Even the Family has to go home eventually. [pause] Their mothers worry.",
+    "[theatrical] The final round of the night. [beat] Whatever grudges you have been saving... [darkly] now is the time to spend them."
   ],
   "survey": [
     "Nonna wants to know: what is the correct shape of pasta?",
@@ -222,16 +249,5 @@
       "Six times a day"
     ]
   ],
-  "buzzwords": [
-    "mozzarella",
-    "gabagool",
-    "cannoli",
-    "rigatoni",
-    "marinara",
-    "prosciutto",
-    "tiramisu",
-    "parmigiano",
-    "spaghetti",
-    "meatball"
-  ]
+  "buzzwords": ["mozzarella", "gabagool", "cannoli", "rigatoni", "marinara", "prosciutto", "tiramisu", "parmigiano", "spaghetti", "meatball"]
 }

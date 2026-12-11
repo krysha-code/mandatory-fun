@@ -170,6 +170,13 @@ function vote(): string {
     ${targets('vote', pool)}<p><button class="ghost" data-vote-abstain="1" style="width:100%">Abstain</button></p></div>`;
 }
 
+/** This player's line in tonight's standings, once the lobby has played more than one game. */
+function score(): string {
+  const mine = st!.lobby.find((p) => p.id === st!.you);
+  if (!mine || mine.games < 2) return `<p class="muted">${esc(ui('phoneEndHint'))}</p>`;
+  return `<p><b>${esc(ui('phoneScore', { wins: mine.wins, games: mine.games }))}</b></p>`;
+}
+
 function ended(): string {
   const me = st!.me!;
   const g = st!.game!;
@@ -183,7 +190,7 @@ function ended(): string {
       <p>${esc(ui(g.winner === 'spies' ? 'endSpies' : 'endEmployees'))}</p>
       <p><span class="tag ${r.faction}">${esc(ui('phoneEndRole', { role: r.name }))}</span></p>
       ${mine.map((a) => `<p class="award"><b>${esc(a.title)}</b><br><span class="muted">${esc(a.why)}</span></p>`).join('')}
-    </div></div><div class="panel center"><p class="muted">${esc(ui('phoneEndHint'))}</p></div>`;
+    </div></div><div class="panel center">${score()}<p class="muted">${esc(ui('phoneAgainHint'))}</p></div>`;
 }
 
 function render(): void {

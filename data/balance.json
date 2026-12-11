@@ -85,5 +85,9 @@
     "frameExtraVotes": 1,
     "surveyLeaksPerVote": 1,
     "defaultReveal": "faction"
+  },
+  "replay": {
+    "_note": "Play again from the end screen keeps the same lobby and deals new roles. maxInARow is how many replays in a row before the room goes back to the lobby (0 = no limit). Set by Kris, Dec 11, 2026. Design: design/replay.md.",
+    "maxInARow": 3
   }
 }

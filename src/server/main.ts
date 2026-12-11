@@ -10,6 +10,7 @@ import { networkInterfaces } from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { BalanceData } from '../engine/game.ts';
 import type { Intent, RevealMode } from '../engine/types.ts';
+import { sanitizeRecent } from './director.ts';
 import { loadPacks } from './packs.ts';
 import { RoomManager, type Room, type Seat } from './rooms.ts';
 
@@ -74,7 +75,7 @@ wss.on('connection', (ws: WebSocket) => {
         room = existing;
         room.hosts.add(ws);
       } else {
-        room = rooms.createRoom(ws);
+        room = rooms.createRoom(ws, sanitizeRecent(msg.recent));
       }
       isHost = true;
       ws.send(JSON.stringify({ t: 'hosted', code: room.code, hostToken: room.hostToken, lanJoinUrl: lanAddress() ? `http://${lanAddress()}:${PORT}/play` : null }));
@@ -103,6 +104,10 @@ wss.on('connection', (ws: WebSocket) => {
       else if (t === 'reveal' && ['faction', 'role', 'none'].includes(String(msg.reveal))) rooms.setReveal(room, msg.reveal as RevealMode);
       else if (t === 'pack') rooms.setPack(room, String(msg.pack));
       else if (t === 'rematch') rooms.rematch(room);
+      else if (t === 'again') {
+        const e = rooms.playAgain(room);
+        if (e) err(e);
+      }
       return;
     }
     if (seat && t === 'act' && msg.intent && typeof msg.intent === 'object') {

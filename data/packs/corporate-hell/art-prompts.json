@@ -222,6 +222,41 @@
         "public/packs/corporate-hell/art/portrait-chairman-chuck.webp"
       ],
       "prompt": "The star of this picture is Chairman Chuck, an ancient board chairman with huge white eyebrows and a bald spotted head, three-piece pinstripe suit, pocket watch chain, scowling over a cigar-shaped pen. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The boardroom at dusk. A huge leather chairman's chair has tipped over backwards at the head of the long table, a pocket watch swinging from the armrest and a three-piece suit jacket draped over it. His ghost floats above the chair scowling under huge white eyebrows, chewing a cigar-shaped pen."
+    },
+    {
+      "id": "bg-night-poolside",
+      "kind": "scene",
+      "prompt": "Background, no people: the resort's infinity pool at night, glowing eerie turquoise, mountains and a red moon behind, rows of empty loungers, an abandoned laptop open on one lounger still lit, a lanyard floating in the water, a pool noodle, a single wet trail of footprints leading from the pool to a dark doorway, a security camera with a red light."
+    },
+    {
+      "id": "bg-night-server-room",
+      "kind": "scene",
+      "prompt": "Background, no people: the resort's basement server room at night, rows of humming racks with blinking red, amber and blue lights, cables like vines, a door left ajar with cold light spilling in, a paper shredder overflowing with ribbons of paper, a forgotten coffee cup still steaming, the long shadow of someone in a suit stretching across the floor."
+    },
+    {
+      "id": "bg-morning-coffee-bar",
+      "kind": "scene",
+      "prompt": "Background, no people: sunrise through the tall windows of the resort's lobby coffee bar, mountains outside, a gleaming espresso machine hissing steam, a neat row of name-labelled mugs with exactly one mug knocked over and dripping, an agenda easel with a blank page torn half off, a single abandoned loafer on the floor, a chair pushed over."
+    },
+    {
+      "id": "bg-morning-yoga-lawn",
+      "kind": "scene",
+      "prompt": "Background, no people: orange sunrise over the resort lawn set up for mandatory sunrise yoga, mountains behind, a perfect grid of yoga mats, each with a water bottle and a lanyard, except one mat that is rolled up, wrapped in caution tape and has a small cardboard box of desk belongings on it, a flipchart easel with a blank page, a whistle on a cone."
+    },
+    {
+      "id": "bg-breakout-room",
+      "kind": "scene",
+      "prompt": "Background, no people: a windowless resort breakout room at dusk for an emergency all-hands, a circle of twelve mismatched chairs, a whiteboard covered in frantic arrows and circled blank boxes, walls plastered with blank sticky notes, a ballot box with a padlock on a stool in the middle, half-eaten pastries, a security camera with a red light. Keep the centre calm and darker so interface panels can sit on top."
+    },
+    {
+      "id": "bg-ballroom",
+      "kind": "scene",
+      "prompt": "Background, no people: the resort's grand ballroom set for a tense town-hall meeting at dusk, a stage with a lectern and a huge blank projector screen glowing, twelve banquet chairs in a ragged semicircle with name cards face down, a ballot box with a padlock under a spotlight, a drooping balloon arch, moody blue and amber light. Keep the centre calm and darker so interface panels can sit on top."
+    },
+    {
+      "id": "scene-fired-2",
+      "kind": "scene",
+      "prompt": "A dejected office worker seen from behind in silhouette being driven away from the resort entrance at dusk on the back of a tiny golf cart, hugging a cardboard box with a desk plant and a stapler, a burly security guard in sunglasses at the wheel, colleagues' silhouettes on the steps waving cheerfully and one already carrying the worker's office chair away."
     }
   ]
 }

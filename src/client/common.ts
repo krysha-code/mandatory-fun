@@ -15,7 +15,12 @@ export interface ServerState {
   standoff: { speech: number; vote: number };
   deadline: number | null;
   serverNow: number;
-  lobby: { id: string; name: string; bot: boolean; connected: boolean }[];
+  /** Everyone seated, with tonight's standings: games won and played in this room. */
+  lobby: { id: string; name: string; bot: boolean; connected: boolean; wins: number; games: number }[];
+  /** The server's choice of narrator line and scene version per story beat, for the current day. */
+  picks: Record<string, number>;
+  /** Replays played in a row in this lobby, and how many are allowed (0 = no limit). */
+  replay: { streak: number; max: number };
   minPlayers: number;
   maxPlayers: number;
   game: PublicView | null;
@@ -47,7 +52,7 @@ export interface Pack {
   portraits: string[];
   /** Character names for test bots, in the same order as `portraits`. */
   botNames: string[];
-  art: { title: string; lobby: string; night: string; morning: string; day: string; votedOut: string; deaths: string[]; spiesWin: string; employeesWin: string;
+  art: { title: string; lobby: string; night: string | string[]; morning: string | string[]; day: string | string[]; votedOut: string | string[]; deaths: string[]; spiesWin: string; employeesWin: string;
     /** Cast members (portrait names) who have their own death scene, `death-<name>`. Others get one of `deaths`. */
     characterDeaths?: string[] };
   ui: Record<string, string>;

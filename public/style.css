@@ -260,3 +260,10 @@ body[data-pack="mafia-classic"] .phone .rolecard { background: linear-gradient(1
 .phone .endcard .verdict { font-size: 2em; font-weight: 900; line-height: 1.1; color: var(--amber); text-shadow: 0 2px 12px #000; }
 .phone .endcard.lost .verdict { color: var(--ink); }
 .phone .endcard .award { background: rgba(0,0,0,.45); border: 1px solid var(--amber); border-radius: 12px; padding: .5em .7em; }
+
+/* Replay: play-again button, standings and end-screen notes (design/replay.md) */
+.tv .host-bar button small { font-weight: 400; opacity: .8; margin-left: .5em; }
+.tag.wins { background: transparent; border: 1px solid var(--amber); color: var(--amber); }
+.tv .replay-note { font-size: .7em; margin: .6em 0 0; }
+.tv header .brand .game-no { font-size: .5em; margin-left: .8em; padding: .15em .6em; border-radius: 99px; border: 1px solid var(--amber); color: var(--amber); letter-spacing: .05em; vertical-align: middle; }
+.sub + .sub { margin-top: .6em; }
