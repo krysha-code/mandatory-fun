@@ -4,6 +4,7 @@
  * All randomness goes through the seeded RNG in state, so a seed replays a game exactly.
  */
 import { nextInt, pick, shuffle } from './rng.ts';
+import { fill, mergeText, type EngineText } from './text.ts';
 import {
   ALL_ROLES,
   ROLE_FACTION,
@@ -38,6 +39,8 @@ export interface NewGameOptions {
   reveal?: RevealMode;
   /** Override the preset for this player count (host custom setup, tests). */
   preset?: Preset;
+  /** A theme pack's wording for notes, log and awards. Rules are unaffected. */
+  text?: Partial<EngineText>;
 }
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -84,6 +87,7 @@ export function createGame(roster: { id: string; name: string }[], opts: NewGame
     seed: opts.seed,
     rng: opts.seed | 0,
     settings,
+    text: mergeText(opts.text),
     players: [],
     phase: 'night',
     day: 1,
@@ -117,10 +121,10 @@ export function createGame(roster: { id: string; name: string }[], opts: NewGame
   const spies = s.players.filter(isSpy);
   for (const p of spies) {
     const mates = spies.filter((m) => m.id !== p.id).map((m) => m.name);
-    addNote(s, p.id, 'spy', mates.length ? `Your fellow Spies: ${mates.join(', ')}.` : 'You are the only Spy. Good luck.');
+    addNote(s, p.id, 'spy', mates.length ? fill(s.text.noteTeam, { names: mates.join(', ') }) : s.text.noteTeamAlone);
   }
-  log(s, `Roles dealt: ${s.players.map((p) => `${p.name}=${p.role}`).join(', ')}`, true);
-  log(s, 'Orientation night begins.');
+  log(s, fill(s.text.logDealt, { list: s.players.map((p) => `${p.name}=${s.text.roles[p.role]}`).join(', ') }), true);
+  log(s, s.text.logFirstNight);
   return s;
 }
 
@@ -184,7 +188,7 @@ export function submit(s: GameState, playerId: string, intent: Intent): Result {
     if (p.sworn) return fail('You already filed your Sworn Statement');
     if (!ALL_ROLES.includes(intent.role)) return fail('Unknown role');
     p.sworn = intent.role;
-    log(s, `${p.name} filed a Sworn Statement: ${intent.role}.`);
+    log(s, fill(s.text.logSworn, { name: p.name, role: s.text.roles[intent.role] }));
     return ok(undefined);
   }
 
@@ -317,7 +321,7 @@ function resolveNight(s: GameState): void {
   let offboardTarget: string | null = null;
   let outage = false;
   if (decision) {
-    log(s, `Spies chose ${decision.action}${decision.target ? ` on ${nm(decision.target)}` : ''}.`, true);
+    log(s, fill(decision.target ? s.text.logSpyChoice : s.text.logSpyChoiceNoTarget, { action: s.text.actions[decision.action], target: nm(decision.target) }), true);
     if (decision.action === 'frame' && decision.target) s.framedTonight.push(decision.target);
     if (decision.action === 'outage') outage = true;
     if (decision.action === 'offboard') offboardTarget = decision.target;
@@ -340,16 +344,16 @@ function resolveNight(s: GameState): void {
   if (offboardTarget) {
     if (protectedIds.has(offboardTarget)) {
       protectedSave = true;
-      log(s, `HR protected ${nm(offboardTarget)} from Offboarding.`, true);
+      log(s, fill(s.text.logProtected, { name: nm(offboardTarget) }), true);
       for (const hr of living(s).filter((p) => p.role === 'hr')) {
-        if (s.night.protect[hr.id] === offboardTarget) addNote(s, hr.id, 'protect', `You saved ${nm(offboardTarget)} tonight. HR is calling it a culture win.`);
+        if (s.night.protect[hr.id] === offboardTarget) addNote(s, hr.id, 'protect', fill(s.text.noteSaved, { name: nm(offboardTarget) }));
       }
     } else {
       const victim = getPlayer(s, offboardTarget)!;
       victim.alive = false;
       victim.out = { how: 'offboarded', day: s.day };
       offboarded = victim.id;
-      log(s, `${victim.name} was Offboarded.`);
+      log(s, fill(s.text.logKilled, { name: victim.name }));
     }
   }
 
@@ -366,10 +370,10 @@ function resolveNight(s: GameState): void {
     const tp = t ? getPlayer(s, t) : undefined;
     if (!tp) continue;
     let verdict: string;
-    if (isSpy(tp) || s.framedTonight.includes(tp.id)) verdict = 'SPY';
-    else if (tp.sworn && tp.sworn !== tp.role) verdict = 'PERJURY (their Sworn Statement is false)';
-    else verdict = 'NOT A SPY';
-    addNote(s, aud.id, 'audit', `Audit of ${tp.name}: ${verdict}.`);
+    if (isSpy(tp) || s.framedTonight.includes(tp.id)) verdict = s.text.verdictSpy;
+    else if (tp.sworn && tp.sworn !== tp.role) verdict = s.text.verdictPerjury;
+    else verdict = s.text.verdictClear;
+    addNote(s, aud.id, 'audit', fill(s.text.noteAudit, { name: tp.name, verdict }));
   }
 
   // IT logs.
@@ -378,7 +382,7 @@ function resolveNight(s: GameState): void {
     const tp = t ? getPlayer(s, t) : undefined;
     if (!tp) continue;
     const targets = tonightTargets(s, tp).map(nm);
-    addNote(s, it.id, 'logs', targets.length ? `Logs for ${tp.name}: they targeted ${targets.join(' and ')}.` : `Logs for ${tp.name}: no activity.`);
+    addNote(s, it.id, 'logs', targets.length ? fill(s.text.noteLogs, { name: tp.name, targets: targets.join(' and ') }) : fill(s.text.noteLogsNone, { name: tp.name }));
   }
 
   s.dayEffects = { framed: [...s.framedTonight], outage, silenced };
@@ -447,9 +451,9 @@ function applyElimination(s: GameState, r: VoteResult): void {
   if (p.role === 'seeker') {
     r.seekerWin = true;
     s.seekerWinners.push(p.id);
-    log(s, `${p.name} was voted out and collected the severance package.`);
+    log(s, fill(s.text.logVotedOutSeeker, { name: p.name }));
   } else {
-    log(s, `${p.name} was voted out.`);
+    log(s, fill(s.text.logVotedOut, { name: p.name }));
   }
 }
 
@@ -461,7 +465,7 @@ export function checkWin(s: GameState): boolean {
   else if (spies >= others) s.winner = 'spies';
   if (s.winner) {
     s.phase = 'ended';
-    log(s, s.winner === 'employees' ? 'Employees win.' : 'Spies win.');
+    log(s, s.winner === 'employees' ? s.text.logEmployeesWin : s.text.logSpiesWin);
     return true;
   }
   return false;
@@ -490,7 +494,7 @@ export function advance(s: GameState): void {
         s.lastVote = r;
         s.ballots = {};
         s.phase = 'tiebreak';
-        log(s, `Tie between ${r.tiedIds.map((id) => getPlayer(s, id)!.name).join(' and ')}.`);
+        log(s, fill(s.text.logTie, { names: r.tiedIds.map((id) => getPlayer(s, id)!.name).join(' and ') }));
         return;
       }
       applyElimination(s, r);

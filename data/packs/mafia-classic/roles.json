@@ -1,0 +1,44 @@
+{
+  "employee": {
+    "name": "Paesano", "faction": "employees",
+    "ability": "No night power. Talk, vote, and Swear on Your Mother if it helps.",
+    "goal": "Find every member of the Family and run them out of town.",
+    "flavor": "You run an honest business. You pay your taxes. In this neighborhood, that makes you the strange one."
+  },
+  "auditor": {
+    "name": "Detective", "faction": "employees",
+    "ability": "Each night, investigate one player. You learn Family, Not Family, or Liar (they swore falsely on their mother).",
+    "goal": "Find every member of the Family and run them out of town.",
+    "flavor": "Thirty years on the force. No pension, no partner, no proof. But tonight you have a hunch."
+  },
+  "hr": {
+    "name": "Doc", "faction": "employees",
+    "ability": "Each night, make a house call: protect one player from being Whacked. Not the same player two nights in a row. Yourself once per game.",
+    "goal": "Find every member of the Family and run them out of town.",
+    "flavor": "You have stitched up half this neighborhood. You ask no questions and you accept payment in veal."
+  },
+  "it": {
+    "name": "Nonna", "faction": "employees",
+    "ability": "Each night, watch one player from your window. You learn who they visited that night, if anyone.",
+    "goal": "Find every member of the Family and run them out of town.",
+    "flavor": "Nothing happens on this street without you knowing. You have a window, a rosary and all night."
+  },
+  "spy": {
+    "name": "Mafioso", "faction": "spies",
+    "ability": "Each night, vote with the Family: Whack someone, Frame someone, or call in a Raid.",
+    "goal": "Reach as many living Family members as everyone else combined.",
+    "flavor": "You took an oath. You kissed a ring. You are not totally sure whose ring it was."
+  },
+  "blackmailer": {
+    "name": "Consigliere", "faction": "spies",
+    "ability": "Vote on Family business like any Mafioso. Also, each night, put one player under Omertà: tomorrow they may only speak in Italian food words.",
+    "goal": "Reach as many living Family members as everyone else combined.",
+    "flavor": "You never raise your voice. You have never needed to."
+  },
+  "seeker": {
+    "name": "Snitch", "faction": "neutral",
+    "ability": "No night power. You win alone if the neighborhood votes you out: the Feds are waiting outside with a new name and a condo. The game goes on without you.",
+    "goal": "Get voted out by day. Not Whacked at night: the Feds cannot relocate a ghost.",
+    "flavor": "You have already told the Feds everything. Now you just need a ride out of here."
+  }
+}

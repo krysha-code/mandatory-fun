@@ -111,19 +111,15 @@ input, select { font: inherit; padding: .8em; border-radius: 12px; border: 1px s
 .cine .stamp.below { top: auto; bottom: -2.4em; font-size: 1.4em; }
 .cine .victim:has(.below) { margin-bottom: 1.6em; }
 
-/* Art: portraits, phase backdrops and cinematic scenes (public/art, made by tools/gen-art.ts) */
+/* Art: portraits, phase backdrops and cinematic scenes (public/packs/<pack>/art, made by tools/gen-art.ts) */
 .avatar { position: relative; overflow: hidden; box-shadow: 0 0 0 2px rgba(15,20,36,.6); }
 .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; border-radius: 50%; }
 .tv .avatar { width: 3.2em; height: 3.2em; }
 .tv .card.dead .avatar img { filter: grayscale(1); }
 body[data-scene]::before { content: ""; position: fixed; inset: 0; z-index: -2; background: center / cover no-repeat; transition: background-image .8s; }
 body[data-scene]::after { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15,20,36,.72), rgba(15,20,36,.86)); }
-body[data-scene="lobby"]::before { background-image: url(/art/bg-lobby.webp); }
-body[data-scene="night"]::before { background-image: url(/art/bg-night-corridor.webp); }
-body[data-scene="morning"]::before { background-image: url(/art/bg-morning-terrace.webp); }
-body[data-scene="boardroom"]::before { background-image: url(/art/bg-boardroom.webp); }
-body[data-scene="ended-spies"]::before { background-image: url(/art/splash-spies-win.webp); }
-body[data-scene="ended-employees"]::before { background-image: url(/art/splash-employees-win.webp); }
+/* The backdrop for the current scene comes from the pack (tv.ts sets --scene). */
+body[data-scene]::before { background-image: var(--scene); }
 body[data-scene] .tv .panel { background: rgba(24,32,56,.88); backdrop-filter: blur(6px); }
 .tv .hero { overflow: hidden; }
 .tv .hero .keyart { display: block; width: calc(100% + 2.4rem); margin: -1.2rem -1.2rem 1rem; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 78%; border-bottom: 2px solid var(--line); }
@@ -167,3 +163,48 @@ body[data-scene] { background: transparent; position: relative; z-index: 0; }
 .tv .hero .keyart { width: calc(100% + 2em); margin: -1em -1em .6em; }
 .cine .victim:has(.avatar) .stamp { top: 58%; mix-blend-mode: normal; background: rgba(15,20,36,.82); font-size: 1.9em; }
 .tv .hero .keyart { object-position: 50% 52%; }
+
+/* Pack picker (TV lobby) */
+.tv .packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .6em; margin: .5em 0; }
+.tv .pack { position: relative; text-align: left; padding: .6em .8em; border: 2px solid var(--line); border-radius: 14px; background: center 30% / cover no-repeat var(--panel2); color: #f5f3ee; display: flex; flex-direction: column; gap: .15em; min-height: 4.6em; opacity: .75; }
+.tv .pack.picked { border-color: var(--amber); outline: none; opacity: 1; box-shadow: 0 0 0 2px var(--amber), 0 8px 30px rgba(0,0,0,.5); }
+.tv .pack b { font-size: 1.05em; letter-spacing: .04em; }
+.tv .pack span { font-size: .6em; color: #d6d2c8; max-width: 24ch; line-height: 1.25; }
+.tv .pack i { position: absolute; top: .6em; right: .7em; font-style: normal; font-size: .5em; letter-spacing: .14em; text-transform: uppercase; padding: .2em .6em; border-radius: 99px; background: rgba(0,0,0,.55); border: 1px solid currentColor; }
+.tv .pack.picked i { color: var(--amber); }
+
+/* ---- Mafia Classic: an overly serious crime-film look. Colours come from the pack's theme in pack.json. ---- */
+body[data-pack="mafia-classic"] { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+body[data-pack="mafia-classic"] :is(h1, h2, h3, .brand, .big, .timer, .title, .kicker, .stamp, .nm, .pack b, button) { font-family: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif; }
+body[data-pack="mafia-classic"] .brand .ch { color: var(--amber); letter-spacing: .06em; }
+body[data-pack="mafia-classic"] .brand .mf { color: var(--red); }
+body[data-pack="mafia-classic"].night { background: radial-gradient(ellipse at top, #2a1410 0%, #070403 70%); }
+body[data-pack="mafia-classic"][data-scene]::after { background: linear-gradient(180deg, rgba(20,12,10,.66), rgba(20,12,10,.86)); }
+body[data-pack="mafia-classic"][data-scene] .tv .panel { background: rgba(37,22,17,.88); }
+body[data-pack="mafia-classic"] .tv .panel { border-color: #6a4530; box-shadow: inset 0 0 0 1px rgba(224,173,74,.12); }
+body[data-pack="mafia-classic"] .tv .narr { font-style: italic; }
+body[data-pack="mafia-classic"] .tv .code b { color: var(--amber); }
+body[data-pack="mafia-classic"] button.primary { background: var(--red); letter-spacing: .04em; }
+body[data-pack="mafia-classic"] .avatar { color: #140c0a; box-shadow: 0 0 0 2px rgba(224,173,74,.55); }
+body[data-pack="mafia-classic"] .tag.employees, body[data-pack="mafia-classic"] .tag.neutral, body[data-pack="mafia-classic"] .tag.sworn { color: #140c0a; }
+body[data-pack="mafia-classic"] .cine { background: radial-gradient(ellipse at center, rgba(37,22,17,.96), rgba(7,4,3,.98)); }
+body[data-pack="mafia-classic"] .cine.night { background: radial-gradient(ellipse at 50% 0%, #3a1c14 0%, #050302 70%); }
+body[data-pack="mafia-classic"] .cine.night .title { text-shadow: 0 0 40px rgba(224,173,74,.4); }
+body[data-pack="mafia-classic"] .cine.morning { background: linear-gradient(180deg, #f2c27a 0%, #c9783a 18%, #2a1610 55%, #140c0a 100%); }
+body[data-pack="mafia-classic"] .cine .shade { background: radial-gradient(ellipse at center, rgba(7,4,3,.4), rgba(7,4,3,.9)); }
+body[data-pack="mafia-classic"] .cine.morning .shade { background: linear-gradient(180deg, rgba(201,120,58,.12), rgba(7,4,3,.82) 60%); }
+body[data-pack="mafia-classic"] .cine.spywin .shade, body[data-pack="mafia-classic"] .cine.empwin .shade { background: linear-gradient(180deg, rgba(7,4,3,.1) 30%, rgba(7,4,3,.92) 75%); }
+body[data-pack="mafia-classic"] .cine .title { font-style: italic; letter-spacing: .01em; }
+body[data-pack="mafia-classic"] .cine .kicker { letter-spacing: .42em; }
+body[data-pack="mafia-classic"] .cine .kicker::before, body[data-pack="mafia-classic"] .cine .kicker::after { content: "\2014"; margin: 0 .6em; opacity: .6; }
+body[data-pack="mafia-classic"] .cine .printer { display: none; }
+body[data-pack="mafia-classic"] .cine.has-art .slide { background: rgba(37,22,17,.86); }
+body[data-pack="mafia-classic"] .cine.has-art .victim { background: rgba(55,33,26,.92); }
+body[data-pack="mafia-classic"] .cine .victim:has(.avatar) .stamp { background: rgba(20,12,10,.84); }
+body[data-pack="mafia-classic"] .cine.has-art .cine-body::before { background: radial-gradient(ellipse at center, rgba(7,4,3,.78), rgba(7,4,3,0) 70%); }
+/* A Family win is a slow, grand fade, not a glitch. */
+body[data-pack="mafia-classic"] .cine.spywin { background: #120403; animation: cineIn 1.2s ease-out both; }
+body[data-pack="mafia-classic"] .cine.spywin .title { color: var(--red); text-shadow: 0 2px 30px rgba(0,0,0,.9); }
+body[data-pack="mafia-classic"] .cine.empwin .title { color: var(--amber); }
+body[data-pack="mafia-classic"] .phone .rolecard { background: linear-gradient(160deg, var(--panel2), var(--panel)); }
+.cine .stamp { white-space: nowrap; }

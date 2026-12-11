@@ -2,7 +2,7 @@
   "name": "mandatory-fun",
   "version": "0.1.0",
   "private": true,
-  "description": "Mandatory Fun: Corporate Hell, a phone-and-TV social deduction party game",
+  "description": "Mandatory Fun, a phone-and-TV social deduction party game with switchable theme packs",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
@@ -11,7 +11,8 @@
     "build:client": "esbuild src/client/tv.ts src/client/play.ts --bundle --format=esm --outdir=public/js --target=es2020 --sourcemap",
     "sim": "tsx src/sim/run.ts",
     "voice": "tsx tools/gen-voice.ts",
-    "art": "tsx tools/gen-art.ts && python3 tools/optimize-art.py",
+    "art": "tsx tools/gen-art.ts",
+    "music": "tsx tools/gen-music.ts",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

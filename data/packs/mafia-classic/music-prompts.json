@@ -1,0 +1,11 @@
+{
+  "_note": "Prompts for tools/gen-music.ts (npm run music -- --pack mafia-classic). Each track is an original instrumental made with ElevenLabs Music and saved to public/packs/mafia-classic/audio/<id>.mp3. `seconds` is the track length. Looping tracks play under the lobby, night and sit-down; the two win themes play once.",
+  "style": "Original instrumental score for a comedic parody of old mob movies set in 1940s Little Italy. Overly dramatic and completely sincere, like a small Sicilian street band that believes it is playing grand opera. No vocals. Do not imitate any existing film theme.",
+  "tracks": [
+    { "id": "music-lobby", "seconds": 75, "prompt": "A slow, melancholy Sicilian-style waltz in a minor key. Solo mandolin tremolo carries a bittersweet melody over nylon-string guitar and soft accordion; a mournful muted trumpet answers; a small string section swells with overwrought drama. Nostalgic, proud, a little sad. Steady tempo so it loops cleanly." },
+    { "id": "music-night", "seconds": 60, "prompt": "Night-time suspense. Sparse and ominous: low pizzicato double bass walking slowly, quiet tremolo strings, a lonely clarinet phrase, distant church bell, occasional soft mandolin plucks like footsteps in an alley. Minor key, creeping, patient, with a hint of dark humor. Quiet and steady so it loops under narration." },
+    { "id": "music-sitdown", "seconds": 75, "prompt": "Tense dinner-table negotiation music. Mid-tempo tango-like pulse on accordion and upright bass, plucked mandolin and guitar trading suspicious little phrases, light brushed snare, strings adding sly swells. Scheming, argumentative, playful, like relatives accusing each other over pasta. Kept low-key so people can talk over it; loops cleanly." },
+    { "id": "music-family-win", "seconds": 22, "prompt": "A short villainous victory finale. Grand, dark and operatic: full strings and brass rise in a minor key with pounding timpani, mandolin tremolo on top, ending on one huge sinister final chord. Triumphant menace played completely straight." },
+    { "id": "music-neighborhood-win", "seconds": 22, "prompt": "A short joyful victory finale. A fast, bright tarantella: mandolins, accordion, tambourine and clapping, trumpets joining for a big happy major-key finish with a final flourish. A whole street dancing at a wedding." }
+  ]
+}

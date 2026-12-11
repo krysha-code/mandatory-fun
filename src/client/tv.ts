@@ -1,16 +1,20 @@
 /** TV / host screen. Shows only public information. Share this tab on a call for remote play. */
-import { avatar, connect, esc, fmt, FACTION_LABEL, hash, line, loadData, secondsLeft, type Narration, type RoleInfo, type ServerState } from './common.ts';
+import { applyPack, artUrl, avatar, connect, esc, factionLabel, fmt, hash, line, loadPack, loadPackList, secondsLeft, ui, uiHtml, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
-import { cinematic, confetti, isMuted, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
+import { cinematic, confetti, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
 
 const app = document.getElementById('app')!;
 let st: ServerState | null = null;
 let skew = 0;
 let lanJoinUrl: string | null = null;
+let pack: Pack | null = null;
+let packs: Pack[] = [];
 let roles: Record<Role, RoleInfo>;
 let narr: Narration;
 let err = '';
+/** Set when the host picks a pack, so its narrator introduces it once it has loaded. */
+let announce = false;
 
 const saved = JSON.parse(sessionStorage.getItem('mf-host') ?? 'null') as { code: string; hostToken: string } | null;
 
@@ -25,8 +29,10 @@ const send = connect(
       st = m;
       skew = m.serverNow - Date.now();
       err = '';
-      render();
-      present();
+      void usePack(m.pack).then(() => {
+        render();
+        present();
+      });
     }
     if (m.t === 'error') {
       err = m.message;
@@ -34,6 +40,23 @@ const send = connect(
     }
   },
 );
+
+/** Switches the whole screen (words, colours, art, voice, music) to the room's theme pack. */
+async function usePack(id: string): Promise<void> {
+  if (pack?.id === id) return;
+  const p = await loadPack(id);
+  if (st?.pack !== id) return;
+  pack = p;
+  roles = p.roles;
+  narr = p.narr;
+  applyPack(p);
+  setAudioPack(p.id);
+  if (announce && !st.game) {
+    announce = false;
+    welcomed = true;
+    void speak(nl('intro', hash(st.code)));
+  }
+}
 
 function joinUrl(): string {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -46,7 +69,7 @@ const idx = (id: string) => st!.lobby.findIndex((p) => p.id === id);
 function header(): string {
   const left = secondsLeft(st, skew);
   return `<header>
-    <div class="brand"><span class="mf">MANDATORY FUN</span><span class="ch">CORPORATE HELL</span></div>
+    <div class="brand"><span class="mf">MANDATORY FUN</span><span class="ch">${esc(pack!.name.toUpperCase())}</span></div>
     <div class="code"><span class="muted">Join at ${esc(joinUrl())}</span><b>${esc(st!.code)}</b>
     ${st!.game && st!.game.phase !== 'ended' && left !== null ? `<div class="timer">${fmt(left)}</div>` : ''}</div>
   </header>`;
@@ -59,9 +82,9 @@ function roster(g: PublicView): string {
   return `<div class="grid ${density(g.players.length)}">${g.players
     .map((p) => {
       const tags = [
-        p.sworn ? `<span class="tag sworn">Sworn: ${esc(roles[p.sworn].name)}</span>` : '',
-        g.silenced === p.id && p.alive ? '<span class="tag nda">NDA: buzzwords only</span>' : '',
-        p.revealedFaction && g.phase !== 'ended' ? `<span class="tag ${p.revealedFaction}">${esc(p.revealedRole ? roles[p.revealedRole].name : FACTION_LABEL[p.revealedFaction])}</span>` : '',
+        p.sworn ? `<span class="tag sworn">${esc(ui('swornTag', { role: roles[p.sworn].name }))}</span>` : '',
+        g.silenced === p.id && p.alive ? `<span class="tag nda">${esc(ui('silencedTag'))}</span>` : '',
+        p.revealedFaction && g.phase !== 'ended' ? `<span class="tag ${p.revealedFaction}">${esc(p.revealedRole ? roles[p.revealedRole].name : factionLabel(p.revealedFaction))}</span>` : '',
         !p.alive && !p.revealedFaction ? '<span class="tag">Ghost</span>' : '',
         g.phase === 'ended' && p.role ? `<span class="tag ${roles[p.role].faction}">${esc(roles[p.role].name)}</span>` : '',
         (g.phase === 'vote' || g.phase === 'tiebreak') && p.hasVoted ? '<span class="tag">Voted</span>' : '',
@@ -95,14 +118,33 @@ function hostBar(): string {
 function lobby(): string {
   return `${header()}
   <div class="stage">
-    <div class="panel hero"><img class="keyart" src="/art/splash-title.webp" alt="" onerror="this.remove()"><h2>Attendance is mandatory</h2>
+    <div class="panel hero"><img class="keyart" src="${artUrl(pack!.art.title)}" alt="" onerror="this.remove()"><h2>${esc(ui('lobbyTitle'))}</h2>
       <p class="narr">${esc(line(narr, 'intro', hash(st!.code)))}</p>
+      ${packPicker()}
       <p class="muted">On your phone, open <b>${esc(joinUrl())}</b> and enter code <b>${esc(st!.code)}</b>. ${st!.minPlayers} to ${st!.maxPlayers} players. Playing remotely? Share this screen on your call.</p>
     </div>
-    <div class="panel"><h3>${st!.lobby.length} / ${st!.maxPlayers} employees checked in</h3>
+    <div class="panel"><h3>${esc(ui('lobbyCount', { n: st!.lobby.length, max: st!.maxPlayers }))}</h3>
       <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${esc(p.name)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''}</div></div>`).join('')}</div>
     </div>
   </div>${hostBar()}`;
+}
+
+/** Lobby control: which story tonight's game tells. Same rules in every pack. */
+function packPicker(): string {
+  if (packs.length < 2) return '';
+  return `<div class="packs">${packs
+    .map(
+      (p) => `<button class="pack ${p.id === pack!.id ? 'picked' : ''}" data-pack="${esc(p.id)}" style="background-image:linear-gradient(90deg, rgba(0,0,0,.82) 35%, rgba(0,0,0,.35)), url(${artUrl(p.art.title, p)})">
+        <b>${esc(p.name)}</b><span>${esc(p.tagline)}</span>${p.id === pack!.id ? '<i>Playing</i>' : '<i>Switch</i>'}</button>`,
+    )
+    .join('')}</div>`;
+}
+
+/** Sentence saying what an eliminated player was, per the room's reveal setting. */
+function wasText(role: Role | null | undefined, faction: string | null | undefined): string {
+  if (role) return uiHtml('wasRole', { role: esc(roles[role].name) });
+  if (faction) return uiHtml('wasSide', { side: esc(factionLabel(faction)) });
+  return '';
 }
 
 function phaseBody(g: PublicView): string {
@@ -113,22 +155,22 @@ function phaseBody(g: PublicView): string {
         <p class="narr">${esc(line(narr, g.day === 1 ? 'orientation' : 'night', seed))}</p>
         <p class="muted">Everyone: look at your phone and do your task. Every phone has one, so nobody can tell who has a power.</p>
         <div class="bar"><i style="width:${(100 * g.progress.done) / Math.max(1, g.progress.total)}%"></i></div>
-        <p class="kpi">Engagement: ${g.progress.done} of ${g.progress.total} phones submitted</p></div>`;
+        <p class="kpi">${esc(ui('nightProgress', { done: g.progress.done, total: g.progress.total }))}</p></div>`;
     case 'morning':
       return `<div class="panel ${g.morning?.offboarded ? 'death' : ''}"><div class="big">Morning, day ${g.day}</div>${morningText(g, seed)}</div>`;
     case 'discussion':
-      return `<div class="panel"><h2>Discussion</h2>
+      return `<div class="panel"><h2>${esc(ui('discussionTitle'))}</h2>
         <p class="narr">${esc(line(narr, 'discussion', seed))}</p>
         ${morningText(g, seed)}
-        <p class="muted">Talk it out. File a Sworn Statement from your phone to make a claim on the record. Ghosts may talk and keep one Severance Vote.</p></div>`;
+        <p class="muted">${esc(ui('discussionHelp'))}</p></div>`;
     case 'vote':
-      return `<div class="panel"><h2>Vote</h2><p class="narr">${esc(line(narr, 'vote', seed))}</p>
+      return `<div class="panel"><h2>${esc(ui('voteTitle'))}</h2><p class="narr">${esc(line(narr, 'vote', seed))}</p>
         <div class="bar"><i style="width:${(100 * g.progress.done) / Math.max(1, g.progress.total)}%"></i></div>
         <p class="kpi">${g.progress.done} of ${g.progress.total} ballots in. No live tally: results after the vote.</p></div>`;
     case 'tiebreak':
       return `<div class="panel"><h2>Tiebreak</h2><p class="narr">${esc(line(narr, 'tie', seed))}</p>
         <p class="big">${g.tiebreakIds.map((id) => esc(nameOf(g, id))).join(' vs ')}</p>
-        <p class="muted">Each gets 20 seconds to defend themselves, then vote again on your phone. Another tie means no one is fired.</p></div>`;
+        <p class="muted">${esc(ui('tiebreakHelp'))}</p></div>`;
     case 'results':
       return results(g, seed);
     case 'ended':
@@ -142,12 +184,12 @@ function morningText(g: PublicView, seed: number): string {
   const out: string[] = [];
   if (m.offboarded) {
     const p = g.players.find((x) => x.id === m.offboarded)!;
-    out.push(`<p class="narr"><b>${esc(p.name)}</b> has been offboarded. ${esc(line(narr, 'offboarded', seed))}</p>`);
-    if (p.revealedFaction) out.push(`<p>They were ${p.revealedRole ? `the <b>${esc(roles[p.revealedRole].name)}</b>` : `<b>${FACTION_LABEL[p.revealedFaction]}</b> side`}.</p>`);
+    out.push(`<p class="narr">${uiHtml('killedLine', { name: esc(p.name) })} ${esc(line(narr, 'offboarded', seed))}</p>`);
+    if (p.revealedFaction) out.push(`<p>${wasText(p.revealedRole, p.revealedFaction)}</p>`);
   } else if (m.protectedSave) out.push(`<p class="narr">${esc(line(narr, 'saved', seed))}</p>`);
   else out.push(`<p class="narr">${esc(line(narr, 'quiet', seed))}</p>`);
   if (m.outage) out.push(`<p class="narr">${esc(line(narr, 'outage', seed))}</p>`);
-  if (m.silenced) out.push(`<p class="narr"><b>${esc(nameOf(g, m.silenced))}</b> is under NDA. ${esc(line(narr, 'silenced', seed))}</p>`);
+  if (m.silenced) out.push(`<p class="narr">${uiHtml('silencedLine', { name: esc(nameOf(g, m.silenced)) })} ${esc(line(narr, 'silenced', seed))}</p>`);
   return out.join('');
 }
 
@@ -160,17 +202,17 @@ function results(g: PublicView, seed: number): string {
   if (out && v.seekerWin) head = line(narr, 'seeker', seed);
   else if (out) head = line(narr, 'fired', seed);
   else head = line(narr, v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew', seed);
-  const reveal = out && v.revealed ? `<p>They were ${v.revealed.role ? `the <b>${esc(roles[v.revealed.role].name)}</b>` : `on the <b>${FACTION_LABEL[v.revealed.faction!]}</b> side`}.</p>` : '';
+  const reveal = out && v.revealed ? `<p>${wasText(v.revealed.role, v.revealed.faction)}</p>` : '';
   const leaks = v.leaks
-    .map((b) => `<div class="leak"><b>SURVEY LEAK:</b> ${esc(nameOf(g, b.voter))} voted for ${esc(b.target ? nameOf(g, b.target) : 'Abstain')}. <span class="muted">${esc(line(narr, 'leak', seed))}</span></div>`)
+    .map((b) => `<div class="leak"><b>${esc(ui('leakLabel'))}:</b> ${esc(nameOf(g, b.voter))} voted for ${esc(b.target ? nameOf(g, b.target) : 'Abstain')}. <span class="muted">${esc(line(narr, 'leak', seed))}</span></div>`)
     .join('');
-  return `<div class="panel ${out ? 'death' : ''}"><h2>Results</h2><p class="narr">${out ? `<b>${esc(out.name)}</b> has been let go. ` : ''}${esc(head)}</p>${reveal}
+  return `<div class="panel ${out ? 'death' : ''}"><h2>Results</h2><p class="narr">${out ? `${uiHtml('votedOutLine', { name: esc(out.name) })} ` : ''}${esc(head)}</p>${reveal}
     <p>${totals.map(([id, n]) => `${esc(nameOf(g, id))}: <b>${n}</b>`).join(' &nbsp; ')} ${v.abstains ? `&nbsp; Abstain: ${v.abstains}` : ''}</p>${leaks}</div>`;
 }
 
 function ended(g: PublicView, seed: number): string {
   const spyWin = g.winner === 'spies';
-  return `<div class="panel death"><div class="big" style="color:${spyWin ? 'var(--red)' : 'var(--blue)'}">${spyWin ? 'Spies win' : 'Employees win'}</div>
+  return `<div class="panel death"><div class="big" style="color:${spyWin ? 'var(--red)' : 'var(--blue)'}">${esc(ui(spyWin ? 'spiesWin' : 'employeesWin'))}</div>
     <p class="narr">${esc(line(narr, spyWin ? 'spyWin' : 'employeeWin', seed))}</p>
     <h3>Awards</h3>${(g.awards ?? []).map((a) => `<p><b>${esc(a.title)}:</b> ${esc(a.name)} <span class="muted">${esc(a.why)}</span></p>`).join('')}
     <details><summary class="muted">What really happened</summary><p class="muted" style="font-size:.6em">${(g.endLog ?? []).map(esc).join('<br>')}</p></details></div>`;
@@ -190,10 +232,17 @@ function fit(): void {
 window.addEventListener('resize', fit);
 
 function render(): void {
-  if (!st || !roles) return;
+  if (!st || !pack) return;
   const g = st.game;
   document.body.classList.toggle('night', g?.phase === 'night');
-  document.body.dataset.scene = !g ? 'lobby' : g.phase === 'ended' ? `ended-${g.winner}` : g.phase === 'night' || g.phase === 'morning' ? g.phase : 'boardroom';
+  const a = pack!.art;
+  const scene = !g ? 'lobby' : g.phase === 'ended' ? `ended-${g.winner}` : g.phase === 'night' || g.phase === 'morning' ? g.phase : 'day';
+  document.body.dataset.scene = scene;
+  const backdrop = scene === 'lobby' ? a.lobby : scene === 'night' ? a.night : scene === 'morning' ? a.morning : scene === 'day' ? a.day : g!.winner === 'spies' ? a.spiesWin : a.employeesWin;
+  document.body.style.setProperty('--scene', `url(${artUrl(backdrop)})`);
+  const m = pack!.music;
+  if (scene.startsWith('ended')) music(g!.winner === 'spies' ? m.spiesWin : m.employeesWin, false);
+  else music(scene === 'lobby' ? m.lobby : scene === 'night' ? m.night : m.day);
   if (!g) {
     app.innerHTML = lobby();
   } else {
@@ -212,14 +261,21 @@ function render(): void {
       else send({ t: what });
     };
   });
+  app.querySelectorAll<HTMLButtonElement>('[data-pack]').forEach((b) => {
+    b.onclick = () => {
+      unlockAudio();
+      if (b.dataset.pack === pack!.id) return;
+      announce = true;
+      send({ t: 'pack', pack: b.dataset.pack });
+    };
+  });
   fit();
   const sel = app.querySelector<HTMLSelectElement>('#reveal');
   if (sel) sel.onchange = () => send({ t: 'reveal', reveal: sel.value });
 }
 
-loadData().then((d) => {
-  roles = d.roles;
-  narr = d.narr;
+loadPackList().then((list) => {
+  packs = list.packs;
   render();
 });
 
@@ -239,9 +295,9 @@ function kpis(g: PublicView): string {
   const trust = Math.max(3, 100 - g.day * 17 - (Math.abs(hash(st!.code + g.day)) % 9));
   const meetings = 3 + g.day * 4 + (Math.abs(hash(st!.code)) % 5);
   return `<div class="kpis">
-    <div class="kpi-tile"><span>Headcount</span><b>${alive} / ${g.players.length}</b></div>
-    <div class="kpi-tile down"><span>Trust index</span><b>${trust}%</b></div>
-    <div class="kpi-tile"><span>Pointless meetings</span><b>${meetings}</b></div></div>`;
+    <div class="kpi-tile"><span>${esc(ui('kpiAlive'))}</span><b>${alive} / ${g.players.length}</b></div>
+    <div class="kpi-tile down"><span>${esc(ui('kpiTrust'))}</span><b>${trust}%</b></div>
+    <div class="kpi-tile"><span>${esc(ui('kpiCount'))}</span><b>${meetings}</b></div></div>`;
 }
 
 let lastBeat = '';
@@ -254,12 +310,12 @@ function nl(key: string, seed: number): Say {
   return { text: line(narr, key, seed), clip: `${key}-${Math.abs(seed) % list.length}` };
 }
 
-const DEATH_SCENES = 4;
 
 /** Plays the cinematic and narration for each new story beat. */
 function present(): void {
   const g = st?.game;
-  if (!g || !narr) return;
+  if (!g || !pack) return;
+  const a = pack.art;
   const beat = `${st!.code}:${g.phase}:${g.day}:${g.tiebreakIds.join(',')}`;
   if (beat === lastBeat) return;
   lastBeat = beat;
@@ -268,7 +324,7 @@ function present(): void {
   switch (g.phase) {
     case 'night': {
       const l = nl(g.day === 1 ? 'orientation' : 'night', seed);
-      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>AGENDA ITEM ${g.day}</div><div class="title">Night ${g.day}</div><p class="sub">${esc(l.text)}</p></div>`, 8000, 'night', 'bg-night-corridor');
+      cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>${esc(ui('nightKicker', { day: g.day }))}</div><div class="title">Night ${g.day}</div><p class="sub">${esc(l.text)}</p></div>`, 8000, 'night', a.night);
       sting('night');
       void speak(l);
       break;
@@ -276,23 +332,24 @@ function present(): void {
     case 'morning': {
       const m = g.morning;
       let html = '';
-      let art = 'bg-morning-terrace';
+      let art = a.morning;
       let say: Say;
+      const kicker = esc(ui('morningKicker', { day: g.day }));
       if (m?.offboarded) {
         const p = g.players.find((x) => x.id === m.offboarded)!;
         say = nl('offboarded', seed);
-        art = `scene-offboarded-${(Math.abs(seed) % DEATH_SCENES) + 1}`;
-        const rev = p.revealedFaction ? `They were ${p.revealedRole ? `the <b>${esc(roles[p.revealedRole].name)}</b>` : `on the <b>${FACTION_LABEL[p.revealedFaction]}</b> side`}.` : '';
-        html = `<div class="kicker">INCIDENT REPORT, DAY ${g.day}</div><div class="victim">${avatar(p.name, idx(p.id))}<div class="nm">${esc(p.name)}</div><div class="stamp red">OFFBOARDED</div></div>
+        art = a.deaths[Math.abs(seed) % a.deaths.length];
+        const rev = wasText(p.revealedRole, p.revealedFaction);
+        html = `<div class="kicker">${kicker}</div><div class="victim">${avatar(p.name, idx(p.id))}<div class="nm">${esc(p.name)}</div><div class="stamp red">${esc(ui('stampKilled'))}</div></div>
           <p class="sub reveal">${esc(say.text)}<br>${rev}</p>`;
         setTimeout(() => sting('stamp'), 1400);
       } else if (m?.protectedSave) {
         say = nl('saved', seed);
-        html = `<div class="kicker">INCIDENT REPORT, DAY ${g.day}</div><div class="victim"><div class="nm">Attempted Offboarding</div><div class="stamp green below">CULTURE WIN</div></div><p class="sub reveal">${esc(say.text)}</p>`;
+        html = `<div class="kicker">${kicker}</div><div class="victim"><div class="nm">${esc(ui('savedTitle'))}</div><div class="stamp green below">${esc(ui('stampSaved'))}</div></div><p class="sub reveal">${esc(say.text)}</p>`;
         setTimeout(() => sting('stamp'), 1400);
       } else {
         say = nl('quiet', seed);
-        html = `<div class="kicker">INCIDENT REPORT, DAY ${g.day}</div><div class="victim"><div class="nm">No incidents</div><div class="stamp amber below">SUSPICIOUS</div></div><p class="sub reveal">${esc(say.text)}</p>`;
+        html = `<div class="kicker">${kicker}</div><div class="victim"><div class="nm">${esc(ui('quietTitle'))}</div><div class="stamp amber below">${esc(ui('stampQuiet'))}</div></div><p class="sub reveal">${esc(say.text)}</p>`;
         setTimeout(() => sting('chime'), 1400);
       }
       const extra: Say[] = [];
@@ -303,7 +360,7 @@ function present(): void {
       }
       if (m?.silenced) {
         extra.push(nl('silenced', seed));
-        notes.push(`<b>${name(m.silenced)}</b> is under NDA: buzzwords only today.`);
+        notes.push(uiHtml('silencedNote', { name: name(m.silenced) }));
       }
       if (notes.length) html += `<p class="sub reveal">${notes.join('<br>')}</p>`;
       cinematic(html, extra.length ? 16000 : 11000, 'morning', art);
@@ -318,13 +375,13 @@ function present(): void {
     case 'vote': {
       sting('alarm');
       const l = nl('vote', seed);
-      cinematic(`<div class="slide"><div class="kicker">ANONYMOUS SURVEY</div><div class="title">Vote now</div><p class="sub">${esc(l.text)}</p></div>`, 5000, '', 'bg-boardroom');
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('voteKicker'))}</div><div class="title">${esc(ui('voteCineTitle'))}</div><p class="sub">${esc(l.text)}</p></div>`, 5000, '', a.day);
       void speak(l);
       break;
     }
     case 'tiebreak': {
       const l = nl('tie', seed);
-      cinematic(`<div class="slide"><div class="kicker">DEADLOCK</div><div class="title">${g.tiebreakIds.map((id) => name(id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, 6000, '', 'bg-boardroom');
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title">${g.tiebreakIds.map((id) => name(id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, 6000, '', a.day);
       sting('alarm');
       void speak(l);
       break;
@@ -338,20 +395,20 @@ function present(): void {
       let card: string;
       if (out) {
         head = nl(v.seekerWin ? 'seeker' : 'fired', seed);
-        const rev = v.revealed ? `They were ${v.revealed.role ? `the <b>${esc(roles[v.revealed.role].name)}</b>` : `on the <b>${FACTION_LABEL[v.revealed.faction!]}</b> side`}.` : '';
-        card = `<div class="kicker">PERFORMANCE REVIEW</div><div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${esc(out.name)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${v.seekerWin ? 'SEVERANCE PAID' : 'FIRED'}</div></div><p class="sub reveal">${esc(head.text)}<br>${rev}</p>`;
+        const rev = v.revealed ? wasText(v.revealed.role, v.revealed.faction) : '';
+        card = `<div class="kicker">${esc(ui('resultsKicker'))}</div><div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${esc(out.name)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${esc(ui(v.seekerWin ? 'stampSeeker' : 'stampVotedOut'))}</div></div><p class="sub reveal">${esc(head.text)}<br>${rev}</p>`;
       } else {
         head = nl(v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew', seed);
-        card = `<div class="kicker">PERFORMANCE REVIEW</div><div class="victim"><div class="nm">Nobody fired</div><div class="stamp amber below">DEFERRED</div></div><p class="sub reveal">${esc(head.text)}</p>`;
+        card = `<div class="kicker">${esc(ui('resultsKicker'))}</div><div class="victim"><div class="nm">${esc(ui('nobodyOutTitle'))}</div><div class="stamp amber below">${esc(ui('stampNobodyOut'))}</div></div><p class="sub reveal">${esc(head.text)}</p>`;
       }
-      cinematic(card, leak ? 30000 : 8000, '', out ? 'scene-fired' : 'bg-boardroom');
+      cinematic(card, leak ? 30000 : 8000, '', out ? a.votedOut : a.day);
       setTimeout(() => sting('stamp'), 1400);
       const at = lastBeat;
       // The leak reveal waits for the verdict line to finish, so the two never talk over each other.
       void speak(head).then(() => {
         if (!leak || lastBeat !== at) return;
         const l = nl('leak', seed);
-        cinematic(`<div class="kicker">SURVEY LEAK</div><div class="ballot">${name(leak.voter)} voted for ${leak.target ? name(leak.target) : 'Abstain'}<div class="stamp amber" style="font-size:.9em">LEAKED</div></div><p class="sub reveal" style="animation-delay:1s">${esc(l.text)}</p>`, 8000, '', 'bg-boardroom');
+        cinematic(`<div class="kicker">${esc(ui('leakLabel'))}</div><div class="ballot">${name(leak.voter)} voted for ${leak.target ? name(leak.target) : 'Abstain'}<div class="stamp amber" style="font-size:.9em">${esc(ui('stampLeaked'))}</div></div><p class="sub reveal" style="animation-delay:1s">${esc(l.text)}</p>`, 8000, '', a.day);
         setTimeout(() => sting('stamp'), 1400);
         void speak(l);
       });
@@ -360,9 +417,11 @@ function present(): void {
     case 'ended': {
       const spy = g.winner === 'spies';
       const l = nl(spy ? 'spyWin' : 'employeeWin', seed);
-      cinematic(`<div class="kicker">${spy ? 'HOSTILE TAKEOVER COMPLETE' : 'INTERNAL INVESTIGATION CLOSED'}</div><div class="title">${spy ? 'Under new management' : 'Trust restored'}</div><p class="sub">${esc(l.text)}</p>`, 10000, spy ? 'spywin' : 'empwin', spy ? 'splash-spies-win' : 'splash-employees-win');
-      if (spy) sting('glitch');
-      else (sting('fanfare'), confetti());
+      cinematic(`<div class="kicker">${esc(ui(spy ? 'spiesWinKicker' : 'employeesWinKicker'))}</div><div class="title">${esc(ui(spy ? 'spiesWinTitle' : 'employeesWinTitle'))}</div><p class="sub">${esc(l.text)}</p>`, 10000, spy ? 'spywin' : 'empwin', spy ? a.spiesWin : a.employeesWin);
+      // A pack with its own victory music skips the synth stinger.
+      if (spy && !pack.music.spiesWin) sting('glitch');
+      if (!spy && !pack.music.employeesWin) sting('fanfare');
+      if (!spy) confetti();
       void speak(l);
       break;
     }

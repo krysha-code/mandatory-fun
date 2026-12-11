@@ -3,6 +3,7 @@
  * Nothing secret may leave the server except through playerView for that player.
  */
 import { discussionSeconds, factionOf, getPlayer, isSpy, livingSpies, nightComplete, nightTasks } from './game.ts';
+import { fill } from './text.ts';
 import type { Ballot, Faction, GameState, Intent, Phase, PrivateNote, Role, VoteResult, Winner } from './types.ts';
 
 export interface PublicPlayer {
@@ -103,21 +104,22 @@ export function publicView(s: GameState): PublicView {
 /** Funny awards from recorded facts only (never from unrecorded talk). */
 function awards(s: GameState): { title: string; name: string; why: string }[] {
   const out: { title: string; name: string; why: string }[] = [];
+  const t = s.text;
   const received: Record<string, number> = {};
   for (const v of s.voteHistory) for (const [id, n] of Object.entries(v.totals)) received[id] = (received[id] ?? 0) + n;
   const innocents = s.players.filter((p) => !isSpy(p) && received[p.id]);
   innocents.sort((a, b) => received[b.id] - received[a.id]);
-  if (innocents[0]) out.push({ title: 'Most Suspicious Innocent', name: innocents[0].name, why: `${received[innocents[0].id]} votes against them, all of them wrong.` });
+  if (innocents[0]) out.push({ title: t.awardInnocentTitle, name: innocents[0].name, why: fill(t.awardInnocentWhy, { n: received[innocents[0].id] }) });
   const fall = s.voteHistory.map((v) => (v.eliminated ? getPlayer(s, v.eliminated)! : null)).find((p) => p && !isSpy(p) && p.role !== 'seeker');
-  if (fall) out.push({ title: 'The Fall Guy', name: fall.name, why: 'First honest employee the group voted out.' });
+  if (fall) out.push({ title: t.awardFallTitle, name: fall.name, why: t.awardFallWhy });
   const spies = s.players.filter(isSpy);
   const survivor = spies.find((p) => p.alive);
-  if (survivor) out.push({ title: 'Most Likely to Be Promoted After This', name: survivor.name, why: 'A Spy who made it to the end.' });
+  if (survivor) out.push({ title: t.awardSurvivorTitle, name: survivor.name, why: t.awardSurvivorWhy });
   const caughtLast = spies.filter((p) => p.out?.how === 'voted').sort((a, b) => (b.out!.day - a.out!.day))[0];
-  if (!survivor && caughtLast) out.push({ title: 'Workplace Menace', name: caughtLast.name, why: 'The last Spy standing, until the vote.' });
-  for (const id of s.seekerWinners) out.push({ title: 'Severance Package', name: getPlayer(s, id)!.name, why: 'Got fired on purpose. Paid in full.' });
+  if (!survivor && caughtLast) out.push({ title: t.awardCaughtTitle, name: caughtLast.name, why: t.awardCaughtWhy });
+  for (const id of s.seekerWinners) out.push({ title: t.awardSeekerTitle, name: getPlayer(s, id)!.name, why: t.awardSeekerWhy });
   const quiet = s.players.filter((p) => !received[p.id] && p.alive);
-  if (quiet.length) out.push({ title: 'Quietest Threat', name: quiet[0].name, why: 'Not a single vote against them all game.' });
+  if (quiet.length) out.push({ title: t.awardQuietTitle, name: quiet[0].name, why: t.awardQuietWhy });
   return out;
 }
 

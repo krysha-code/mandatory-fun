@@ -1,4 +1,5 @@
 /** Core types for the Mandatory Fun rules engine. The engine owns all game truth. */
+import type { EngineText } from './text.ts';
 
 export type Role = 'employee' | 'auditor' | 'hr' | 'it' | 'spy' | 'blackmailer' | 'seeker';
 export type Faction = 'employees' | 'spies' | 'neutral';
@@ -125,6 +126,8 @@ export interface GameState {
   seed: number;
   rng: number;
   settings: Settings;
+  /** Wording for notes, log and awards, from the room's theme pack. */
+  text: EngineText;
   players: Player[];
   phase: Phase;
   day: number;

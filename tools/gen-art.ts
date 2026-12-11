@@ -1,10 +1,10 @@
 /**
  * Generates cartoon art with the OpenAI image API, using the approved mockups as style references.
- * Writes full-size PNGs to art-src/ (not shipped). Run `python3 tools/optimize-art.py` afterwards to
- * produce the small WebP files the game loads from public/art/.
+ * Writes full-size PNGs to art-src/<pack>/ (not shipped). Run `python3 tools/optimize-art.py <pack>` afterwards
+ * to produce the small WebP files the game loads from public/packs/<pack>/art/.
  *
- * Usage: OPENAI_API_KEY=... npx tsx tools/gen-art.ts [id ...]   (naming ids forces a retake of those)
- * Optional: OPENAI_IMAGE_MODEL (default gpt-image-2.6-sunburst). Prompts live in data/art-prompts.json.
+ * Usage: OPENAI_API_KEY=... npx tsx tools/gen-art.ts [--pack <id>] [id ...]   (naming ids forces a retake of those)
+ * Optional: OPENAI_IMAGE_MODEL (default gpt-image-2.6-sunburst). Prompts live in data/packs/<pack>/art-prompts.json.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -12,18 +12,21 @@ import { basename } from 'node:path';
 const key = process.env.OPENAI_API_KEY;
 if (!key) throw new Error('Set OPENAI_API_KEY');
 const model = process.env.OPENAI_IMAGE_MODEL ?? 'gpt-image-2.6-sunburst';
-const only = new Set(process.argv.slice(2));
+const args = process.argv.slice(2);
+const packAt = args.indexOf('--pack');
+const pack = packAt >= 0 ? args.splice(packAt, 2)[1] : 'corporate-hell';
+const only = new Set(args);
 type Item = { id: string; kind: 'portrait' | 'scene'; prompt: string };
-const spec = JSON.parse(readFileSync('data/art-prompts.json', 'utf8')) as {
+const spec = JSON.parse(readFileSync(`data/packs/${pack}/art-prompts.json`, 'utf8')) as {
   references: string[];
   portrait_style: string;
   scene_style: string;
   items: Item[];
 };
-mkdirSync('art-src', { recursive: true });
+mkdirSync(`art-src/${pack}`, { recursive: true });
 
 async function make(item: Item): Promise<void> {
-  const out = `art-src/${item.id}.png`;
+  const out = `art-src/${pack}/${item.id}.png`;
   const portrait = item.kind === 'portrait';
   const form = new FormData();
   form.append('model', model);
@@ -39,7 +42,7 @@ async function make(item: Item): Promise<void> {
   console.log(`made ${out}`);
 }
 
-const todo = spec.items.filter((i) => (only.size ? only.has(i.id) : !existsSync(`art-src/${i.id}.png`)));
+const todo = spec.items.filter((i) => (only.size ? only.has(i.id) : !existsSync(`art-src/${pack}/${i.id}.png`)));
 // Four at a time keeps a full run to a few minutes.
 for (let i = 0; i < todo.length; i += 4) {
   const results = await Promise.allSettled(todo.slice(i, i + 4).map(make));

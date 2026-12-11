@@ -1,0 +1,5 @@
+{
+  "_note": "The packs the game offers, in picker order. `default` is the pack a new room starts with. Each id is a folder here (pack.json, roles.json, narration.json, art-prompts.json) and under public/packs/ (art, audio).",
+  "default": "mafia-classic",
+  "packs": ["mafia-classic", "corporate-hell"]
+}
