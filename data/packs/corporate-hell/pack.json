@@ -19,7 +19,8 @@
     "votedOut": "scene-fired",
     "deaths": ["scene-offboarded-1", "scene-offboarded-2", "scene-offboarded-3", "scene-offboarded-4"],
     "spiesWin": "splash-spies-win",
-    "employeesWin": "splash-employees-win"
+    "employeesWin": "splash-employees-win",
+    "characterDeaths": ["powerpoint-pete", "regina-budget", "karen-q4", "synergy-steve", "crypto-craig", "hr-horrigan", "beanie-brad", "deliverable-diane", "slack-samantha", "reply-all-raj", "intern-ivy", "chairman-chuck"]
   },
   "ui": {
     "lobbyTitle": "Attendance is mandatory",
@@ -92,6 +93,36 @@
     "ghostVote": "Severance Vote:",
     "votePrompt": "Who gets fired?",
     "endSpies": "The Spies took over.",
-    "endEmployees": "The Employees caught every Spy."
+    "endEmployees": "The Employees caught every Spy.",
+    "firstMorningTitle": "Orientation complete",
+    "stampFirstMorning": "ALL PRESENT",
+    "tiebreakTitle": "Deadlock",
+    "resultsTitle": "Performance review",
+    "tieSpeaking": "{name}, defend yourself",
+    "tieNext": "Next: {name}",
+    "tieVoteNow": "Vote again on your phone",
+    "recapButton": "Full incident log",
+    "recapTitle": "What really happened",
+    "recapClose": "Back to the awards",
+    "qrHelp": "Scan with your phone's camera to check in",
+    "phNight": "Night {day}: after hours",
+    "phMorning": "Incident report",
+    "phDiscussion": "Discussion",
+    "phVote": "Anonymous survey",
+    "phTiebreak": "Deadlock",
+    "phResults": "Performance review",
+    "phEnded": "Retreat over",
+    "tiebreakVoteTitle": "Deadlock: who gets fired?",
+    "swearYes": "File it",
+    "swearNo": "Cancel",
+    "phoneWin": "You win. Bonus approved.",
+    "phoneLose": "You lose. Badge revoked.",
+    "phoneSeekerWin": "You win alone. Severance paid.",
+    "phoneEndRole": "You were the {role}.",
+    "phoneEndHint": "Awards are on the TV. Rematch?",
+    "resultsOnTv": "Results are on the TV.",
+    "firstVoteLabel": "First vote",
+    "revoteLabel": "Revote",
+    "joinTitle": "Check in for the retreat"
   }
 }

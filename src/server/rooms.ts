@@ -276,6 +276,8 @@ export class RoomManager {
       code: room.code,
       reveal: room.reveal,
       pack: room.pack,
+      gameNo: room.gamesPlayed,
+      standoff: { speech: this.balance.timers.tiebreakSpeechSeconds, vote: this.balance.timers.tiebreakVoteSeconds },
       deadline: room.deadline,
       serverNow: Date.now(),
       lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, connected: s.bot || !!s.socket })),

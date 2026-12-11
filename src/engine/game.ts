@@ -504,7 +504,9 @@ export function advance(s: GameState): void {
       return;
     }
     case 'tiebreak': {
+      const first = s.lastVote;
       const r = tally(s, s.tiebreakIds);
+      if (first) r.firstRound = { totals: first.totals, abstains: first.abstains };
       if (r.tiedIds.length > 1 || (!r.eliminated && !r.noElimination)) {
         r.eliminated = null;
         r.noElimination = 'second_tie';

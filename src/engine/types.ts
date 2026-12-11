@@ -112,6 +112,8 @@ export interface VoteResult {
   revealed: null | { faction?: Faction; role?: Role };
   seekerWin: boolean;
   noElimination: 'too_few_votes' | 'second_tie' | null;
+  /** Set on a revote: how the first, tied vote came out. Awards count these, since everyone voted freely then. */
+  firstRound?: { totals: Record<string, number>; abstains: number } | null;
 }
 
 export interface LogEntry {

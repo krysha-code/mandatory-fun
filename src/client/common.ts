@@ -9,6 +9,10 @@ export interface ServerState {
   reveal: RevealMode;
   /** Theme pack id the room is playing. */
   pack: string;
+  /** Games started in this room so far. Only used to vary which narrator lines and scenes come up. */
+  gameNo: number;
+  /** Standoff clock: seconds each tied player gets to speak, then seconds to revote. */
+  standoff: { speech: number; vote: number };
   deadline: number | null;
   serverNow: number;
   lobby: { id: string; name: string; bot: boolean; connected: boolean }[];
@@ -43,7 +47,9 @@ export interface Pack {
   portraits: string[];
   /** Character names for test bots, in the same order as `portraits`. */
   botNames: string[];
-  art: { title: string; lobby: string; night: string; morning: string; day: string; votedOut: string; deaths: string[]; spiesWin: string; employeesWin: string };
+  art: { title: string; lobby: string; night: string; morning: string; day: string; votedOut: string; deaths: string[]; spiesWin: string; employeesWin: string;
+    /** Cast members (portrait names) who have their own death scene, `death-<name>`. Others get one of `deaths`. */
+    characterDeaths?: string[] };
   ui: Record<string, string>;
   roles: Record<Role, RoleInfo>;
   narr: Narration;
@@ -131,12 +137,40 @@ const COLORS = ['#f4b23e', '#4aa3ff', '#3fbf7f', '#d65ce6', '#ff8a5c', '#7fd6e6'
 export function avatar(name: string, idx: number): string {
   const initials = name.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase();
   const i = Math.max(0, idx);
+  const face = faceOf(name, idx);
+  const img = face ? `<img src="${artUrl(`portrait-${face}`)}" alt="" onerror="this.remove()">` : '';
+  return `<span class="avatar" style="background:${COLORS[i % COLORS.length]}">${esc(initials)}${img}</span>`;
+}
+
+/** Which cast member's face a player wears (the portrait name), or null when the pack has no portraits. */
+export function faceOf(name: string, idx: number): string | null {
+  const i = Math.max(0, idx);
   const faces = current?.portraits ?? [];
+  if (!faces.length) return null;
   // A test bot named after a pack character wears that character's face; everyone else is dealt faces
   // from the other end of the cast, so people and bots only double up in a full room.
   const own = current?.botNames.indexOf(name) ?? -1;
-  const img = faces.length ? `<img src="${artUrl(`portrait-${faces[own >= 0 ? own % faces.length : (faces.length - 1 - (i % faces.length))]}`)}" alt="" onerror="this.remove()">` : '';
-  return `<span class="avatar" style="background:${COLORS[i % COLORS.length]}">${esc(initials)}${img}</span>`;
+  return faces[own >= 0 ? own % faces.length : faces.length - 1 - (i % faces.length)];
+}
+
+/**
+ * Which variant of a list to use for the n-th time it comes up this game. Each game shuffles every list
+ * its own way (by `salt`), so replays sound different and nothing repeats until a list has been used up.
+ */
+export function variant(key: string, len: number, salt: string, n: number): number {
+  if (len <= 1) return 0;
+  const order = Array.from({ length: len }, (_, i) => i);
+  let h = hash(`${salt}:${key}`) >>> 0;
+  const rnd = () => {
+    h = (Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0;
+    h ^= h >>> 13;
+    return (h >>> 0) / 4294967296;
+  };
+  for (let i = len - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order[Math.abs(n) % len];
 }
 
 export function hash(s: string): number {

@@ -82,3 +82,23 @@ test('a pack re-words notes, log and awards without changing who gets which role
   assert.ok(end.endLog!.some((l) => /run out of town/.test(l)));
   assert.ok(end.endLog!.at(-1)!.includes('The neighborhood wins.'));
 });
+
+test('every cast member named in characterDeaths has a death scene on disk', () => {
+  for (const id of ids) {
+    const pack = read(`data/packs/${id}/pack.json`);
+    for (const name of pack.art.characterDeaths ?? []) {
+      assert.ok(pack.portraits.includes(name), `${id}: ${name} is not in the cast`);
+      assert.ok(existsSync(`${ROOT}public/packs/${id}/art/death-${name}.webp`), `${id}: death-${name}`);
+    }
+  }
+});
+
+test('narrator variants are shuffled per game and do not repeat until a list is used up', async () => {
+  const { variant } = await import('../src/client/common.ts');
+  const LEN = 8;
+  const run = (salt: string) => Array.from({ length: LEN }, (_, day) => variant('night', LEN, salt, day));
+  const a = run('ABCD:1');
+  assert.equal(new Set(a).size, LEN);
+  assert.deepEqual(a, run('ABCD:1'));
+  assert.notDeepEqual(a, run('ABCD:2'));
+});

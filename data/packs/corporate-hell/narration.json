@@ -10,7 +10,12 @@
     "[softly, slow] Lights out. The open bar is closed... [long pause] The org chart... is not.",
     "[calm, soothing] The resort sleeps. Corporate espionage, however, does not believe in work-life balance.",
     "[whispering] It's after hours. Please lock your laptops, hide your badges... and trust absolutely no one in Finance.",
-    "[gentle, bedtime-story tone] Goodnight, team. Remember: if you hear footsteps in the corridor, it's probably just a restructuring."
+    "[gentle, bedtime-story tone] Goodnight, team. Remember: if you hear footsteps in the corridor, it's probably just a restructuring.",
+    "[soothing] Night has fallen at Blackridge. Quiet hours are in effect. [beat] Screaming is permitted, but only into a pillow.",
+    "[hushed] The minibar is restocked. The hallway cameras are... [pause] mysteriously offline. Sleep well, team.",
+    "[calm, pleasant] It's late. Somewhere, someone is still working. [beat] Unfortunately, they're working on you.",
+    "[whispering] Lights out, everyone. If you receive a meeting invite at three a.m.... [pause] do not accept it.",
+    "[gentle] Another night at the retreat. Please stay in your rooms. [beat] This is for your safety, and for our insurance."
   ],
   "orientation": [
     "[warm, reassuring] Orientation night! Nobody gets offboarded on day one. [beat] Legal was very clear about that.",
@@ -22,7 +27,13 @@
     "[delighted, unhurried] Exciting news! One of our colleagues has been promoted... [pause] to a non-corporeal advisory role. Effective immediately.",
     "[professional, upbeat] Good morning. Housekeeping found a colleague beside a spreadsheet called Final, Final, version nine, actual final. [beat] Their badge still works, which feels like a compliance issue.",
     "[bright, practiced] Quick update before breakfast! We said goodbye to a team member overnight. Their desk plant is now available. Please don't fight over it.",
-    "[sincere, then brisk] We regret to announce a sudden departure. [beat] Moving on! The omelette station is open until ten."
+    "[sincere, then brisk] We regret to announce a sudden departure. [beat] Moving on! The omelette station is open until ten.",
+    "[bright] Good morning! One of our colleagues has left the company... and also the building... and also, technically, everything. [beat] Cake in the break room!",
+    "[upbeat] Quick staffing update! We're down one. [pause] Please don't reply-all with condolences.",
+    "[chipper] A colleague was found this morning under a pile of unread emails. [beat] Inbox zero, at last.",
+    "[warm, brisk] Sad news, team. One of us has transitioned... into a learning opportunity for the rest of us.",
+    "[cheerful] Housekeeping reports one room that will not need turndown service tonight. [pause] Or ever. Their parking spot is up for grabs!",
+    "[polished] We're sorry to announce an unplanned exit. [beat] Their out-of-office reply is on. It is... permanent."
   ],
   "saved": [
     "[pleased] Someone tried to offboard a colleague last night. HR intervened. [proudly] HR is calling this a culture win.",
@@ -31,10 +42,24 @@
   "quiet": [
     "[pleased, gently smug] No one died tonight... [pause] HR is calling this a culture win.",
     "[slowly, a little uneasy] A quiet night. [beat] Suspiciously quiet. Engagement scores are up.",
-    "[cheerful] Everyone survived the night! Please don't get comfortable. That's how they get you."
+    "[cheerful] Everyone survived the night! Please don't get comfortable. That's how they get you.",
+    "[pleased] Zero incidents overnight! [beat] Legal has asked me to stress that this is not a promise.",
+    "[bright, wary] Everyone made it to breakfast. [pause] Statistically, that's wonderful. Statistically, it's also about to stop.",
+    "[smooth] A calm night. No departures, no paperwork. [beat] Somebody was busy with something, though. I can smell toner.",
+    "[cheerful] Full attendance this morning! Give yourselves a hand. [pause] Then keep an eye on each other's hands.",
+    "[uneasy cheer] Nothing happened last night. [beat] I'd love to say that's good news. I'd love to."
+  ],
+  "firstMorning": [
+    "[bright, then lower] Good morning, and welcome to day one! Look around the room. Smile at your colleagues. [pause] Some of them spent last night reading your file. [beat] By tomorrow, this table gets smaller.",
+    "[warm host] Orientation is complete, and everyone survived it. [beat] That is the last time I'll be able to say that. [lower] The Spies have had a good look at you. Tonight, they start making cuts.",
+    "[storyteller] Here's how this retreat works. Every night, someone gets offboarded. Every day, you get one vote to stop it. [pause] Today is your first vote. [beat] Try not to waste it on someone innocent.",
+    "[smooth, drawing in] Everyone sleep well? Wonderful. [beat] While you slept, a few of your colleagues were in a meeting you weren't invited to. They're sitting next to you now. [pause] Find them before the next agenda item."
   ],
   "outage": [
-    "[apologetic, corporate] Quick heads up: we're experiencing a Calendar Outage. Today's discussion has been rescheduled... [pause] to sixty seconds."
+    "[apologetic, corporate] Quick heads up: we're experiencing a Calendar Outage. Today's discussion has been rescheduled... [pause] to sixty seconds.",
+    "[apologetic] Small scheduling hiccup: the conference room is double-booked. [beat] You have sixty seconds. Synergize quickly.",
+    "[brisk] Heads up, the calendar system is down. Today's discussion is now a stand-up. [pause] A sixty-second stand-up.",
+    "[smooth] Due to circumstances nobody will take ownership of, this meeting has a hard stop... [beat] in one minute."
   ],
   "silenced": [
     "[matter-of-fact] Also, one colleague signed an NDA overnight. Today, they may only speak in corporate buzzwords."
@@ -50,7 +75,12 @@
   "vote": [
     "[reassuring, slightly too smooth] Time to vote. Your vote is anonymous, just like our employee surveys. [beat] Which is to say... probably.",
     "[polite] Please vote now. And please ignore the camera above the snack table.",
-    "[brisk, chipper] Voting is open! Choose wisely... [pause] or quickly. Ideally both."
+    "[brisk, chipper] Voting is open! Choose wisely... [pause] or quickly. Ideally both.",
+    "[chipper] It's survey time! Please rate your colleagues from 'fine'... to 'fired'.",
+    "[smooth] Let's put a pin in the discussion, and a name on the ballot. [beat] Vote now.",
+    "[polite] Time to make a data-driven decision. [pause] The data is vibes. Please vote.",
+    "[bright] Voting is open! Remember, there are no wrong answers. [beat] There is one wrong answer.",
+    "[warm] Please cast your vote. Your feedback is a gift. [pause] To someone, it's a severance."
   ],
   "tie": [
     "[mock-dramatic] The vote is tied! Each tied employee gets twenty seconds to explain themselves. Then we vote again."
@@ -59,33 +89,64 @@
     "[sighing, corporate] Tied again. The decision has been deferred... to next quarter."
   ],
   "tooFew": [
-    "[mildly disappointed] Not enough votes to fire anyone... [pause] Accountability has been postponed."
+    "[mildly disappointed] Not enough votes to fire anyone... [pause] Accountability has been postponed.",
+    "[flat cheer] Not enough votes to action anything. [beat] We'll form a committee to discuss forming a committee.",
+    "[mild] No consensus today. [pause] Everyone keeps their job, and nobody keeps their dignity.",
+    "[brisk] The motion fails. [beat] Leadership is disappointed, but not surprised."
   ],
   "fired": [
     "[cheerful, final] The people have spoken! Please clear your desk. Security will help you find the exit.",
     "[warm but firm] And with that, a colleague has been let go. Your box is by the door. We kept the stapler.",
     "[upbeat HR voice] Effective immediately, someone has been invited to pursue opportunities elsewhere... [pause] Far elsewhere.",
-    "[brisk] Decision made. Badge, laptop, and dignity can be left at the front desk."
+    "[brisk] Decision made. Badge, laptop, and dignity can be left at the front desk.",
+    "[cheerful] Thank you for your feedback! A colleague's access has been revoked. [beat] Their lanyard, however, lives on.",
+    "[warm] We've made the difficult decision to part ways. [pause] It wasn't that difficult.",
+    "[brisk] One of you is being managed out. Effective... [beat] oh, about now. Mind the revolving door.",
+    "[upbeat] And that's a wrap on somebody's career! Please return the tote bag.",
+    "[polished] The team has realigned its headcount. [pause] You've been realigned to the parking lot.",
+    "[bright] Congratulations to our colleague on their exciting new chapter! [beat] It begins outside."
   ],
   "leak": [
     "[scandalized, hushed] Uh oh. One ballot just fell out of the anonymous survey. [dry, pleased] How unfortunate... Let's all look at it.",
     "[mock-apologetic] Due to a small technical error, one vote is now public. [pause] IT has been notified. IT does not care.",
-    "[cheerful] And now, a moment of transparency nobody asked for! One ballot... has leaked."
+    "[cheerful] And now, a moment of transparency nobody asked for! One ballot... has leaked.",
+    "[mock-surprised] Oh dear. Someone left a ballot on the printer. [beat] Classic. Let's read it together.",
+    "[cheerful] In the spirit of radical transparency... [pause] here is one vote you thought was private.",
+    "[smooth] The survey was anonymous. [beat] The spreadsheet was not.",
+    "[apologetic] A quick correction to the word 'confidential'. One ballot has been shared with... [pause] all staff.",
+    "[delighted] Whoops! Somebody hit reply-all on their vote."
   ],
   "seeker": [
-    "[amused] Well! That colleague is thrilled to be fired. They were the Severance Seeker. [beat] The package was generous."
+    "[amused] Well! That colleague is thrilled to be fired. They were the Severance Seeker. [beat] The package was generous.",
+    "[amused] Hold on. They're... thanking us? [beat] That was the Severance Seeker. You just funded their sabbatical.",
+    "[bright] Plot twist! That colleague wanted out. [pause] They're the Severance Seeker, and the package has already cleared.",
+    "[dry cheer] They're skipping to the parking lot. [beat] Congratulations, team. You fired the one person who wanted it."
   ],
   "spyWin": [
-    "[ominous, then cheerful] The Corporate Spies have taken control. The company is under new management... and morale has been reclassified as optional."
+    "[ominous, then cheerful] The Corporate Spies have taken control. The company is under new management... and morale has been reclassified as optional.",
+    "[smooth, sinister] The merger is complete. [beat] Your badges will stop working at midnight. Thank you for your service.",
+    "[pleasant] The Spies now hold a controlling interest... in everything. [pause] Please welcome your new leadership. They've been here all along.",
+    "[cheerful, cold] Hostile takeover successful! [beat] There will be a short reorganization. You are the short part."
   ],
   "employeeWin": [
-    "[triumphant keynote finale] The Employees have rooted out the Spies! Trust has been restored... [beat] pending legal review."
+    "[triumphant keynote finale] The Employees have rooted out the Spies! Trust has been restored... [beat] pending legal review.",
+    "[triumphant] Every Spy has been escorted from the premises! [beat] Productivity is up. Paranoia remains at record highs.",
+    "[warm, proud] You did it, team. The company is safe. [pause] Please submit your overtime. It will be denied.",
+    "[booming] The Employees win! Trust falls for everyone! [beat] Catching is still optional."
   ],
   "survey": [
     "Rate today's team-building activity from 1 to 5.",
     "Which snack best represents your leadership style?",
     "How many meetings could have been emails this week?",
-    "Pick your spirit KPI."
+    "Pick your spirit KPI.",
+    "How do you prefer to receive feedback?",
+    "Describe your work-life balance.",
+    "Your camera is off in meetings because:",
+    "What is your biggest weakness?",
+    "Choose a team-building activity.",
+    "How full is your plate?",
+    "Where do you see yourself in five years?",
+    "Rate the retreat coffee."
   ],
   "surveyAnswers": [
     [
@@ -112,6 +173,54 @@
       "Velocity",
       "Alignment",
       "Vibes"
+    ],
+    [
+      "In writing",
+      "In private",
+      "Never",
+      "Through a lawyer"
+    ],
+    [
+      "Work",
+      "Mostly work",
+      "What's life?",
+      "No comment"
+    ],
+    [
+      "Bad hair",
+      "Eating",
+      "Asleep",
+      "Not actually there"
+    ],
+    [
+      "Perfectionism",
+      "Working too hard",
+      "Honesty",
+      "This survey"
+    ],
+    [
+      "Trust falls",
+      "Escape room",
+      "Karaoke",
+      "Going home"
+    ],
+    [
+      "Full",
+      "Overflowing",
+      "It broke",
+      "I ate the plate"
+    ],
+    [
+      "Promoted",
+      "Elsewhere",
+      "Still in this meeting",
+      "Witness protection"
+    ],
+    [
+      "Hot",
+      "Brown",
+      "A cry for help",
+      "I brought my own"
     ]
   ],
   "buzzwords": [

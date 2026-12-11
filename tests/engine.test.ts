@@ -247,3 +247,35 @@ test('the TV view never leaks living roles or who acted at night', () => {
   assert.ok(v.players.every((p) => p.role === null && p.revealedFaction === null));
   assert.deepEqual(Object.keys(v.progress).sort(), ['done', 'total']);
 });
+
+test('awards count the first vote of a standoff, not just the revote', async () => {
+  const roster = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, name: `P${i}` }));
+  const s = createGame(roster, { seed: 11, balance: balance as unknown as BalanceData });
+  while (s.phase !== 'vote') advance(s);
+  const town = s.players.filter((p) => p.alive && p.role !== 'spy' && p.role !== 'blackmailer' && p.role !== 'seeker');
+  const [a, b, ...rest] = town;
+  // Two each: a tie between a and b.
+  submit(s, a.id, { type: 'vote', target: b.id });
+  submit(s, rest[0].id, { type: 'vote', target: b.id });
+  submit(s, b.id, { type: 'vote', target: a.id });
+  submit(s, rest[1].id, { type: 'vote', target: a.id });
+  advance(s);
+  assert.equal(s.phase, 'tiebreak');
+  // Revote: everyone but b picks b.
+  for (const p of s.players.filter((x) => x.alive && x.id !== b.id)) submit(s, p.id, { type: 'vote', target: b.id });
+  advance(s);
+  assert.equal(s.lastVote!.eliminated, b.id);
+  assert.deepEqual(s.lastVote!.firstRound!.totals, { [b.id]: 2, [a.id]: 2 });
+  // The engine leaks exactly one ballot for the whole voting turn.
+  assert.equal(publicView(s).lastVote!.leaks.length, 1);
+  // Finish the game by voting out every hidden-side player, then check a's two first-round votes still count.
+  for (let guard = 0; s.phase !== 'ended' && guard < 80; guard++) {
+    if (s.phase === 'vote') {
+      const target = s.players.find((p) => p.alive && (p.role === 'spy' || p.role === 'blackmailer'))!;
+      for (const p of s.players.filter((x) => x.alive && x.id !== target.id)) submit(s, p.id, { type: 'vote', target: target.id });
+    }
+    advance(s);
+  }
+  const quiet = publicView(s).awards!.find((w) => w.title === 'Quietest Threat');
+  assert.notEqual(quiet?.name, a.name);
+});

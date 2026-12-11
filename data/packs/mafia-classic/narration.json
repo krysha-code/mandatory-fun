@@ -10,7 +10,12 @@
     "[slow, mournful] The city sleeps. But the Family... [pause] the Family never sleeps. The Family naps. Briefly. In shifts.",
     "[grave] Go to bed, my friends. Lock the door. Say your prayers. [beat] And if somebody knocks... you were never home.",
     "[hushed] It is late. The espresso machine is cold. The alley cats have gone quiet. [darkly] Even they know what is coming.",
-    "[gentle, sinister lullaby] Sleep now. Dream of your mother's cooking. [pause] For one of you... it is the last meal you will ever dream about."
+    "[gentle, sinister lullaby] Sleep now. Dream of your mother's cooking. [pause] For one of you... it is the last meal you will ever dream about.",
+    "[low, ominous] Night again. The bakery is dark. The church is locked. [beat] And yet, somehow... the back room at Sal's still has the lights on.",
+    "[whispering] Close your eyes, my friends. [pause] Not you. You know who you are. You have work to do.",
+    "[slow, weary] The moon rises over the neighborhood. Somewhere, a car door closes softly. [beat] Nobody closes a car door softly for a good reason.",
+    "[hushed, grave] It is night. Honest people are asleep. [pause] So that is... what, four of you? Five?",
+    "[mournful] The streets are empty. Even the pigeons have gone home. [beat] Pigeons are smart. Be like the pigeons."
   ],
   "orientation": [
     "[warm, grandfatherly] The first night. Nobody gets hurt on the first night. [beat] It is tradition. Also... the boys are still digesting.",
@@ -22,7 +27,13 @@
     "[slow, pained] I have terrible news. Last night, somebody took a long walk... off a short pier. [sighs] They were wearing their good shoes, too.",
     "[mournful, then practical] We lost a dear friend in the night. [pause] Flowers may be sent to the family. Cash... may be sent to me.",
     "[grave] The baker found them at dawn. [beat] Face down... in a tray of tiramisu. [reverent] It is how they would have wanted to go.",
-    "[whispering, devastated] Mamma mia. Another empty chair at the table. [pause] More lasagna for the rest of us. But at what cost? [beat] At what cost."
+    "[whispering, devastated] Mamma mia. Another empty chair at the table. [pause] More lasagna for the rest of us. But at what cost? [beat] At what cost.",
+    "[solemn] Bad news with the morning coffee. One of us went out for cigarettes last night... [pause] and the cigarettes came back alone.",
+    "[grave, slow] The milkman found them. [beat] He has asked for the week off. And a raise. And a different route.",
+    "[heavy sigh] We have lost a neighbor. They went the way they lived. [pause] Suddenly, and owing me money.",
+    "[operatic sorrow] Ring the bells. Hang the black ribbon. [beat] Somebody is sleeping with the fishes this morning... and the fishes have complained.",
+    "[quiet, reverent] A moment of silence, please. [long pause] That is enough. They were not that popular.",
+    "[somber, then dry] They found a hat by the river this morning. Just a hat. [beat] A very nice hat. I am keeping the hat."
   ],
   "saved": [
     "[astonished, reverent] A miracle! Last night, the Family came for one of you... and the Doc got there first. [beat] Eleven stitches, two aspirin, and a bowl of soup.",
@@ -31,10 +42,24 @@
   "quiet": [
     "[suspicious, slow] Nobody died last night. [long pause] I don't like it. In this neighborhood, a quiet night is just a loud night that is running late.",
     "[uneasy] Everyone is alive this morning. [beat] Either the Family is getting soft... or the Family is getting clever. [darkly] I pray it is soft.",
-    "[dry] A peaceful night. The birds sing. The children play. [pause] Enjoy it. It will not happen again."
+    "[dry] A peaceful night. The birds sing. The children play. [pause] Enjoy it. It will not happen again.",
+    "[suspicious] Everybody woke up this morning. Every single one. [pause] Somebody count again. I do not trust it.",
+    "[dry] No funerals today. The florist is furious. [beat] The rest of you... try to look grateful.",
+    "[uneasy, slow] The night passed without a sound. [pause] The Family did not rest. The Family was busy with something else. [darkly] Think about that.",
+    "[relieved, then wary] Nobody got hurt. Thank the saints. [beat] Then check your pockets. A quiet night always costs somebody something.",
+    "[grave] All of you, alive. A beautiful thing. [pause] Do not get used to it."
+  ],
+  "firstMorning": [
+    "[warm, then ominous] Good morning. Look around this table. Count the faces. Remember them. [pause] This is the last morning everybody gets to be here. [beat] Somebody in this room already knows who is next.",
+    "[storyteller, slow] The first morning. The coffee is hot, the bread is fresh, and everybody is still breathing. [beat] Last night, the Family walked these streets and took a good, long look at each of you. [darkly] Tonight... they choose.",
+    "[grave, intimate] Let me tell you how this story goes. Every night, somebody disappears. Every day, you get one chance to stop it. [pause] Today is the first chance. [beat] Do not waste it on the wrong person.",
+    "[hushed, drawing in] You all slept well? Good. [beat] Because while you slept, some of your neighbors were making plans. They are sitting beside you right now, smiling. [pause] Find them... before the sun goes down."
   ],
   "outage": [
-    "[urgent, hushed] Bad news. Somebody tipped off the cops, and they are coming to break up this meeting. [beat] You have sixty seconds to talk. Make them count."
+    "[urgent, hushed] Bad news. Somebody tipped off the cops, and they are coming to break up this meeting. [beat] You have sixty seconds to talk. Make them count.",
+    "[urgent whisper] Sirens. Somebody called the cops on our little meeting. [beat] Sixty seconds, then everybody goes out the back.",
+    "[hurried] No time for speeches today. There is a squad car on the corner, and it is not here for the cannoli. [beat] One minute. Talk fast.",
+    "[dry, rushed] The law is on its way up the stairs. [pause] You have sixty seconds to settle this like family. Loudly, and all at once."
   ],
   "silenced": [
     "[grave] Also... one of you has taken the vow of silence. Omertà. [beat] Today, they may speak only in the sacred language of Italian food."
@@ -50,7 +75,12 @@
   "vote": [
     "[solemn] It is time. Cast your vote. It is secret... [pause] as secret as anything ever is in this neighborhood. [dry] So. Give it an hour.",
     "[grave, slow] Vote now. Choose with your conscience. [beat] Or, if you don't have one... choose whoever looked at you funny.",
-    "[hushed] The time for talking is over. Point the finger. [pause] Quietly. On your phone. Like a coward."
+    "[hushed] The time for talking is over. Point the finger. [pause] Quietly. On your phone. Like a coward.",
+    "[solemn] Enough talk. Somebody has to go. [beat] Pick a name. And may your mother forgive you.",
+    "[grave] The time has come to vote. Think of your children. Think of your neighbors. [pause] Then think of who annoyed you most.",
+    "[hushed] Phones out. Eyes down. [beat] Somebody at this table is about to have a very bad afternoon.",
+    "[commanding] Vote. No whispering. No winking. [pause] I saw that. I said no winking.",
+    "[slow, heavy] Now we decide. One name each. [beat] Choose carefully. In this neighborhood... people remember."
   ],
   "tie": [
     "[dramatic] A tie! The neighborhood is divided. Each of the accused gets twenty seconds to beg for mercy. [beat] Then... we vote again."
@@ -59,39 +89,149 @@
     "[weary sigh] Another tie. Nobody leaves town today. [beat] Go home. Hug your children. We try again tomorrow."
   ],
   "tooFew": [
-    "[disappointed, slow] Not enough votes. Nobody is going anywhere. [pause] I have seen more courage... in a bowl of minestrone."
+    "[disappointed, slow] Not enough votes. Nobody is going anywhere. [pause] I have seen more courage... in a bowl of minestrone.",
+    "[flat] That is not a vote. That is a shrug. [beat] Nobody goes anywhere. Cowards, the lot of you.",
+    "[disappointed] So nobody has the stomach for it today. [pause] Fine. Go home. The Family thanks you for your indecision.",
+    "[weary] One finger pointed. One. [beat] In my day, we could ruin a man's life before lunch. Nobody leaves town."
   ],
   "fired": [
     "[final, heavy] The neighborhood has spoken. Pack a bag. There is a bus at midnight. [beat] You will be on it.",
     "[cold, slow] It is decided. One of you is no longer welcome at this table. [pause] Leave the house keys. And the meatball recipe. [beat] Especially the recipe.",
     "[sorrowful, operatic] And so, we say goodbye. Not with violence... [beat] but with a one-way ticket to New Jersey. [darkly] Some say that is worse.",
-    "[grave] The vote is in. Somebody is leaving town tonight. [pause] Don't write. Don't call. [beat] Maybe... send a postcard."
+    "[grave] The vote is in. Somebody is leaving town tonight. [pause] Don't write. Don't call. [beat] Maybe... send a postcard.",
+    "[final] The table has decided. Take your coat. Take your hat. [beat] Leave the leftovers.",
+    "[cold] You are finished in this neighborhood. [pause] The barber will not cut your hair. The baker will not sell you bread. [beat] Even the pigeons have been told.",
+    "[sorrowful] It breaks my heart. Truly. [beat] The car is outside. The engine is running. Do not make it wait.",
+    "[grave, dry] Somebody is going to live with a cousin in Buffalo. [pause] Nobody deserves Buffalo. And yet... here we are.",
+    "[heavy] The vote is final. Say your goodbyes. [beat] Quickly. We have a dinner reservation.",
+    "[operatic] Out! Out of this house, out of this street, out of this parish! [pause] You may keep the hat."
   ],
   "leak": [
     "[scandalized whisper] Ah. But somebody has been talking. [beat] A little bird sang this morning... and it sang about one of your votes.",
     "[dry, pleased] In this neighborhood, there are no secrets. Only things my cousin has not told me yet. [pause] He just told me one.",
-    "[theatrical] And now... a betrayal! One secret vote has found its way onto the street. [beat] Look at it. Look at what you did."
+    "[theatrical] And now... a betrayal! One secret vote has found its way onto the street. [beat] Look at it. Look at what you did.",
+    "[delighted whisper] One more thing. The walls in this place are thin. [beat] And one of your votes just walked right through them.",
+    "[dry] A vote is a private matter. Between a person, their conscience... [pause] and, as of now, everybody.",
+    "[scandalized] Madonna! Somebody dropped their ballot on the floor. [beat] I read it. Now you all can read it.",
+    "[conspiratorial] My barber hears things. Today, he heard how one of you voted. [pause] Have a look.",
+    "[grave, amused] Secrets do not last in this neighborhood. [beat] This one lasted... about nine seconds."
   ],
   "seeker": [
-    "[stunned, then amused] Wait. They are smiling. [beat] You fools! That was the Snitch! The Feds were waiting outside the whole time. [pause] They are going to a lovely condo in Arizona."
+    "[stunned, then amused] Wait. They are smiling. [beat] You fools! That was the Snitch! The Feds were waiting outside the whole time. [pause] They are going to a lovely condo in Arizona.",
+    "[baffled, then outraged] Why are they laughing? [beat] Oh no. That was the Snitch. You just gave a rat a free ride and a new name!",
+    "[stunned] There is a black car outside. Government plates. [pause] Congratulations. You voted out the Snitch... exactly like the Snitch wanted.",
+    "[dry, defeated] They are waving from the car. They look very happy. [beat] That was the Snitch, my friends. Enjoy the shame."
   ],
   "spyWin": [
-    "[triumphant, dark] It is done. The Family owns this neighborhood now. The bakery, the docks, the Tuesday bingo... [beat] all of it. [softly] From now on, you will pay for protection. Mostly from us."
+    "[triumphant, dark] It is done. The Family owns this neighborhood now. The bakery, the docks, the Tuesday bingo... [beat] all of it. [softly] From now on, you will pay for protection. Mostly from us.",
+    "[soft, menacing] And so it ends. Quietly. [beat] The neighborhood has a new landlord... and the rent is due on Friday.",
+    "[darkly pleased] You looked everywhere for the Family. Everywhere... except across the table. [pause] It is our street now.",
+    "[slow, satisfied] Nothing personal. It was only business. [beat] It was a little personal."
   ],
   "employeeWin": [
-    "[proud, emotional] The neighborhood has won! The Family is finished. The streets are safe, the children can play... [beat] and somebody still has to pay Sal for all that food."
+    "[proud, emotional] The neighborhood has won! The Family is finished. The streets are safe, the children can play... [beat] and somebody still has to pay Sal for all that food.",
+    "[joyful, booming] It is over! The last of the Family is gone! [beat] Open the wine. Wake the band. Tonight, even the priest dances.",
+    "[proud, tearful] The neighborhood stands. The Family falls. [pause] Your grandmothers are watching from their windows... and for once, they approve.",
+    "[triumphant] Justice! Slow, loud, and very badly organized... but justice! [beat] The streets are yours again."
   ],
   "survey": [
     "Nonna wants to know: what is the correct shape of pasta?",
     "How many cannoli is too many?",
     "Somebody put pineapple on a pizza. What happens to them?",
-    "Every wiseguy needs a nickname. Pick yours."
+    "Every wiseguy needs a nickname. Pick yours.",
+    "What goes on the table first?",
+    "How long do you cook the sauce?",
+    "Your cousin needs a favor. What do you say?",
+    "Where is the best place to hide a secret?",
+    "Somebody is late for Sunday dinner. The punishment?",
+    "What do you bring to a sit-down?",
+    "The cops ask what you saw. You say:",
+    "How do you take your espresso?"
   ],
   "surveyAnswers": [
-    ["Rigatoni", "Spaghetti", "Bow ties", "Whatever Nonna says"],
-    ["Three", "Six", "A dozen", "No such number"],
-    ["A stern talk", "Exile", "The river", "It was me"],
-    ["Two Thumbs", "The Accountant", "Knuckles", "Big Sal's Thin Cousin"]
+    [
+      "Rigatoni",
+      "Spaghetti",
+      "Bow ties",
+      "Whatever Nonna says"
+    ],
+    [
+      "Three",
+      "Six",
+      "A dozen",
+      "No such number"
+    ],
+    [
+      "A stern talk",
+      "Exile",
+      "The river",
+      "It was me"
+    ],
+    [
+      "Two Thumbs",
+      "The Accountant",
+      "Knuckles",
+      "Big Sal's Thin Cousin"
+    ],
+    [
+      "Bread",
+      "Wine",
+      "Elbows",
+      "An argument"
+    ],
+    [
+      "One hour",
+      "All day",
+      "Since Tuesday",
+      "Ask Nonna"
+    ],
+    [
+      "Of course",
+      "How much?",
+      "Which cousin?",
+      "I have no cousin"
+    ],
+    [
+      "The cellar",
+      "The confessional",
+      "The lasagna",
+      "What secret?"
+    ],
+    [
+      "No dessert",
+      "The look",
+      "Sit with the kids",
+      "Dishes for life"
+    ],
+    [
+      "Wine",
+      "Cannoli",
+      "An alibi",
+      "A lawyer"
+    ],
+    [
+      "Nothing",
+      "Less than nothing",
+      "I was at church",
+      "Who's asking?"
+    ],
+    [
+      "Standing up",
+      "With sugar",
+      "With gossip",
+      "Six times a day"
+    ]
   ],
-  "buzzwords": ["mozzarella", "gabagool", "cannoli", "rigatoni", "marinara", "prosciutto", "tiramisu", "parmigiano", "spaghetti", "meatball"]
+  "buzzwords": [
+    "mozzarella",
+    "gabagool",
+    "cannoli",
+    "rigatoni",
+    "marinara",
+    "prosciutto",
+    "tiramisu",
+    "parmigiano",
+    "spaghetti",
+    "meatball"
+  ]
 }

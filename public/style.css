@@ -208,3 +208,55 @@ body[data-pack="mafia-classic"] .cine.spywin .title { color: var(--red); text-sh
 body[data-pack="mafia-classic"] .cine.empwin .title { color: var(--amber); }
 body[data-pack="mafia-classic"] .phone .rolecard { background: linear-gradient(160deg, var(--panel2), var(--panel)); }
 .cine .stamp { white-space: nowrap; }
+
+/* ---- Review round, Dec 11: QR join, standoff turns, awards, story overlay, phone end card ---- */
+.tv .joinrow { display: flex; gap: 1em; align-items: center; }
+.tv .qr { flex: none; width: 6.2em; height: 6.2em; background: #fff; border-radius: 10px; padding: .25em; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.tv .qr svg { display: block; width: 100%; height: 100%; }
+
+.tv .speakers { display: flex; align-items: center; justify-content: center; gap: 1em; margin: .6em 0; flex-wrap: wrap; }
+.tv .speaker { display: flex; flex-direction: column; align-items: center; gap: .3em; padding: .6em 1em; border-radius: 16px; border: 2px solid var(--line); background: var(--panel2); opacity: .55; transition: transform .3s, opacity .3s; }
+.tv .speaker .avatar { width: 3.4em; height: 3.4em; }
+.tv .speaker .nm { font-weight: 800; }
+.tv .speaker.on { opacity: 1; border-color: var(--amber); transform: scale(1.12); box-shadow: 0 0 30px rgba(244,178,62,.35); }
+.tv .speaker.done { opacity: .35; }
+.tv .speakers .vs { color: var(--muted); font-weight: 800; letter-spacing: .1em; }
+.tv .floor { display: flex; align-items: baseline; gap: .8em; flex-wrap: wrap; font-size: 1.25em; margin: .4em 0; }
+.tv .floor .clock { font-size: 1.5em; font-weight: 900; color: var(--amber); font-variant-numeric: tabular-nums; }
+.tv .floor.vote b { color: var(--red); }
+
+.tv .awards { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5em; }
+.tv .award { display: flex; flex-direction: column; gap: .1em; padding: .5em .7em; border-radius: 12px; background: var(--panel2); border-left: 4px solid var(--amber); font-size: .78em; line-height: 1.25; }
+.tv .award .who { font-size: 1.25em; font-weight: 800; }
+
+.tv .recap { position: fixed; inset: 0; z-index: 40; background: rgba(8,6,6,.96); padding: 2.2vh 2.5vw; display: flex; flex-direction: column; gap: 1.2vh; }
+.tv .recap-head { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+.tv .recap-head h2 { margin: 0; font-size: 1.8em; }
+.tv .recap-head button { font-size: .7em; }
+.tv .recap-days { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1em; overflow: hidden; }
+.tv .recap .day { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--amber); border-radius: 14px; padding: .7em .9em; min-width: 0; }
+.tv .recap .day h3 { margin: 0 0 .4em; color: var(--amber); letter-spacing: .08em; text-transform: uppercase; font-size: 1.15em; }
+.tv .recap .day ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .5em; }
+.tv .recap .day li { font-size: 1.05em; line-height: 1.3; padding-left: .7em; border-left: 2px solid var(--line); }
+
+/* A death scene stars the victim's own character, so keep the art visible and sit the card at the bottom. */
+.cine.death { justify-content: flex-end; padding-bottom: 5vh; }
+.cine.death .shade, body[data-pack="mafia-classic"] .cine.death .shade { background: linear-gradient(180deg, rgba(7,4,3,0) 35%, rgba(7,4,3,.9) 78%); }
+.cine.death .victim { flex-direction: row; padding: .6em 1.4em; gap: .9em; }
+.cine.death .victim .avatar { width: 3em; height: 3em; font-size: 1.2em; }
+.cine.death .victim:has(.avatar) .stamp, .cine.death .victim .stamp { position: static; font-size: 1.25em; margin-left: .5em; transform: rotate(-8deg); animation-name: stampFlat; }
+@keyframes stampFlat { from { opacity: 0; transform: rotate(-8deg) scale(3); } to { opacity: .95; transform: rotate(-8deg) scale(1); } }
+.tv .recap-cast { display: flex; flex-wrap: wrap; gap: .4em .5em; font-size: .95em; }
+.tv .recap-cast .tag b { margin-right: .35em; }
+.cine.death .reveal { margin-top: .6em; text-shadow: 0 2px 8px #000; }
+.cine.death .kicker { text-shadow: 0 2px 8px #000; }
+
+.phone .tag.phase { background: var(--panel2); color: var(--amber); font-weight: 700; letter-spacing: .03em; }
+.phone .confirm { border-color: var(--amber); }
+.phone .endcard { border-radius: 22px; overflow: hidden; background-size: cover; background-position: center top; border: 2px solid var(--line); min-height: 26rem; display: flex; align-items: flex-end; }
+.phone .endcard.won { border-color: var(--amber); }
+.phone .endcard.lost { filter: saturate(.55); }
+.phone .endcard-body { width: 100%; padding: 5rem 1.2rem 1.2rem; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.88) 45%); text-align: center; }
+.phone .endcard .verdict { font-size: 2em; font-weight: 900; line-height: 1.1; color: var(--amber); text-shadow: 0 2px 12px #000; }
+.phone .endcard.lost .verdict { color: var(--ink); }
+.phone .endcard .award { background: rgba(0,0,0,.45); border: 1px solid var(--amber); border-radius: 12px; padding: .5em .7em; }
