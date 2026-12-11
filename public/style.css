@@ -267,3 +267,33 @@ body[data-pack="mafia-classic"] .phone .rolecard { background: linear-gradient(1
 .tv .replay-note { font-size: .7em; margin: .6em 0 0; }
 .tv header .brand .game-no { font-size: .5em; margin-left: .8em; padding: .15em .6em; border-radius: 99px; border: 1px solid var(--amber); color: var(--amber); letter-spacing: .05em; vertical-align: middle; }
 .sub + .sub { margin-top: .6em; }
+
+/* A closing overlay always fades out, whatever entrance animation its scene used (the Family-win
+   scene's own animation used to override this, so that overlay never left the screen). */
+.cine.hide, .cine.hide.spywin, .cine.hide.empwin, .cine.hide.night, .cine.hide.morning { animation: cineOut .5s ease-in both !important; pointer-events: none; }
+.cine.gone { display: none !important; }
+.cine.show { cursor: pointer; }
+
+/* A player's two names: the one they typed, and the character the narrator calls them by. */
+.who { display: inline-flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.who b { font-weight: 700; }
+.who i { font-style: normal; font-size: .78em; font-weight: 600; color: var(--amber); letter-spacing: .01em; }
+.tv .card .nm .who i { font-size: .82em; }
+.tv .grid.dense .card .who { align-items: center; }
+.cine .victim .nm .who { align-items: center; }
+.cine .victim .nm .who b { font-weight: 900; }
+.cine .victim .nm .who i { font-size: .5em; color: var(--ink); opacity: .85; font-weight: 600; }
+.cine .victim .nm .who.char-first i { order: 2; }
+.tv .speaker .who { align-items: center; }
+.phone .targets button .who i { font-size: .74em; }
+.phone .playing-as { display: flex; align-items: center; gap: .8em; justify-content: center; margin: .6em 0; }
+.phone .playing-as .avatar { width: 4.2em; height: 4.2em; }
+.phone .playing-as b { font-size: 1.15em; }
+
+/* End screen: the invitation to play again is the loudest thing on it. */
+.tv .again-call { display: flex; align-items: center; gap: 1em; margin-top: .8em; padding: .7em 1em; border: 2px solid var(--amber); border-radius: 14px; background: rgba(0,0,0,.28); }
+.tv .again-call span { flex: 1; font-weight: 800; font-size: 1.05em; }
+.tv .again-call button { font-size: 1em; padding: .6em 1.3em; animation: againPulse 1.8s ease-in-out infinite; }
+@keyframes againPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,173,74,.55); } 50% { box-shadow: 0 0 0 .7em rgba(224,173,74,0); } }
+.tv .host-bar button.primary[data-do="again"] { font-size: 1.25em; }
+.cine .suspense .title { font-size: 3em; }

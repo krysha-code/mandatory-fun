@@ -58,6 +58,9 @@ export interface Room {
   picksDay: number;
 }
 
+/** Breath between the narrator finishing a scene and the next phase starting. */
+const NARRATED_PAUSE_MS = 1200;
+
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
 
 export class RoomManager {
@@ -213,7 +216,8 @@ export class RoomManager {
     const t = g.settings.timers;
     switch (g.phase) {
       case 'night':
-        return t.nightSeconds;
+        // The first night is longer: the narrator explains the game and everyone reads a new role.
+        return g.day === 1 ? (t.firstNightSeconds ?? t.nightSeconds) : t.nightSeconds;
       case 'morning':
         return t.morningSeconds;
       case 'discussion':
@@ -221,7 +225,7 @@ export class RoomManager {
       case 'vote':
         return t.voteSeconds;
       case 'tiebreak':
-        return t.tiebreakSpeechSeconds * g.tiebreakIds.length + t.tiebreakVoteSeconds;
+        return (t.tiebreakIntroSeconds ?? 0) + t.tiebreakSpeechSeconds * g.tiebreakIds.length + t.tiebreakVoteSeconds;
       case 'results':
         return t.resultsSeconds;
       default:
@@ -251,6 +255,24 @@ export class RoomManager {
     if (g.phase === 'night') autofillNight(g);
     advance(g);
     this.enterPhase(room);
+  }
+
+  /**
+   * The TV reports that the narrator has finished telling a scene. The morning and the vote results
+   * are scenes nobody acts in, so the game moves on as soon as they have been told, instead of sitting
+   * on a fixed clock. Their timers in balance.json stay as the upper limit (a TV with no sound, a
+   * closed tab). `phase` and `day` name the scene that was told, so a late report cannot skip a new one.
+   */
+  narrated(room: Room, phase: string, day: number): void {
+    const g = room.game;
+    if (!g || g.phase !== phase || g.day !== day) return;
+    if (g.phase !== 'morning' && g.phase !== 'results') return;
+    const soon = Date.now() + NARRATED_PAUSE_MS;
+    if (room.deadline !== null && room.deadline <= soon) return;
+    if (room.timer) clearTimeout(room.timer);
+    room.deadline = soon;
+    room.timer = setTimeout(() => this.timeout(room), NARRATED_PAUSE_MS);
+    this.broadcast(room);
   }
 
   /** Host skip: ends the current phase now. */
@@ -358,25 +380,30 @@ export class RoomManager {
       room.picksDay = day;
     }
     const want: string[] = [];
-    if (!g) want.push('intro');
+    // The first time anyone is eliminated in a game, the narrator explains what ghosts may do.
+    const firstOut = !!g && g.players.filter((p) => !p.alive).length === 1;
+    if (!g) want.push('intro', 'howToJoin', 'lobbyReady');
     else if (g.phase === 'night') {
-      want.push(g.day === 1 ? 'orientation' : 'night', 'art:night');
+      want.push(g.day === 1 ? 'orientation' : 'night', 'art:night', 'nightNudge');
       const cap = this.replayCap();
       if (g.day === 1 && room.streak > 0) want.push(cap && room.streak >= cap ? 'lastRound' : 'replay');
+      want.push('roles', 'nightHow', 'nightGo');
     } else if (g.phase === 'morning') {
       const m = g.morning;
       want.push(m?.offboarded ? 'offboarded' : m?.protectedSave ? 'saved' : g.day === 1 ? 'firstMorning' : 'quiet', 'art:morning');
       if (m?.outage) want.push('outage');
       if (m?.silenced) want.push('silenced');
-    } else if (g.phase === 'discussion') want.push('discussion', 'art:day');
-    else if (g.phase === 'vote') want.push('vote', 'art:day');
-    else if (g.phase === 'tiebreak') want.push('tie');
+      if (m?.offboarded && firstOut) want.push('ghostHow');
+    } else if (g.phase === 'discussion') want.push('discussion', 'art:day', 'discussHow', 'discussGo', 'discussWarn');
+    else if (g.phase === 'vote') want.push('vote', 'art:day', 'voteHow');
+    else if (g.phase === 'tiebreak') want.push('tie', 'floorGo', 'tieRevote');
     else if (g.phase === 'results') {
       const v = g.lastVote;
       if (v?.eliminated) want.push(v.seekerWin ? 'seeker' : 'fired', 'art:votedOut');
       else want.push(v?.noElimination === 'second_tie' ? 'secondTie' : 'tooFew');
       if (v?.leaks.length) want.push('leak');
-    } else if (g.phase === 'ended') want.push(g.winner === 'spies' ? 'spyWin' : 'employeeWin');
+      if (v?.eliminated && firstOut) want.push('ghostHow');
+    } else if (g.phase === 'ended') want.push(g.winner === 'spies' ? 'spyWin' : 'employeeWin', 'again', 'capReached');
     const variants = this.packOf(room).variants;
     for (const beat of want) {
       if (beat in room.picks || !variants[beat]) continue;
@@ -392,7 +419,7 @@ export class RoomManager {
       reveal: room.reveal,
       pack: room.pack,
       gameNo: room.gamesPlayed,
-      standoff: { speech: this.balance.timers.tiebreakSpeechSeconds, vote: this.balance.timers.tiebreakVoteSeconds },
+      standoff: { intro: this.balance.timers.tiebreakIntroSeconds ?? 0, speech: this.balance.timers.tiebreakSpeechSeconds, vote: this.balance.timers.tiebreakVoteSeconds },
       deadline: room.deadline,
       serverNow: Date.now(),
       lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, connected: s.bot || !!s.socket, wins: room.scores[s.id]?.wins ?? 0, games: room.scores[s.id]?.games ?? 0 })),

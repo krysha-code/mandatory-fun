@@ -27,6 +27,16 @@
     "characterDeaths": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli"]
   },
   "ui": {
+    "suspenseKilled": "Somebody did not make it",
+    "suspenseVote": "The votes are in",
+    "playingAs": "Tonight you are {character}",
+    "roleHint": "Tap the card below to see your secret role. Show nobody.",
+    "againCall": "One more? Press Play again, same table",
+    "tieGetReady": "{name} speaks first",
+    "leakVoted": "{voter} voted for {target}",
+    "abstained": "nobody (abstained)",
+    "nightHelp": "Everyone: look at your phone and do your job. Every phone has one, so nobody can tell who has a power.",
+    "listenNote": "Listen to the narrator. Your phone tells you what to do.",
     "lobbyTitle": "Welcome to the neighborhood",
     "lobbyCount": "{n} / {max} at the table",
     "nightProgress": "{done} of {total} have finished their business",

@@ -53,7 +53,7 @@ for (const id of ids) {
     const art = [a.title, a.lobby, ...[a.night, a.morning, a.day, a.votedOut].flat(), a.spiesWin, a.employeesWin, ...a.deaths, ...pack.portraits.map((p: string) => `portrait-${p}`)];
     for (const name of art) assert.ok(existsSync(`${ROOT}public/packs/${id}/art/${name}.webp`), `art ${name}`);
     const manifest = read(`public/packs/${id}/audio/manifest.json`);
-    for (const [clip, text] of spokenLines(narr)) {
+    for (const [clip, text] of spokenLines(narr, pack)) {
       assert.ok(existsSync(`${ROOT}public/packs/${id}/audio/${clip}.mp3`), `clip ${clip}`);
       assert.equal(manifest[clip], textHash(text), `clip ${clip} was recorded from an older line`);
     }

@@ -25,12 +25,17 @@ export type Preset = Record<Role, number>;
 
 export interface Timers {
   nightSeconds: number;
+  /** Length of night one, which also carries the narrator's how-to-play. Defaults to nightSeconds. */
+  firstNightSeconds?: number;
+  /** Longest the morning scene may run; the TV ends it sooner, when the narrator has finished. */
   morningSeconds: number;
   discussionSeconds: number;
   discussionPerEliminationSeconds: number;
   discussionMinSeconds: number;
   outageDiscussionSeconds: number;
   voteSeconds: number;
+  /** Pause before the first standoff speaker, while the narrator explains the standoff. */
+  tiebreakIntroSeconds?: number;
   tiebreakSpeechSeconds: number;
   tiebreakVoteSeconds: number;
   resultsSeconds: number;

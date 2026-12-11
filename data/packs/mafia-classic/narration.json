@@ -1,5 +1,5 @@
 {
-  "_note": "Mafia Classic narration: an old storyteller who treats every small thing as an opera. Spoken lines are pre-recorded with ElevenLabs (npm run voice -- --pack mafia-classic). [bracketed] audio tags steer delivery and are hidden on screen. Spoken lines never contain player names; the TV shows names instead. All lines are original: the tone borrows from mob-movie melodrama, the words do not.",
+  "_note": "Mafia Classic narration: an old storyteller who treats every small thing as an opera. Spoken lines are pre-recorded with ElevenLabs (npm run voice -- --pack mafia-classic). [bracketed] audio tags steer delivery and are hidden on screen. All lines are original: the tone borrows from mob-movie melodrama, the words do not. Short how-to-play lines (howToJoin, roles, nightHow, discussHow, voteHow...) are spoken after the story lines so a new player can play by ear. `cast` lines are recorded once per character with {name} filled in (clip cast-<kind>-<portrait>), and `reveal` once per role (clip reveal-<role>): the narrator calls players by their character's name, never by the name they typed.",
   "intro": [
     "[gravelly, slow, grave] Welcome... to the neighborhood. Here, we honor three things. Family. Loyalty. [pause] And whoever is paying for dinner. [darkly] Tonight, one of those is going to be a problem.",
     "[low, solemn, theatrical] Sit. Eat. You are among friends. [beat] Mostly. Some of you belong to the Family. The rest of you... [sighs] belong to the neighborhood. Only one side goes home with the cannoli.",
@@ -161,6 +161,94 @@
     "[weary, fond] Last round, my friends. Even the Family has to go home eventually. [pause] Their mothers worry.",
     "[theatrical] The final round of the night. [beat] Whatever grudges you have been saving... [darkly] now is the time to spend them."
   ],
+  "howToJoin": [
+    "[warm, instructing] Now. Take out your phone. Point the camera at the little square on the screen, type your name, and take a seat at the table. [beat] We need six of you, at least. Twelve, at most.",
+    "[gravelly, patient] Everybody, phones out. Scan the code on the screen, give us a name, and sit down. [dry] A real name, a fake name... we don't ask questions here."
+  ],
+  "lobbyReady": [
+    "[pleased] Good. That is enough for a game. [beat] Whoever is running the screen: press Start when the table is ready.",
+    "[warm] We have enough at the table. [beat] Boss of the big screen, press Start whenever you like. The rest of you... get comfortable."
+  ],
+  "roles": [
+    "[low, conspiratorial] Everybody. Look at your phone. Tap the card, and see who you really are. [beat] Keep it to yourself. In this neighborhood, a secret is worth more than gold.",
+    "[hushed] Your phone just told you a secret. Tap the card to read it. [pause] That is who you are tonight. Show nobody. Not even your mother."
+  ],
+  "nightHow": [
+    "[instructing, calm] Now, everybody has a little job on the phone. Do it quietly. [beat] Everybody taps, so nobody knows who is up to no good.",
+    "[calm] Every phone has a job tonight. Some of you have real business. The rest get a question from Nonna. [beat] Tap your answer, then put the phone down."
+  ],
+  "nightGo": [
+    "[brisk, low] Phones out. Do your business.",
+    "[hushed] Eyes on your phone. Make your choice.",
+    "[low] You know what to do. Phones. Quietly."
+  ],
+  "nightNudge": [
+    "[impatient] Some of you are still thinking. [beat] Check your phone. The night does not last forever.",
+    "[dry] We are waiting on somebody. Look at your phone, please. Even the Family has a bedtime."
+  ],
+  "ghostHow": [
+    "[gentle, wry] To the dearly departed: you are a ghost now. You may keep talking... and you keep one vote from the grave. Spend it wisely.",
+    "[soft] And if you are dead, don't go anywhere. Ghosts still talk at this table, and you get one last vote from beyond. [beat] Just one."
+  ],
+  "discussHow": [
+    "[instructing] Here is how it works. Talk. Accuse. Defend yourself. [beat] Somebody at this table is Family, and it is your job to smell them out. When the clock runs out, you vote.",
+    "[commanding] Now you talk. Out loud, to each other. Who is lying? Who is too quiet? [beat] To put a claim on the record, swear on your mother, from your phone. When the clock hits zero, we vote."
+  ],
+  "discussGo": [
+    "[brisk] You know how it goes. Talk it out. Then we vote.",
+    "[low] The clock is running. Start talking.",
+    "[dry] Go on. Accuse somebody. It is good for the digestion."
+  ],
+  "discussWarn": [
+    "[firm] Thirty seconds. Finish your accusations.",
+    "[brisk] Half a minute left. Make up your minds."
+  ],
+  "voteHow": [
+    "[instructing] On your phone, pick the one who should leave town. [beat] The most votes goes. You may change your mind until the clock runs out.",
+    "[calm] Look at your phone. Tap the one you trust the least. [beat] Whoever gets the most votes is out."
+  ],
+  "tieRevote": [
+    "[firm] Enough talk. Everybody vote again, on your phone. Only the accused are on the ballot.",
+    "[brisk] Time. Phones out, vote again. Pick one of the accused."
+  ],
+  "floorGo": [
+    "[commanding] The floor is yours. Twenty seconds. Beg.",
+    "[dry] You have twenty seconds. Make it good."
+  ],
+  "leakAbstain": [
+    "[flat, disappointed] ...nobody. They abstained. [dry] Very brave."
+  ],
+  "again": [
+    "[warm, inviting] One more? [beat] Whoever has the big screen: press Play again. Same table, new secrets.",
+    "[gravelly] Nobody leaves after one helping. Press Play again on the screen, and I will deal you all a new life."
+  ],
+  "capReached": [
+    "[fond, weary] That is enough for one sitting. Stretch your legs, fill your glasses. [beat] Back to the lobby when you are ready for more."
+  ],
+  "sideSpies": [
+    "[grave] They were... with the Family."
+  ],
+  "sideEmployees": [
+    "[sorrowful] They were with the neighborhood. [beat] One of the good ones."
+  ],
+  "sideNeutral": [
+    "[puzzled] They were... with nobody. A wildcard."
+  ],
+  "reveal": {
+    "employee": "[sorrowful] They were a Paesano. An honest neighbor.",
+    "auditor": "[pained] They were the Detective. [beat] That one hurts.",
+    "hr": "[pained] They were the Doc. [beat] No more house calls.",
+    "it": "[aghast] They were Nonna. [pause] You monsters.",
+    "spy": "[grave] They were a Mafioso. Family.",
+    "blackmailer": "[grave] They were the Consigliere. Family... and the smart one.",
+    "seeker": "[dry] They were the Snitch."
+  },
+  "cast": {
+    "killed": "[grave, slow] {name}... got whacked.",
+    "out": "[final, heavy] {name}. [beat] Run out of town.",
+    "leakFrom": "[gossiping, relishing it] {name} voted for...",
+    "name": "[announcing, firm] {name}."
+  },
   "survey": [
     "Nonna wants to know: what is the correct shape of pasta?",
     "How many cannoli is too many?",
@@ -249,5 +337,16 @@
       "Six times a day"
     ]
   ],
-  "buzzwords": ["mozzarella", "gabagool", "cannoli", "rigatoni", "marinara", "prosciutto", "tiramisu", "parmigiano", "spaghetti", "meatball"]
+  "buzzwords": [
+    "mozzarella",
+    "gabagool",
+    "cannoli",
+    "rigatoni",
+    "marinara",
+    "prosciutto",
+    "tiramisu",
+    "parmigiano",
+    "spaghetti",
+    "meatball"
+  ]
 }

@@ -11,8 +11,8 @@ export interface ServerState {
   pack: string;
   /** Games started in this room so far. Only used to vary which narrator lines and scenes come up. */
   gameNo: number;
-  /** Standoff clock: seconds each tied player gets to speak, then seconds to revote. */
-  standoff: { speech: number; vote: number };
+  /** Standoff clock: seconds of narrator introduction, seconds each tied player gets to speak, then seconds to revote. */
+  standoff: { intro: number; speech: number; vote: number };
   deadline: number | null;
   serverNow: number;
   /** Everyone seated, with tonight's standings: games won and played in this room. */
@@ -36,7 +36,14 @@ export interface RoleInfo {
   flavor: string;
 }
 
-export type Narration = Record<string, string[]> & { surveyAnswers: string[][]; buzzwords: string[] };
+export type Narration = Record<string, string[]> & {
+  surveyAnswers: string[][];
+  buzzwords: string[];
+  /** Lines recorded once per character, with {name} for the character's name: clip `cast-<kind>-<portrait>`. */
+  cast: Record<string, string>;
+  /** What the narrator says when an eliminated player's role is revealed, per role: clip `reveal-<role>`. */
+  reveal: Record<string, string>;
+};
 
 /** A theme pack as the browser sees it: pack.json plus its roles and narration. Schema: design/packs.md. */
 export interface Pack {
@@ -50,7 +57,7 @@ export interface Pack {
   theme: Record<string, string>;
   factions: Record<string, string>;
   portraits: string[];
-  /** Character names for test bots, in the same order as `portraits`. */
+  /** The characters' names, in the same order as `portraits`. Every player plays one; test bots are named after them. */
   botNames: string[];
   art: { title: string; lobby: string; night: string | string[]; morning: string | string[]; day: string | string[]; votedOut: string | string[]; deaths: string[]; spiesWin: string; employeesWin: string;
     /** Cast members (portrait names) who have their own death scene, `death-<name>`. Others get one of `deaths`. */
@@ -156,6 +163,32 @@ export function faceOf(name: string, idx: number): string | null {
   // from the other end of the cast, so people and bots only double up in a full room.
   const own = current?.botNames.indexOf(name) ?? -1;
   return faces[own >= 0 ? own % faces.length : faces.length - 1 - (i % faces.length)];
+}
+
+/**
+ * The name of the character a player is playing (the cast member whose face they wear), or '' when the
+ * pack has no cast. The narrator calls players by this name, so every screen shows it next to the name
+ * the player typed in.
+ */
+export function characterOf(name: string, idx: number): string {
+  const face = faceOf(name, idx);
+  const i = face ? (current?.portraits.indexOf(face) ?? -1) : -1;
+  return i >= 0 ? (current?.botNames[i] ?? '') : '';
+}
+
+/**
+ * A player's name tag as HTML: the name they typed, with their character's name underneath.
+ * A test bot is already named after its character, so it shows one name.
+ */
+export function nameTag(name: string, idx: number): string {
+  const c = characterOf(name, idx);
+  return c && c !== name ? `<span class="who"><b>${esc(name)}</b><i>${esc(c)}</i></span>` : `<span class="who"><b>${esc(name)}</b></span>`;
+}
+
+/** Both names in one line of text, character first because that is what the narrator says: "Big Sal (Kris)". */
+export function fullName(name: string, idx: number): string {
+  const c = characterOf(name, idx);
+  return c && c !== name ? `${c} (${name})` : name;
 }
 
 /**

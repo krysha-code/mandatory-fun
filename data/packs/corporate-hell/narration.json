@@ -1,5 +1,5 @@
 {
-  "_note": "Spoken lines are pre-recorded with ElevenLabs (tools/gen-voice.ts). [bracketed] audio tags steer delivery and are hidden on screen. Spoken lines never contain player names; the TV shows names on screen instead. Changing a line's text needs `npm run voice -- --force` (or deleting its clip) to re-record it.",
+  "_note": "Spoken lines are pre-recorded with ElevenLabs (tools/gen-voice.ts). [bracketed] audio tags steer delivery and are hidden on screen. Changing a line's text needs `npm run voice -- --force` (or deleting its clip) to re-record it. Short how-to-play lines (howToJoin, roles, nightHow, discussHow, voteHow...) are spoken after the story lines so a new player can play by ear. `cast` lines are recorded once per character with {name} filled in (clip cast-<kind>-<portrait>), and `reveal` once per role (clip reveal-<role>): the narrator calls players by their character's name, never by the name they typed.",
   "intro": [
     "[warm, polished keynote host] Welcome to the Blackridge Executive Leadership Retreat! Where trust is mandatory, participation is tracked... and nobody knows why the CFO packed night-vision goggles.",
     "[bright and welcoming] Good evening, team, and welcome to Blackridge. Somewhere in this room... [pause] someone is lying in business casual. [pleased] Let's make it a great quarter!",
@@ -161,6 +161,94 @@
     "[warm] Last session of the night. After this, a short recess, light refreshments... [pause] and a full review of who betrayed whom.",
     "[brisk, cheerful] Final agenda item, everyone. Any grudges not used in this session... [beat] will not roll over to next quarter."
   ],
+  "howToJoin": [
+    "[bright, instructing] Quick housekeeping! Take out your phone, scan the code on the screen, and enter your name to check in. [beat] We need at least six attendees. Twelve is the legal maximum.",
+    "[chipper] Phones out, team! Point your camera at the code on the screen and type your name. [pleased] Attendance is being tracked."
+  ],
+  "lobbyReady": [
+    "[pleased] Wonderful, we have a quorum. [beat] Whoever is running the screen: press Start when everyone has checked in.",
+    "[bright] That's enough headcount to begin. Host, press Start whenever you're ready. Everyone else... look busy."
+  ],
+  "roles": [
+    "[confidential] Everyone, look at your phone. Tap the card to see your new job title. [beat] It is strictly confidential. Do not share it with your team.",
+    "[smooth] Your role has arrived on your phone. Tap the card to read it. [pause] Keep it to yourself. That's what need-to-know means."
+  ],
+  "nightHow": [
+    "[instructing, pleasant] Now, everyone has a small task on their phone. Complete it quietly. [beat] Everybody taps, so nobody can tell who is doing something terrible.",
+    "[pleasant] Every phone has an action item tonight. Some of you have real work. The rest get a short survey. [beat] Tap your answer, then set your phone down."
+  ],
+  "nightGo": [
+    "[brisk] Phones out. Action items, please.",
+    "[hushed] Check your phone. Make your selection.",
+    "[pleasant] You know the process. Phones. Quietly."
+  ],
+  "nightNudge": [
+    "[polite, pointed] We're still waiting on a few responses. Please check your phone. This meeting has a hard stop.",
+    "[dry] Someone hasn't completed their task. Check your phone. This will be noted in your review."
+  ],
+  "ghostHow": [
+    "[upbeat] A note for the recently departed: you're a ghost now, but you may keep talking. And you keep one final vote. Use it wisely.",
+    "[pleasant] If you have been let go from this life, please stay. Ghosts may still speak here, and you have one vote left. [beat] Just one."
+  ],
+  "discussHow": [
+    "[facilitator] Here's how this works. Talk. Accuse. Defend yourself. [beat] Somebody in this room is a Corporate Spy, and it's your job to find them. When the clock runs out, we vote.",
+    "[energetic] Now you talk. Out loud, to each other. Who's lying? Who's too quiet? [beat] To put a claim on the record, file a Sworn Statement from your phone. When the timer hits zero, we vote."
+  ],
+  "discussGo": [
+    "[brisk] You know the agenda. Talk it out. Then we vote.",
+    "[bright] The clock is running. Start talking.",
+    "[dry] Go ahead. Blame someone. It's what we do best."
+  ],
+  "discussWarn": [
+    "[firm] Thirty seconds. Please wrap up your accusations.",
+    "[brisk] Half a minute left. Let's land the plane."
+  ],
+  "voteHow": [
+    "[instructing] On your phone, pick who should be let go. [beat] The most votes loses their job. You can change your answer until the clock runs out.",
+    "[pleasant] Look at your phone. Tap the colleague you trust the least. [beat] Whoever gets the most votes is out."
+  ],
+  "tieRevote": [
+    "[firm] Thank you. Everyone vote again, on your phone. Only the tied employees are on the ballot.",
+    "[brisk] Time's up. Phones out, vote again. Pick one of the finalists."
+  ],
+  "floorGo": [
+    "[bright] The floor is yours. Twenty seconds. No slides.",
+    "[dry] You have twenty seconds. Sell it."
+  ],
+  "leakAbstain": [
+    "[flat] ...no one. They abstained. [dry] Bold leadership."
+  ],
+  "again": [
+    "[bright] Shall we run it back? [beat] Whoever has the big screen: press Play again. Same team, new roles.",
+    "[cheerful] Great session, everyone! Press Play again on the screen, and I'll reassign all of you immediately."
+  ],
+  "capReached": [
+    "[warm] That's enough synergy for one sitting. Stretch, hydrate, refill. [beat] Head back to the lobby when you're ready for more."
+  ],
+  "sideSpies": [
+    "[ominous, pleased] They were... a Corporate Spy."
+  ],
+  "sideEmployees": [
+    "[bright, then awkward] They were a loyal Employee. [beat] Oops."
+  ],
+  "sideNeutral": [
+    "[puzzled] They were... on nobody's side. A wildcard."
+  ],
+  "reveal": {
+    "employee": "[awkward] They were an Employee. A regular, loyal Employee.",
+    "auditor": "[wincing] They were the Internal Auditor. [beat] That's going to cost us.",
+    "hr": "[wincing] They were the HR Business Partner. [beat] Complaints now go nowhere.",
+    "it": "[wincing] They were the IT Admin. [pause] Good luck with the printer.",
+    "spy": "[pleased] They were a Corporate Spy.",
+    "blackmailer": "[pleased] They were the Blackmailer. A Spy, with files on everyone.",
+    "seeker": "[dry] They were the Severance Seeker."
+  },
+  "cast": {
+    "killed": "[cheerful, unbothered] {name}... has been offboarded.",
+    "out": "[bright, final] {name}. [beat] You have been let go.",
+    "leakFrom": "[gossiping, delighted] {name} voted for...",
+    "name": "[announcing, bright] {name}."
+  },
   "survey": [
     "Rate today's team-building activity from 1 to 5.",
     "Which snack best represents your leadership style?",
@@ -250,5 +338,16 @@
       "I brought my own"
     ]
   ],
-  "buzzwords": ["synergy", "circle back", "low-hanging fruit", "move the needle", "bandwidth", "deep dive", "take it offline", "per my last email", "alignment", "value-add"]
+  "buzzwords": [
+    "synergy",
+    "circle back",
+    "low-hanging fruit",
+    "move the needle",
+    "bandwidth",
+    "deep dive",
+    "take it offline",
+    "per my last email",
+    "alignment",
+    "value-add"
+  ]
 }
