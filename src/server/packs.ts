@@ -12,6 +12,27 @@ export interface Pack {
   name: string;
   botNames: string[];
   engineText?: Partial<EngineText>;
+  /** Scene art per slot; a slot with a list has several interchangeable versions. */
+  art?: Record<string, string | string[]>;
+  /**
+   * How many versions each story beat has: narrator lines by narration.json key, and scenes as
+   * `art:<slot>` for art slots with more than one version. The director deals from these.
+   */
+  variants: Record<string, number>;
+}
+
+/** Art slots the director may rotate when pack.json lists several versions for them. */
+export const SCENE_SLOTS = ['night', 'morning', 'day', 'votedOut'] as const;
+
+/** Counts the versions of every narrator beat and rotating scene in a pack. */
+export function countVariants(narration: Record<string, unknown>, art: Record<string, string | string[]> = {}): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, list] of Object.entries(narration)) if (!k.startsWith('_') && Array.isArray(list)) out[k] = list.length;
+  for (const slot of SCENE_SLOTS) {
+    const v = art[slot];
+    if (Array.isArray(v)) out[`art:${slot}`] = v.length;
+  }
+  return out;
 }
 
 export interface PackSet {
@@ -24,7 +45,11 @@ export function loadPacks(root: string): PackSet {
   const dir = join(root, 'data/packs');
   const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as { default: string; packs: string[] };
   const packs = new Map<string, Pack>();
-  for (const id of index.packs) packs.set(id, JSON.parse(readFileSync(join(dir, id, 'pack.json'), 'utf8')) as Pack);
+  for (const id of index.packs) {
+    const pack = JSON.parse(readFileSync(join(dir, id, 'pack.json'), 'utf8')) as Pack;
+    pack.variants = countVariants(JSON.parse(readFileSync(join(dir, id, 'narration.json'), 'utf8')), pack.art);
+    packs.set(id, pack);
+  }
   if (!packs.has(index.default)) throw new Error(`Default pack "${index.default}" is not listed in data/packs/index.json`);
   return { defaultId: index.default, packs };
 }

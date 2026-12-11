@@ -106,7 +106,8 @@ function awards(s: GameState): { title: string; name: string; why: string }[] {
   const out: { title: string; name: string; why: string }[] = [];
   const t = s.text;
   const received: Record<string, number> = {};
-  for (const v of s.voteHistory) for (const [id, n] of Object.entries(v.totals)) received[id] = (received[id] ?? 0) + n;
+  // After a standoff, count the first vote (everyone's free choice), not the forced revote between the tied players.
+  for (const v of s.voteHistory) for (const [id, n] of Object.entries(v.firstRound?.totals ?? v.totals)) received[id] = (received[id] ?? 0) + n;
   const innocents = s.players.filter((p) => !isSpy(p) && received[p.id]);
   innocents.sort((a, b) => received[b.id] - received[a.id]);
   if (innocents[0]) out.push({ title: t.awardInnocentTitle, name: innocents[0].name, why: fill(t.awardInnocentWhy, { n: received[innocents[0].id] }) });

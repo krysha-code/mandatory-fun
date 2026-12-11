@@ -7,29 +7,256 @@
   "portrait_style": "Use the reference images ONLY as a guide to the drawing style of the character portraits in them (thick clean dark outlines, glossy cel shading, exaggerated caricature faces, warm rim light). Ignore their corporate subject matter and do not reproduce any UI, screens, phones, or text. Draw ONE new, original character avatar for a comedic 1940s New York Little Italy mob-movie parody party game: head-and-shoulders bust, centered, facing camera, filling most of the frame, warm golden rim light, transparent background, no text, no logos, no frame.",
   "scene_style": "Use the reference images ONLY as a guide to the drawing style (stylized adult-cartoon look: thick clean dark outlines, glossy cel shading, exaggerated caricature characters). Ignore their corporate subject matter and colours, and do not reproduce any UI, screens, phones or dashboards. Paint ONE new full-bleed wide illustration for a comedic mob-movie parody party game set in a 1940s New York Little Italy neighborhood. Palette: deep burgundy, espresso brown, warm gold lamplight and inky noir shadows, like an overly dramatic crime-film poster played for laughs. All characters are original caricatures, not likenesses of any actor or film character. Funny, never gory, no blood, no guns pointed at anyone. No text, no lettering, no signs with words, no logos, no watermarks, no borders.",
   "items": [
-    { "id": "portrait-big-sal", "kind": "portrait", "prompt": "Big Sal, an enormous jolly restaurant owner with a huge black moustache, rosy cheeks, a sauce-stained white apron and a tiny chef's hat, proudly holding a wooden spoon dripping with marinara." },
-    { "id": "portrait-nonna-lucia", "kind": "portrait", "prompt": "Nonna Lucia, a tiny fierce Italian grandmother with a silver bun, black shawl, thick round glasses and narrowed all-seeing eyes, pointing a wooden rolling pin at the viewer." },
-    { "id": "portrait-vinnie-watches", "kind": "portrait", "prompt": "Vinnie Watches, a flashy young wiseguy with slicked-back hair, a pinstripe suit with a loud wide tie, a gold tooth in a cocky grin, showing off a forearm wearing three wristwatches." },
-    { "id": "portrait-donna-bianca", "kind": "portrait", "prompt": "Donna Bianca, an elegant and dangerous widow in a black dress and small veiled hat, pearl necklace, crimson lipstick, one eyebrow arched, holding a tiny espresso cup with her pinky out." },
-    { "id": "portrait-father-fettuccine", "kind": "portrait", "prompt": "Father Fettuccine, a nervous sweaty neighborhood priest with a round face and comb-over, black cassock and white collar, eyes darting sideways, clutching a collection basket to his chest." },
-    { "id": "portrait-gina-pistachio", "kind": "portrait", "prompt": "Gina Pistachio, a tough streetwise young woman with big dark curls under a newsboy cap, leather jacket, gold hoop earrings, blowing a bubblegum bubble with an unimpressed stare." },
-    { "id": "portrait-frankie-the-fish", "kind": "portrait", "prompt": "Frankie the Fish, a wiry fishmonger with a flat cap, rubber apron and a droopy moustache, shifty eyes, holding up a large surprised-looking fish by the tail." },
-    { "id": "portrait-rosa-the-florist", "kind": "portrait", "prompt": "Rosa the Florist, a sweet-looking plump middle-aged florist with a flower in her greying hair and a too-innocent smile, holding a funeral wreath of white lilies with obvious pride." },
-    { "id": "portrait-accordion-aldo", "kind": "portrait", "prompt": "Accordion Aldo, a melancholy old street musician with a beret, bushy white eyebrows and a weepy expression, squeezing a red accordion, a single dramatic tear on his cheek." },
-    { "id": "portrait-officer-omalley", "kind": "portrait", "prompt": "Officer O'Malley, a chubby red-haired Irish-American beat cop in a 1940s police uniform and cap, a guilty grin, powdered sugar on his chin, slipping a cannoli into his jacket." },
-    { "id": "portrait-tiny-tino", "kind": "portrait", "prompt": "Tiny Tino, a gigantic square-jawed bodyguard with no neck, a too-small bowler hat and a bursting suit, gentle puppy-dog eyes, delicately holding a tiny kitten in one massive hand." },
-    { "id": "portrait-don-cannoli", "kind": "portrait", "prompt": "Don Cannoli, a tiny, completely bald elderly crime boss with enormous bushy white eyebrows, small round gold glasses and a clean-shaven wrinkled face, wearing a cream white dinner jacket with a gold bow tie, chin raised with absurd solemn dignity, cradling a fluffy white Pomeranian dog wearing a matching gold bow tie. An original character: not a likeness of any actor or film character." },
-    { "id": "splash-title", "kind": "scene", "prompt": "Key art: a large comedic 'family' gathered around a long table with a red-checkered tablecloth piled with spaghetti, wine and cannoli, lit by one dramatic hanging lamp against deep shadow. A tiny, completely bald old boss with enormous bushy white eyebrows, round gold glasses and a cream white dinner jacket sits at the centre holding a fluffy white Pomeranian, flanked by a huge bodyguard, a fierce tiny grandmother, an elegant widow in black, a flashy wiseguy and a nervous priest. Everyone eyes each other with theatrical suspicion. Composed like an overly serious crime-film poster." },
-    { "id": "bg-lobby", "kind": "scene", "prompt": "A Little Italy street festival at dusk: strings of warm bulbs across a narrow brownstone street, food stalls, red-checkered cafe tables, an accordion player, neighbors arriving and greeting each other with exaggerated cheek kisses while a few men in fedoras watch from a doorway. Welcoming but faintly ominous. Leave calm darker space in the middle of the image." },
-    { "id": "bg-night-alley", "kind": "scene", "prompt": "Night in the neighborhood: a rain-slick cobbled alley between brick tenements, a single flickering streetlamp, a long black 1940s sedan idling with glowing headlights, silhouettes of three men in fedoras and long coats casting huge shadows on the wall, a wide-eyed alley cat on a trash can, one lit window with a tiny grandmother watching through the curtains. Moody deep blues and gold." },
-    { "id": "bg-morning-piazza", "kind": "scene", "prompt": "Morning in the neighborhood: sunrise over a small piazza with a church bell tower, a bakery opening, a newspaper boy waving a paper, pigeons, neighbors in doorways gasping and gossiping with hands on cheeks, an empty cafe chair with a hat left on it. Warm golden morning light, long shadows." },
-    { "id": "bg-sitdown", "kind": "scene", "prompt": "The sit-down: the smoky back room of an old Italian restaurant, a long table with a red-checkered cloth, wine bottles in straw baskets, plates of pasta, one low hanging lamp making a pool of light, a dozen neighbors and wiseguys leaning in and pointing accusing fingers at each other with wildly dramatic hand gestures. Dark wood panelling, deep shadows." },
-    { "id": "scene-whacked-1", "kind": "scene", "prompt": "Comedic 'gone' scene at the docks at dawn: at the end of a wooden pier sits a pair of fancy two-tone shoes stuck in a block of concrete, a fedora resting on top, while a fish wearing the missing person's necktie pokes its head out of the water and two pigeons look on. No person visible. Melancholy golden mist." },
-    { "id": "scene-whacked-2", "kind": "scene", "prompt": "Comedic 'gone' scene in a bakery at dawn: a person in a suit slumped face-down in an enormous tray of tiramisu on the counter, only their back and dangling arms visible, cocoa powder everywhere, a horrified baker in the doorway with hands on his cheeks, a cat licking cream off the floor. Peaceful, silly, not gory." },
-    { "id": "scene-whacked-3", "kind": "scene", "prompt": "Comedic crime scene on a cobbled street in the morning: a chalk outline on the ground in a dramatic pose, the outline's hand drawn holding a real cannoli, a puzzled beat cop scratching his head, a grandmother in black crossing herself, a spilled plate of spaghetti nearby. No body, no blood." },
-    { "id": "scene-whacked-4", "kind": "scene", "prompt": "Comedic farewell at the river at dawn: a lone fedora floating downstream on calm water carrying a single red carnation, while on a stone bridge a row of weeping neighbors in black wave handkerchiefs and one tosses a breadstick like a flower. Operatic, mournful golden light." },
-    { "id": "scene-voted-out", "kind": "scene", "prompt": "Run out of town: at a night bus stop, an indignant person in a rumpled suit clutching a battered suitcase is being shooed onto an old 1940s bus by a crowd of furious neighbors, a tiny grandmother mid-throw with a slipper, a baker shaking a baguette, the bus driver checking his watch. Comedic and dramatic, lit by the bus headlights." },
-    { "id": "splash-family-win", "kind": "scene", "prompt": "The Family wins: on a balcony overlooking the whole neighborhood at night, a tiny bald old boss with bushy white eyebrows, round gold glasses and a cream white dinner jacket holding a white Pomeranian, an elegant consigliere and a huge bodyguard raise wine glasses in a sinister toast, while below every shop awning and street stall now bears the same little red carnation emblem. Fireworks, deep red and gold, villainous triumph played for laughs." },
-    { "id": "splash-neighborhood-win", "kind": "scene", "prompt": "The neighborhood wins: a joyful daytime street party with confetti and string lights, neighbors dancing and hoisting a tiny triumphant grandmother holding a wooden spoon on their shoulders, while in the background sulking men in fedoras are loaded into an old police wagon by a proud detective. Bright, warm, celebratory." }
+    {
+      "id": "portrait-big-sal",
+      "kind": "portrait",
+      "prompt": "Big Sal, an enormous jolly restaurant owner with a huge black moustache, rosy cheeks, a sauce-stained white apron and a tiny chef's hat, proudly holding a wooden spoon dripping with marinara."
+    },
+    {
+      "id": "portrait-nonna-lucia",
+      "kind": "portrait",
+      "prompt": "Nonna Lucia, a tiny fierce Italian grandmother with a silver bun, black shawl, thick round glasses and narrowed all-seeing eyes, pointing a wooden rolling pin at the viewer."
+    },
+    {
+      "id": "portrait-vinnie-watches",
+      "kind": "portrait",
+      "prompt": "Vinnie Watches, a flashy young wiseguy with slicked-back hair, a pinstripe suit with a loud wide tie, a gold tooth in a cocky grin, showing off a forearm wearing three wristwatches."
+    },
+    {
+      "id": "portrait-donna-bianca",
+      "kind": "portrait",
+      "prompt": "Donna Bianca, an elegant and dangerous widow in a black dress and small veiled hat, pearl necklace, crimson lipstick, one eyebrow arched, holding a tiny espresso cup with her pinky out."
+    },
+    {
+      "id": "portrait-father-fettuccine",
+      "kind": "portrait",
+      "prompt": "Father Fettuccine, a nervous sweaty neighborhood priest with a round face and comb-over, black cassock and white collar, eyes darting sideways, clutching a collection basket to his chest."
+    },
+    {
+      "id": "portrait-gina-pistachio",
+      "kind": "portrait",
+      "prompt": "Gina Pistachio, a tough streetwise young woman with big dark curls under a newsboy cap, leather jacket, gold hoop earrings, blowing a bubblegum bubble with an unimpressed stare."
+    },
+    {
+      "id": "portrait-frankie-the-fish",
+      "kind": "portrait",
+      "prompt": "Frankie the Fish, a wiry fishmonger with a flat cap, rubber apron and a droopy moustache, shifty eyes, holding up a large surprised-looking fish by the tail."
+    },
+    {
+      "id": "portrait-rosa-the-florist",
+      "kind": "portrait",
+      "prompt": "Rosa the Florist, a sweet-looking plump middle-aged florist with a flower in her greying hair and a too-innocent smile, holding a funeral wreath of white lilies with obvious pride."
+    },
+    {
+      "id": "portrait-accordion-aldo",
+      "kind": "portrait",
+      "prompt": "Accordion Aldo, a melancholy old street musician with a beret, bushy white eyebrows and a weepy expression, squeezing a red accordion, a single dramatic tear on his cheek."
+    },
+    {
+      "id": "portrait-officer-omalley",
+      "kind": "portrait",
+      "prompt": "Officer O'Malley, a chubby red-haired Irish-American beat cop in a 1940s police uniform and cap, a guilty grin, powdered sugar on his chin, slipping a cannoli into his jacket."
+    },
+    {
+      "id": "portrait-tiny-tino",
+      "kind": "portrait",
+      "prompt": "Tiny Tino, a gigantic square-jawed bodyguard with no neck, a too-small bowler hat and a bursting suit, gentle puppy-dog eyes, delicately holding a tiny kitten in one massive hand."
+    },
+    {
+      "id": "portrait-don-cannoli",
+      "kind": "portrait",
+      "prompt": "Don Cannoli, a tiny, completely bald elderly crime boss with enormous bushy white eyebrows, small round gold glasses and a clean-shaven wrinkled face, wearing a cream white dinner jacket with a gold bow tie, chin raised with absurd solemn dignity, cradling a fluffy white Pomeranian dog wearing a matching gold bow tie. An original character: not a likeness of any actor or film character."
+    },
+    {
+      "id": "splash-title",
+      "kind": "scene",
+      "prompt": "Key art: a large comedic 'family' gathered around a long table with a red-checkered tablecloth piled with spaghetti, wine and cannoli, lit by one dramatic hanging lamp against deep shadow. A tiny, completely bald old boss with enormous bushy white eyebrows, round gold glasses and a cream white dinner jacket sits at the centre holding a fluffy white Pomeranian, flanked by a huge bodyguard, a fierce tiny grandmother, an elegant widow in black, a flashy wiseguy and a nervous priest. Everyone eyes each other with theatrical suspicion. Composed like an overly serious crime-film poster."
+    },
+    {
+      "id": "bg-lobby",
+      "kind": "scene",
+      "prompt": "A Little Italy street festival at dusk: strings of warm bulbs across a narrow brownstone street, food stalls, red-checkered cafe tables, an accordion player, neighbors arriving and greeting each other with exaggerated cheek kisses while a few men in fedoras watch from a doorway. Welcoming but faintly ominous. Leave calm darker space in the middle of the image."
+    },
+    {
+      "id": "bg-night-alley",
+      "kind": "scene",
+      "prompt": "Night in the neighborhood: a rain-slick cobbled alley between brick tenements, a single flickering streetlamp, a long black 1940s sedan idling with glowing headlights, silhouettes of three men in fedoras and long coats casting huge shadows on the wall, a wide-eyed alley cat on a trash can, one lit window with a tiny grandmother watching through the curtains. Moody deep blues and gold."
+    },
+    {
+      "id": "bg-morning-piazza",
+      "kind": "scene",
+      "prompt": "Morning in the neighborhood: sunrise over a small piazza with a church bell tower, a bakery opening, a newspaper boy waving a paper, pigeons, neighbors in doorways gasping and gossiping with hands on cheeks, an empty cafe chair with a hat left on it. Warm golden morning light, long shadows."
+    },
+    {
+      "id": "bg-sitdown",
+      "kind": "scene",
+      "prompt": "The sit-down: the smoky back room of an old Italian restaurant, a long table with a red-checkered cloth, wine bottles in straw baskets, plates of pasta, one low hanging lamp making a pool of light, a dozen neighbors and wiseguys leaning in and pointing accusing fingers at each other with wildly dramatic hand gestures. Dark wood panelling, deep shadows."
+    },
+    {
+      "id": "scene-whacked-1",
+      "kind": "scene",
+      "prompt": "Comedic 'gone' scene at the docks at dawn: at the end of a wooden pier sits a pair of fancy two-tone shoes stuck in a block of concrete, a fedora resting on top, while a fish wearing the missing person's necktie pokes its head out of the water and two pigeons look on. No person visible. Melancholy golden mist."
+    },
+    {
+      "id": "scene-whacked-2",
+      "kind": "scene",
+      "prompt": "Comedic 'gone' scene in a bakery at dawn: a person in a suit slumped face-down in an enormous tray of tiramisu on the counter, only their back and dangling arms visible, cocoa powder everywhere, a horrified baker in the doorway with hands on his cheeks, a cat licking cream off the floor. Peaceful, silly, not gory."
+    },
+    {
+      "id": "scene-whacked-3",
+      "kind": "scene",
+      "prompt": "Comedic crime scene on a cobbled street in the morning: a chalk outline on the ground in a dramatic pose, the outline's hand drawn holding a real cannoli, a puzzled beat cop scratching his head, a grandmother in black crossing herself, a spilled plate of spaghetti nearby. No body, no blood."
+    },
+    {
+      "id": "scene-whacked-4",
+      "kind": "scene",
+      "prompt": "Comedic farewell at the river at dawn: a lone fedora floating downstream on calm water carrying a single red carnation, while on a stone bridge a row of weeping neighbors in black wave handkerchiefs and one tosses a breadstick like a flower. Operatic, mournful golden light."
+    },
+    {
+      "id": "scene-voted-out",
+      "kind": "scene",
+      "prompt": "Run out of town: at a night bus stop, an indignant person in a rumpled suit clutching a battered suitcase is being shooed onto an old 1940s bus by a crowd of furious neighbors, a tiny grandmother mid-throw with a slipper, a baker shaking a baguette, the bus driver checking his watch. Comedic and dramatic, lit by the bus headlights."
+    },
+    {
+      "id": "splash-family-win",
+      "kind": "scene",
+      "prompt": "The Family wins: on a balcony overlooking the whole neighborhood at night, a tiny bald old boss with bushy white eyebrows, round gold glasses and a cream white dinner jacket holding a white Pomeranian, an elegant consigliere and a huge bodyguard raise wine glasses in a sinister toast, while below every shop awning and street stall now bears the same little red carnation emblem. Fireworks, deep red and gold, villainous triumph played for laughs."
+    },
+    {
+      "id": "splash-neighborhood-win",
+      "kind": "scene",
+      "prompt": "The neighborhood wins: a joyful daytime street party with confetti and string lights, neighbors dancing and hoisting a tiny triumphant grandmother holding a wooden spoon on their shoulders, while in the background sulking men in fedoras are loaded into an old police wagon by a proud detective. Bright, warm, celebratory."
+    },
+    {
+      "id": "death-big-sal",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-big-sal.webp"
+      ],
+      "prompt": "The star of this picture is Big Sal, an enormous jolly restaurant owner with a huge black moustache, rosy cheeks, a sauce-stained white apron and a tiny chef's hat, proudly holding a wooden spoon dripping with marinara. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: His restaurant kitchen at dawn. An enormous cooking pot has tipped over and buried the floor in a mountain of spaghetti and marinara; two shoes and a tiny chef's hat poke out of the pasta. His ghost hovers above it with hands on hips, staring in disbelief at the wasted sauce, while a cat steals a meatball."
+    },
+    {
+      "id": "death-nonna-lucia",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-nonna-lucia.webp"
+      ],
+      "prompt": "The star of this picture is Nonna Lucia, a tiny fierce Italian grandmother with a silver bun, black shawl, thick round glasses and narrowed all-seeing eyes, pointing a wooden rolling pin at the viewer. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: Her tenement window seat at dawn. An empty rocking chair still rocks, knitting dangling, one slipper on the floor, a rosary on the sill. Her ghost floats above the chair, furious, shaking her rolling pin at the street below while terrified pigeons scatter."
+    },
+    {
+      "id": "death-vinnie-watches",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-vinnie-watches.webp"
+      ],
+      "prompt": "The star of this picture is Vinnie Watches, a flashy young wiseguy with slicked-back hair, a pinstripe suit with a loud wide tie, a gold tooth in a cocky grin, showing off a forearm wearing three wristwatches. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The docks at dawn. A pair of flashy two-tone shoes is stuck in a block of concrete at the end of a pier, with three wristwatches still ticking on top of it. His ghost floats beside it checking his bare wrist, annoyed to be running late, while a seagull eyes the watches."
+    },
+    {
+      "id": "death-donna-bianca",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-donna-bianca.webp"
+      ],
+      "prompt": "The star of this picture is Donna Bianca, an elegant and dangerous widow in a black dress and small veiled hat, pearl necklace, crimson lipstick, one eyebrow arched, holding a tiny espresso cup with her pinky out. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A velvet opera box at night. A fallen crystal chandelier lies across her empty seat, her little veiled hat resting neatly on top. Her ghost sits elegantly on the balcony rail sipping a ghostly espresso with her pinky out, one eyebrow arched, utterly unimpressed."
+    },
+    {
+      "id": "death-father-fettuccine",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-father-fettuccine.webp"
+      ],
+      "prompt": "The star of this picture is Father Fettuccine, a nervous sweaty neighborhood priest with a round face and comb-over, black cassock and white collar, eyes darting sideways, clutching a collection basket to his chest. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The neighborhood church in the morning. A wooden confessional booth has toppled over, the collection basket has spilled coins across the tiles, and a pair of black shoes peeks from under the booth curtain. His ghost floats above, nervously peeking upward at a beam of heavenly light, tugging his collar."
+    },
+    {
+      "id": "death-gina-pistachio",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-gina-pistachio.webp"
+      ],
+      "prompt": "The star of this picture is Gina Pistachio, a tough streetwise young woman with big dark curls under a newsboy cap, leather jacket, gold hoop earrings, blowing a bubblegum bubble with an unimpressed stare. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A brick alley in the morning. A chalk outline on the cobbles has a newsboy cap lying on it and a huge pink bubblegum bubble stuck to the wall beside it. Her ghost leans against the wall with arms crossed, blowing a ghostly bubble, completely unimpressed, while a rookie cop scratches his head."
+    },
+    {
+      "id": "death-frankie-the-fish",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-frankie-the-fish.webp"
+      ],
+      "prompt": "The star of this picture is Frankie the Fish, a wiry fishmonger with a flat cap, rubber apron and a droopy moustache, shifty eyes, holding up a large surprised-looking fish by the tail. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: His fish market stall at dawn. An avalanche of fish and crushed ice has buried the stall, with a pair of rubber boots sticking out of the pile. His ghost floats above holding a ghostly fish by the tail, while the real fish on the pile look distinctly smug."
+    },
+    {
+      "id": "death-rosa-the-florist",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-rosa-the-florist.webp"
+      ],
+      "prompt": "The star of this picture is Rosa the Florist, a sweet-looking plump middle-aged florist with a flower in her greying hair and a too-innocent smile, holding a funeral wreath of white lilies with obvious pride. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: Her flower shop in the morning. A gigantic heap of funeral wreaths and white lilies fills the shop, roughly in the shape of a person lying down, with her flowered hair clip on top. Her ghost floats beside it, beaming with professional pride and adjusting the ribbon on her own wreath."
+    },
+    {
+      "id": "death-accordion-aldo",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-accordion-aldo.webp"
+      ],
+      "prompt": "The star of this picture is Accordion Aldo, a melancholy old street musician with a beret, bushy white eyebrows and a weepy expression, squeezing a red accordion, a single dramatic tear on his cheek. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A cobbled street corner at dusk. An upright piano has fallen from a rope above and smashed onto the pavement; a flattened red accordion wheezes underneath it and a beret lies nearby with a few coins in it. His ghost floats above playing a ghostly accordion, one enormous dramatic tear on his cheek."
+    },
+    {
+      "id": "death-officer-omalley",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-officer-omalley.webp"
+      ],
+      "prompt": "The star of this picture is Officer O'Malley, a chubby red-haired Irish-American beat cop in a 1940s police uniform and cap, a guilty grin, powdered sugar on his chin, slipping a cannoli into his jacket. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The neighborhood bakery at dawn. A toppled tower of pastry boxes and cannoli has buried the counter, with a police cap and a nightstick resting on top and powdered sugar everywhere. His ghost floats over the pile, guiltily reaching for one last cannoli."
+    },
+    {
+      "id": "death-tiny-tino",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-tiny-tino.webp"
+      ],
+      "prompt": "The star of this picture is Tiny Tino, a gigantic square-jawed bodyguard with no neck, a too-small bowler hat and a bursting suit, gentle puppy-dog eyes, delicately holding a tiny kitten in one massive hand. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A whole cobbled street in the morning. An absolutely enormous chalk outline stretches across the entire street, with a too-small bowler hat lying inside it. A tiny kitten sits sadly in the middle of the outline. His huge ghost crouches beside it, gently patting the kitten with one giant translucent finger."
+    },
+    {
+      "id": "death-don-cannoli",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-don-cannoli.webp"
+      ],
+      "prompt": "The star of this picture is Don Cannoli, a tiny, completely bald elderly crime boss with enormous bushy white eyebrows, small round gold glasses and a clean-shaven wrinkled face, wearing a cream white dinner jacket with a gold bow tie, chin raised with absurd solemn dignity, cradling a fluffy white Pomeranian dog wearing a matching gold bow tie. An original character: not a likeness of any actor or film character. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A grand study at night. A huge red leather armchair sits empty with a pair of small round gold glasses and a gold bow tie on the cushion; beside it a comically giant cannoli has toppled off a silver cart. A fluffy white Pomeranian howls at the ceiling. His tiny ghost floats above the chair, chin raised with absurd solemn dignity."
+    },
+    {
+      "id": "bg-night-docks",
+      "kind": "scene",
+      "prompt": "Night at the neighborhood docks: fog rolling over black water, a wooden pier with coiled rope and stacked fish crates, one hanging lantern swinging, a long black 1940s sedan parked with its trunk slightly open, silhouettes of two men in fedoras and long coats carrying a suspiciously heavy rolled-up carpet, a seagull watching with deep judgment, a tugboat light far out in the mist. Moody deep blues and gold."
+    },
+    {
+      "id": "bg-night-rooftops",
+      "kind": "scene",
+      "prompt": "Night over the neighborhood rooftops: tenement roofs with water towers, pigeon coops and laundry lines under a huge yellow moon, lit windows below, on a fire escape a silhouette in a fedora climbing with a violin case, another silhouette on the next roof signalling with a flashlight, a tiny grandmother in a nightgown watching through opera glasses from her window. Moody deep blues and gold."
+    },
+    {
+      "id": "bg-morning-market",
+      "kind": "scene",
+      "prompt": "Morning at the neighborhood street market: sunrise down a brownstone street, pushcarts piled with tomatoes, lemons and bread, striped awnings, a fishmonger frozen mid-shout, neighbors clustered around one newspaper whispering with hands on cheeks, a single fedora lying in the middle of the cobblestones with nobody willing to pick it up. Warm golden morning light, long shadows."
+    },
+    {
+      "id": "bg-morning-stoop",
+      "kind": "scene",
+      "prompt": "Morning on the tenement stoops: golden sunrise on a row of brownstone front steps, milk bottles at every door, laundry lines overhead, neighbors leaning out of every window gossiping across the street with wild hand gestures, a priest crossing himself, a dog howling next to one doorstep where the milk bottle is still untouched and a wreath is already being delivered. Warm golden morning light."
+    },
+    {
+      "id": "bg-sitdown-social-club",
+      "kind": "scene",
+      "prompt": "The sit-down at the neighborhood social club: a basement card room with a round green felt table, a single cone lamp in a haze of cigar smoke, espresso cups and a tray of cannoli, a dozen neighbors and wiseguys standing and pointing accusing fingers at each other with wildly dramatic hand gestures, one man hiding behind his cards, framed saints and a dartboard on the wood-panelled wall. Deep shadows."
+    },
+    {
+      "id": "bg-sitdown-kitchen",
+      "kind": "scene",
+      "prompt": "The sit-down in Nonna's kitchen: a cramped warm tenement kitchen, a huge pot of red sauce steaming on the stove, garlic braids and copper pans hanging, a long table crowded with a dozen neighbors and wiseguys arguing and pointing at each other with wildly dramatic hand gestures, a tiny stern grandmother at the head of the table holding a wooden spoon like a judge's gavel. Warm lamplight, deep shadows."
+    },
+    {
+      "id": "scene-voted-out-2",
+      "kind": "scene",
+      "prompt": "Run out of town: at dawn on a train platform, a sweating person in a rumpled suit with a hastily packed suitcase bursting with socks is being marched onto a steam train by a crowd of furious neighbors, a tiny grandmother shoving from behind with a rolling pin, a florist throwing a bouquet at their head, the conductor impatiently holding the door. Comedic and dramatic, steam and golden light."
+    }
   ]
 }

@@ -21,11 +21,17 @@ this wins. Full reasoning: https://claude.ai/artifact/Tf29Kyp1YQbh7Mw8mB2R8D
    vote; ties go to the rotating Spy Lead. Spies see each other's picks live. Offboarding resolves first:
    the victim's own action fails that night.
 2. **Morning.** Death (with euphemism), save, outage and NDA announced. Private results go to phones.
+   The first morning has its own opener (`firstMorning` lines): nobody can be gone yet, so the narrator
+   sets up the story instead of reporting a quiet night. A death shows the victim's own character scene.
 3. **Discussion.** 180 s minus 15 s per player gone (min 90 s); 60 s after a Calendar Outage.
    Sworn Statements: once per game, any time by day, shown on the TV.
 4. **Vote.** One step. Tap a player or Abstain. Plurality with at least 2 votes eliminates.
    Framed players carry 1 hidden extra vote if anyone voted for them.
 5. **Tiebreak.** Tied players get 20 s each, then a revote among them. A second tie: no elimination.
+   The TV names the tied player who has the floor, runs their own 20 s clock, shows who is next, then
+   tells everyone to vote again. Speaking order is the order of the tied names.
+   Awards and vote counts use the first vote of the turn (everyone voted freely); the revote only
+   decides who leaves. One ballot is leaked per voting turn, from the revote when there is one.
 6. **Results.** Totals, one random leaked ballot (Survey Leak), then the eliminated player's side
    (host can choose full role or nothing).
 

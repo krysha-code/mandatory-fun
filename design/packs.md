@@ -73,9 +73,22 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | `theme` | CSS colour variables to override (see `:root` in `public/style.css`). `{}` keeps the defaults. Fonts and other pack styling live in `style.css` under `body[data-pack="<id>"]`. |
 | `factions` | Display names for `employees`, `spies`, `neutral`. |
 | `portraits`, `botNames` | 12 each, same order. Portrait files are `portrait-<name>.webp`. Bot names are at most 18 characters. |
-| `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. |
+| `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. `characterDeaths` lists the portraits that have their own `death-<portrait>.webp` scene; the TV shows the victim's own scene and falls back to `deaths` for anyone not listed. |
+| | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
+
+### Narrator lines and replay
+
+Each story beat in `narration.json` has several lines. The screens shuffle every list once per game
+(`variant()` in `src/client/common.ts`, seeded by room code and game number), so no line repeats inside
+a game until its list is used up and the order changes from one game to the next. To add variety, add
+lines to the list and run `npm run voice -- --pack <id>`; only new or changed lines are recorded.
+`firstMorning` is the opener for the first morning. `survey` / `surveyAnswers` are the decoy questions.
+
+An item in `art-prompts.json` may carry `refs`: extra reference images (for example a portrait) so a
+scene shows the same character. `npm run art -- --pack <id>` with no ids only draws art that is not
+already in `public/packs/<id>/art/`; name ids to redraw something on purpose.
 
 `tests/packs.test.ts` fails if a pack is missing a string, a role, a narration key, a piece of
 art, a narrator clip (or has one recorded from an older line), or a music track.

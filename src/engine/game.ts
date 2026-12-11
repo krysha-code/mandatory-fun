@@ -31,6 +31,8 @@ export interface BalanceData {
   presets: Record<string, Preset>;
   timers: Timers;
   rules: RulesConfig;
+  /** Room-level replay settings; the rules engine itself does not use them. Design: design/replay.md. */
+  replay?: { maxInARow: number };
 }
 
 export interface NewGameOptions {
@@ -504,7 +506,9 @@ export function advance(s: GameState): void {
       return;
     }
     case 'tiebreak': {
+      const first = s.lastVote;
       const r = tally(s, s.tiebreakIds);
+      if (first) r.firstRound = { totals: first.totals, abstains: first.abstains };
       if (r.tiedIds.length > 1 || (!r.eliminated && !r.noElimination)) {
         r.eliminated = null;
         r.noElimination = 'second_tie';

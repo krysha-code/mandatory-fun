@@ -16,7 +16,9 @@ const args = process.argv.slice(2);
 const packAt = args.indexOf('--pack');
 const pack = packAt >= 0 ? args.splice(packAt, 2)[1] : 'corporate-hell';
 const only = new Set(args);
-type Item = { id: string; kind: 'portrait' | 'scene'; prompt: string };
+/** `refs`: extra reference images for this one item (e.g. a character's portrait), sent after the style references. */
+type Item = { id: string; kind: 'portrait' | 'scene'; prompt: string; refs?: string[] };
+const MIME: Record<string, string> = { png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg' };
 const spec = JSON.parse(readFileSync(`data/packs/${pack}/art-prompts.json`, 'utf8')) as {
   references: string[];
   portrait_style: string;
@@ -34,7 +36,7 @@ async function make(item: Item): Promise<void> {
   form.append('size', portrait ? '1024x1024' : '1536x1024');
   form.append('quality', 'high');
   if (portrait) form.append('background', 'transparent');
-  for (const ref of spec.references) form.append('image[]', new Blob([readFileSync(ref)], { type: 'image/png' }), basename(ref));
+  for (const ref of [...spec.references, ...(item.refs ?? [])]) form.append('image[]', new Blob([readFileSync(ref)], { type: MIME[ref.split('.').pop()!] ?? 'image/png' }), basename(ref));
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: form });
   if (!res.ok) throw new Error(`${item.id}: ${res.status} ${await res.text()}`);
   const json = (await res.json()) as { data: { b64_json: string }[] };
@@ -42,7 +44,8 @@ async function make(item: Item): Promise<void> {
   console.log(`made ${out}`);
 }
 
-const todo = spec.items.filter((i) => (only.size ? only.has(i.id) : !existsSync(`art-src/${pack}/${i.id}.png`)));
+// Art that already ships (public/packs/<pack>/art) is never redrawn unless its id is named, even when art-src/ is empty.
+const todo = spec.items.filter((i) => (only.size ? only.has(i.id) : !existsSync(`art-src/${pack}/${i.id}.png`) && !existsSync(`public/packs/${pack}/art/${i.id}.webp`)));
 // Four at a time keeps a full run to a few minutes.
 for (let i = 0; i < todo.length; i += 4) {
   const results = await Promise.allSettled(todo.slice(i, i + 4).map(make));

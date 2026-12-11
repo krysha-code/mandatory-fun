@@ -18,7 +18,8 @@ import {
   type BalanceData,
 } from '../engine/game.ts';
 import { pick } from '../engine/rng.ts';
-import type { GameState, Intent, RevealMode } from '../engine/types.ts';
+import { ROLE_FACTION, type GameState, type Intent, type RevealMode } from '../engine/types.ts';
+import { createDirector, draw, type Director } from './director.ts';
 import { playerView, publicView } from '../engine/views.ts';
 import type { Pack, PackSet } from './packs.ts';
 
@@ -43,6 +44,18 @@ export interface Room {
   timer: NodeJS.Timeout | null;
   lastActive: number;
   gamesPlayed: number;
+  /** Replays in a row since the room was last in the lobby. 0 for a game started from the lobby. */
+  streak: number;
+  /** Games won and played per seat since the room opened: tonight's standings. */
+  scores: Record<string, { wins: number; games: number }>;
+  /** True once the current game's result has been added to `scores`. */
+  scored: boolean;
+  /** Deals narrator lines and scenes so nothing repeats too soon, across replays too. */
+  director: Director;
+  /** The version of each story beat chosen for the current day (or for the lobby). Sent to every screen. */
+  picks: Record<string, number>;
+  /** The game day `picks` belongs to; 0 in the lobby. */
+  picksDay: number;
 }
 
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
@@ -73,7 +86,11 @@ export class RoomManager {
     }
   }
 
-  createRoom(host: WebSocket): Room {
+  /**
+   * Opens a room. `recent` is what this TV played in earlier rooms (beat -> versions, oldest first),
+   * so a new game starts with lines and scenes it has not used lately.
+   */
+  createRoom(host: WebSocket, recent: Record<string, number[]> = {}): Room {
     const room: Room = {
       code: this.newCode(),
       hostToken: randomBytes(12).toString('hex'),
@@ -86,8 +103,15 @@ export class RoomManager {
       timer: null,
       lastActive: Date.now(),
       gamesPlayed: 0,
+      streak: 0,
+      scores: {},
+      scored: false,
+      director: createDirector(randomInt(2 ** 31), recent),
+      picks: {},
+      picksDay: 0,
     };
     this.rooms.set(room.code, room);
+    this.cue(room);
     return room;
   }
 
@@ -130,16 +154,47 @@ export class RoomManager {
     const humans = new Set(room.seats.filter((s) => !s.bot).map((s) => s.name.toLowerCase()));
     const free = names.filter((n) => !humans.has(n.toLowerCase()));
     room.seats.filter((s) => s.bot).forEach((s, i) => (s.name = free[i] ?? `Bot ${i + 1}`));
+    room.picks = {};
+    this.cue(room);
     this.broadcast(room);
   }
 
   removeSeat(room: Room, id: string): void {
     if (room.game && room.game.phase !== 'ended') return;
     room.seats = room.seats.filter((s) => s.id !== id);
+    delete room.scores[id];
     this.broadcast(room);
   }
 
+  /** Starts a game from the lobby. This is a fresh run: the replay count goes back to zero. */
   start(room: Room): string | null {
+    if (room.game) return 'A game is already running.';
+    room.streak = 0;
+    return this.deal(room);
+  }
+
+  /** Replays allowed in a row before the room returns to the lobby; 0 means no limit. */
+  private replayCap(): number {
+    return Math.max(0, this.balance.replay?.maxInARow ?? 0);
+  }
+
+  /**
+   * Play again: the same lobby goes straight into a new game with new roles, no re-joining.
+   * Allowed only from the end screen, and only until the replay cap is reached. Players who are away
+   * keep their seat, because a phone that fell asleep can come back at any time.
+   */
+  playAgain(room: Room): string | null {
+    if (!room.game || room.game.phase !== 'ended') return 'Play again is offered when a game has ended.';
+    const cap = this.replayCap();
+    if (cap && room.streak >= cap) return 'That is enough replays in a row. Head back to the lobby to start a fresh run.';
+    room.streak++;
+    const e = this.deal(room);
+    if (e) room.streak--;
+    return e;
+  }
+
+  /** Deals a new game to everyone seated and enters its first night. */
+  private deal(room: Room): string | null {
     const n = room.seats.length;
     if (n < this.balance.minPlayers) return `Need at least ${this.balance.minPlayers} players (have ${n}).`;
     room.game = createGame(
@@ -147,6 +202,8 @@ export class RoomManager {
       { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal, text: this.packOf(room).engineText },
     );
     room.gamesPlayed++;
+    room.scored = false;
+    room.picks = {};
     this.enterPhase(room);
     return null;
   }
@@ -182,7 +239,8 @@ export class RoomManager {
       room.deadline = Date.now() + secs * 1000;
       room.timer = setTimeout(() => this.timeout(room), secs * 1000);
       this.botsAct(room);
-    }
+    } else this.score(room);
+    this.cue(room);
     this.broadcast(room);
     this.maybeEarly(room);
   }
@@ -261,12 +319,69 @@ export class RoomManager {
     this.broadcast(room);
   }
 
+  /** Back to the lobby after a game. Seats of players who left are dropped, and the replay count resets. */
   rematch(room: Room): void {
     if (room.timer) clearTimeout(room.timer);
     room.game = null;
     room.deadline = null;
+    room.streak = 0;
     room.seats = room.seats.filter((s) => s.bot || s.socket);
+    for (const id of Object.keys(room.scores)) if (!room.seats.some((s) => s.id === id)) delete room.scores[id];
+    room.picks = {};
+    this.cue(room);
     this.broadcast(room);
+  }
+
+  /** Adds a finished game to tonight's standings, once. A win is your side winning, or the solo win. */
+  private score(room: Room): void {
+    const g = room.game;
+    if (!g || g.phase !== 'ended' || room.scored) return;
+    room.scored = true;
+    for (const p of g.players) {
+      const s = (room.scores[p.id] ??= { wins: 0, games: 0 });
+      s.games++;
+      if (ROLE_FACTION[p.role] === g.winner || g.seekerWinners.includes(p.id)) s.wins++;
+    }
+  }
+
+  /**
+   * Asks the director for the version of every narrator line and scene the current story beat needs.
+   * A beat keeps its pick for the whole day, so the TV can repeat a line on screen after it was spoken.
+   * The beats named here mirror what src/client/tv.ts presents; a beat missing here still plays, the
+   * TV just falls back to its own per-game shuffle for it.
+   */
+  private cue(room: Room): void {
+    const g = room.game;
+    const day = g ? g.day : 0;
+    if (day !== room.picksDay) {
+      room.picks = {};
+      room.picksDay = day;
+    }
+    const want: string[] = [];
+    if (!g) want.push('intro');
+    else if (g.phase === 'night') {
+      want.push(g.day === 1 ? 'orientation' : 'night', 'art:night');
+      const cap = this.replayCap();
+      if (g.day === 1 && room.streak > 0) want.push(cap && room.streak >= cap ? 'lastRound' : 'replay');
+    } else if (g.phase === 'morning') {
+      const m = g.morning;
+      want.push(m?.offboarded ? 'offboarded' : m?.protectedSave ? 'saved' : g.day === 1 ? 'firstMorning' : 'quiet', 'art:morning');
+      if (m?.outage) want.push('outage');
+      if (m?.silenced) want.push('silenced');
+    } else if (g.phase === 'discussion') want.push('discussion', 'art:day');
+    else if (g.phase === 'vote') want.push('vote', 'art:day');
+    else if (g.phase === 'tiebreak') want.push('tie');
+    else if (g.phase === 'results') {
+      const v = g.lastVote;
+      if (v?.eliminated) want.push(v.seekerWin ? 'seeker' : 'fired', 'art:votedOut');
+      else want.push(v?.noElimination === 'second_tie' ? 'secondTie' : 'tooFew');
+      if (v?.leaks.length) want.push('leak');
+    } else if (g.phase === 'ended') want.push(g.winner === 'spies' ? 'spyWin' : 'employeeWin');
+    const variants = this.packOf(room).variants;
+    for (const beat of want) {
+      if (beat in room.picks || !variants[beat]) continue;
+      room.picks[beat] = draw(room.director, `${room.pack}/${beat}`, variants[beat]);
+    }
   }
 
   /** Sends every socket its own projection. */
@@ -276,9 +391,13 @@ export class RoomManager {
       code: room.code,
       reveal: room.reveal,
       pack: room.pack,
+      gameNo: room.gamesPlayed,
+      standoff: { speech: this.balance.timers.tiebreakSpeechSeconds, vote: this.balance.timers.tiebreakVoteSeconds },
       deadline: room.deadline,
       serverNow: Date.now(),
-      lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, connected: s.bot || !!s.socket })),
+      lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, connected: s.bot || !!s.socket, wins: room.scores[s.id]?.wins ?? 0, games: room.scores[s.id]?.games ?? 0 })),
+      picks: room.picks,
+      replay: { streak: room.streak, max: this.replayCap() },
       minPlayers: this.balance.minPlayers,
       maxPlayers: this.balance.maxPlayers,
       game: g ? publicView(g) : null,

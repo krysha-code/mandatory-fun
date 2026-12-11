@@ -28,7 +28,7 @@ npm run dev
 Then:
 
 - **TV / host screen:** open `http://localhost:3000/tv` in Chrome (full screen it, or AirPlay/HDMI to the TV).
-- **Phones:** on the same Wi-Fi, open the "Phones join at" address the terminal prints, and enter the room code.
+- **Phones:** on the same Wi-Fi, scan the QR code on the TV lobby (or open the "Phones join at" address the terminal prints and enter the room code).
 - **Remote play:** everyone on a Discord or Zoom call; the host shares the `/tv` tab. Remote phones need the game
   online (hosting comes later), or use test bots for now.
 - **Solo testing:** on the TV screen press "Add test bot" until you have 6, then open `/play` in a few browser tabs.
