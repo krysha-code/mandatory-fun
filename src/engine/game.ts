@@ -33,6 +33,8 @@ export interface BalanceData {
   rules: RulesConfig;
   /** Room-level replay settings; the rules engine itself does not use them. Design: design/replay.md. */
   replay?: { maxInARow: number };
+  /** Room-level settings for the animated story intro; the rules engine does not use them. Design: design/intro.md. */
+  intro?: { enabled: boolean; maxSeconds: number };
 }
 
 export interface NewGameOptions {

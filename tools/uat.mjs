@@ -289,6 +289,18 @@ await tv.click('[data-do="start"]', { timeout: 5000 });
 let handled = '';
 for (let game = 1; game <= GAMES; game++) {
   if (!(await waitFor((s) => s.game && s.gameNo === game && s.game.phase === 'night', 10000, `game ${game} to start`))) break;
+  // The game opens with the story intro on the TV (design/intro.md). Robots watch it to the end:
+  // it has to finish by itself, and every phone has to wait behind its "eyes on the big screen" card.
+  if (state.intro) {
+    const tIntro = Date.now();
+    await sleep(1500);
+    for (const p of phones.filter((x) => !x.gone && !x.asleep && !x.late)) if (!(await p.page.$('.intro-wait').catch(() => null))) flag('phone not waiting during the intro', p.name);
+    if (!(await tv.$('#intro.show'))) flag('TV shows no intro while the server is in the intro', `game ${game}`);
+    if (!(await waitFor((s) => !s.intro, 100000, `the intro of game ${game} to end`))) break;
+    console.log(stamp(), `intro of game ${game} took ${((Date.now() - tIntro) / 1000).toFixed(1)} s`);
+    await sleep(1200);
+    if (await tv.$('.intro')) flag('intro still on the TV after it ended', `game ${game}`);
+  }
   const tGame = Date.now();
   while (state.game && state.game.phase !== 'ended') {
     if (Date.now() - tGame > 25 * 60000) { flag('game ran over 25 minutes', phaseKey); break; }

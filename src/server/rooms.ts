@@ -66,6 +66,37 @@ export interface Room {
   picks: Record<string, number>;
   /** The game day `picks` belongs to; 0 in the lobby. */
   picksDay: number;
+  /** True while the TV is playing the story intro of a game that has been dealt but has not started its first night. */
+  intro: boolean;
+  /** The intro story this run of games is telling, and the chapter the current game opened with. */
+  story: StoryCue | null;
+  /** Which side won the previous game of this run; the next chapter's narrator refers to it. */
+  lastWinner: 'spies' | 'employees' | null;
+}
+
+/** What the TV needs to tell a game's intro story. */
+export interface StoryCue {
+  /** The pack the story belongs to. */
+  pack: string;
+  /** Index into the pack's `stories`. */
+  story: number;
+  /** Chapter of that story, from 0. */
+  chapter: number;
+  /** The side that won the game before this one in the same run, if any. */
+  after: 'spies' | 'employees' | null;
+}
+
+/**
+ * Which chapter of a story a game opens with. `streak` is the number of replays so far in this run
+ * (0 for a game started from the lobby), `cap` the replay cap (0 = none), `chapters` the story's length.
+ * The last game before the cap always gets the final chapter, so the story ends when the run does;
+ * the games before it never reach the finale early. Without a cap the story simply loops.
+ */
+export function chapterFor(streak: number, cap: number, chapters: number): number {
+  if (chapters <= 1) return 0;
+  if (!cap) return streak % chapters;
+  if (streak >= cap) return chapters - 1;
+  return Math.min(streak, chapters - 2);
 }
 
 /** Breath between the narrator finishing a scene and the next phase starting. */
@@ -122,6 +153,9 @@ export class RoomManager {
       director: createDirector(randomInt(2 ** 31), recent),
       picks: {},
       picksDay: 0,
+      intro: false,
+      story: null,
+      lastWinner: null,
     };
     this.rooms.set(room.code, room);
     this.cue(room);
@@ -263,6 +297,7 @@ export class RoomManager {
   start(room: Room): string | null {
     if (room.game) return 'A game is already running.';
     room.streak = 0;
+    room.lastWinner = null;
     return this.deal(room);
   }
 
@@ -297,8 +332,46 @@ export class RoomManager {
     room.gamesPlayed++;
     room.scored = false;
     room.picks = {};
-    this.enterPhase(room);
+    this.beginIntro(room);
     return null;
+  }
+
+  /**
+   * Opens a freshly dealt game with the story intro on the TV, if the pack has stories and intros are
+   * switched on; otherwise goes straight to the first night. A game started from the lobby begins a new
+   * story; Play again continues the same story with its next chapter. Nobody can act during the intro,
+   * and it always ends: when the TV reports the story told, when the host skips it, or after
+   * `intro.maxSeconds` at the latest.
+   */
+  private beginIntro(room: Room): void {
+    const cfg = this.balance.intro;
+    const chapters = this.packOf(room).storyChapters ?? [];
+    if (room.timer) clearTimeout(room.timer);
+    room.timer = null;
+    room.intro = false;
+    if (!cfg?.enabled || !chapters.some((n) => n > 0)) {
+      room.story = null;
+      this.enterPhase(room);
+      return;
+    }
+    let story = room.story && room.story.pack === room.pack && room.streak > 0 ? room.story.story : -1;
+    if (story < 0 || !chapters[story]) story = draw(room.director, `${room.pack}/stories`, chapters.length);
+    room.story = { pack: room.pack, story, chapter: chapterFor(room.streak, this.replayCap(), chapters[story]), after: room.streak > 0 ? room.lastWinner : null };
+    room.intro = true;
+    const ms = Math.max(5, cfg.maxSeconds) * 1000;
+    room.deadline = Date.now() + ms;
+    room.fullDeadline = room.deadline;
+    room.graced = false;
+    room.timer = setTimeout(() => this.endIntro(room), ms);
+    this.cue(room);
+    this.broadcast(room);
+  }
+
+  /** Ends the story intro, if one is playing, and starts the first night. */
+  endIntro(room: Room): void {
+    if (!room.intro || !room.game) return;
+    room.intro = false;
+    this.enterPhase(room);
   }
 
   /** Phase length in seconds for the current phase. */
@@ -357,7 +430,12 @@ export class RoomManager {
    */
   narrated(room: Room, phase: string, day: number): void {
     const g = room.game;
-    if (!g || g.phase !== phase || g.day !== day) return;
+    if (phase === 'intro') {
+      // The TV has finished telling the intro story of this game (`day` carries the game number).
+      if (room.intro && day === room.gamesPlayed) this.endIntro(room);
+      return;
+    }
+    if (!g || room.intro || g.phase !== phase || g.day !== day) return;
     if (g.phase !== 'morning' && g.phase !== 'results') return;
     const soon = Date.now() + NARRATED_PAUSE_MS;
     if (room.deadline !== null && room.deadline <= soon) return;
@@ -367,8 +445,9 @@ export class RoomManager {
     this.broadcast(room);
   }
 
-  /** Host skip: ends the current phase now. */
+  /** Host skip: ends the current phase now. During the story intro it ends the intro instead. */
   skip(room: Room): void {
+    if (room.intro) return this.endIntro(room);
     if (room.game && room.game.phase !== 'ended') this.timeout(room);
   }
 
@@ -379,7 +458,7 @@ export class RoomManager {
    */
   private maybeEarly(room: Room): void {
     const g = room.game;
-    if (!g || (g.phase !== 'night' && g.phase !== 'vote')) return;
+    if (!g || room.intro || (g.phase !== 'night' && g.phase !== 'vote')) return;
     const done = g.phase === 'night' ? nightComplete(g) : votesComplete(g);
     let wait = 1500; // Small pause so the last tap registers on screen before the phase flips.
     if (!done) {
@@ -415,6 +494,7 @@ export class RoomManager {
   act(room: Room, seat: Seat, intent: Intent): string | null {
     const g = room.game;
     if (!g) return 'No game running';
+    if (room.intro) return 'The story is still being told. Watch the big screen.';
     room.lastActive = Date.now();
     const r = submit(g, seat.id, intent);
     if (!r.ok) return r.error;
@@ -465,8 +545,12 @@ export class RoomManager {
   /** Back to the lobby after a game. Seats of players who left are dropped, and the replay count resets. */
   rematch(room: Room): void {
     if (room.timer) clearTimeout(room.timer);
+    room.timer = null;
     room.game = null;
     room.deadline = null;
+    room.intro = false;
+    room.story = null;
+    room.lastWinner = null;
     room.streak = 0;
     room.seats = room.seats.filter((s) => this.online(s));
     for (const id of Object.keys(room.scores)) if (!room.seats.some((s) => s.id === id)) delete room.scores[id];
@@ -480,6 +564,7 @@ export class RoomManager {
     const g = room.game;
     if (!g || g.phase !== 'ended' || room.scored) return;
     room.scored = true;
+    room.lastWinner = g.winner === 'spies' || g.winner === 'employees' ? g.winner : null;
     for (const p of g.players) {
       const s = (room.scores[p.id] ??= { wins: 0, games: 0 });
       s.games++;
@@ -504,10 +589,13 @@ export class RoomManager {
     // The first time anyone is eliminated in a game, the narrator explains what ghosts may do.
     const firstOut = !!g && g.players.filter((p) => !p.alive).length === 1;
     if (!g) want.push('intro', 'howToJoin', 'lobbyReady');
-    else if (g.phase === 'night') {
+    else if (room.intro) {
+      if (room.story?.after) want.push(room.story.after === 'spies' ? 'storyAfterSpies' : 'storyAfterEmployees');
+    } else if (g.phase === 'night') {
       want.push(g.day === 1 ? 'orientation' : 'night', 'art:night', 'nightNudge');
       const cap = this.replayCap();
-      if (g.day === 1 && room.streak > 0) want.push(cap && room.streak >= cap ? 'lastRound' : 'replay');
+      // A game that opened with a story chapter has already been told it is a replay.
+      if (g.day === 1 && room.streak > 0 && !room.story) want.push(cap && room.streak >= cap ? 'lastRound' : 'replay');
       want.push('roles', 'nightHow', 'nightGo');
     } else if (g.phase === 'morning') {
       const m = g.morning;
@@ -545,6 +633,8 @@ export class RoomManager {
       serverNow: Date.now(),
       lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, face: s.face, connected: this.online(s), wins: room.scores[s.id]?.wins ?? 0, games: room.scores[s.id]?.games ?? 0 })),
       picks: room.picks,
+      intro: room.intro,
+      story: room.game ? room.story : null,
       replay: { streak: room.streak, max: this.replayCap() },
       minPlayers: this.balance.minPlayers,
       maxPlayers: this.balance.maxPlayers,

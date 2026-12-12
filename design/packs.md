@@ -86,12 +86,13 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | --- | --- |
 | `id`, `name`, `tagline`, `loading` | Identity and picker text. `id` is the folder name. |
 | `voice` | ElevenLabs `voiceId`, `model`, `stability` (0 to 1, lower is more expressive), `similarity` (0 to 1). |
-| `music` | Track file names for `lobby`, `night`, `day`, `spiesWin`, `employeesWin`. `{}` means no soundtrack. |
+| `music` | Track file names for `lobby`, `night`, `day`, `spiesWin`, `employeesWin`, and optionally `intro` (else the lobby theme plays under the intro). `{}` means no soundtrack. |
 | `theme` | CSS colour variables to override (see `:root` in `public/style.css`). `{}` keeps the defaults. Fonts and other pack styling live in `style.css` under `body[data-pack="<id>"]`. |
 | `factions` | Display names for `employees`, `spies`, `neutral`. |
 | `portraits`, `botNames` | 12 each, same order. Portrait files are `portrait-<name>.webp`. Bot names are at most 18 characters. |
 | `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. `characterDeaths` lists the portraits that have their own `death-<portrait>.webp` scene; the TV shows the victim's own scene and falls back to `deaths` for anyone not listed. |
 | | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
+| `intro` | The animated story intro's establishing `shots`: each has `art` (a file name), `fx` (`rain`, `dust`, `fog` or `scan`) and `move` (`push` or `pan`). The stories told over it are `stories` in `narration.json`. See `design/intro.md`. |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
 

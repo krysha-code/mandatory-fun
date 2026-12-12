@@ -14,6 +14,7 @@
   "factions": { "employees": "Neighborhood", "spies": "Family", "neutral": "Wildcard" },
   "portraits": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli"],
   "botNames": ["Big Sal", "Nonna Lucia", "Vinnie Watches", "Donna Bianca", "Father Fettuccine", "Gina Pistachio", "Frankie the Fish", "Rosa the Florist", "Accordion Aldo", "Officer O'Malley", "Tiny Tino", "Don Cannoli"],
+  "intro": { "shots": [{ "art": "intro-street", "fx": "rain", "move": "push" }, { "art": "intro-table", "fx": "dust", "move": "pan" }] },
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",
@@ -27,6 +28,12 @@
     "characterDeaths": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli"]
   },
   "ui": {
+    "introKicker": "A NEIGHBORHOOD STORY",
+    "introChapter": "CHAPTER {n}",
+    "introCastTitle": "Tonight, at the table",
+    "introSkip": "Skip intro",
+    "phoneIntroTitle": "Eyes on the big screen",
+    "phoneIntro": "The story is starting. Your secret arrives when it ends.",
     "suspenseKilled": "Somebody did not make it",
     "suspenseVote": "The votes are in",
     "playingAs": "Tonight you are {character}",

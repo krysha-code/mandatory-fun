@@ -94,5 +94,10 @@
   "replay": {
     "_note": "Play again from the end screen keeps the same lobby and deals new roles. maxInARow is how many replays in a row before the room goes back to the lobby (0 = no limit). Set by Kris, Dec 11, 2026. Design: design/replay.md.",
     "maxInARow": 3
+  },
+  "intro": {
+    "_note": "The animated story intro the TV plays when a game starts (design/intro.md). enabled: false starts every game straight at night one. maxSeconds is only an upper limit: the TV tells the server when the story has been told, and the host can skip it.",
+    "enabled": true,
+    "maxSeconds": 75
   }
 }

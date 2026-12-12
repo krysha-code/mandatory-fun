@@ -257,6 +257,16 @@
       "id": "scene-voted-out-2",
       "kind": "scene",
       "prompt": "Run out of town: at dawn on a train platform, a sweating person in a rumpled suit with a hastily packed suitcase bursting with socks is being marched onto a steam train by a crowd of furious neighbors, a tiny grandmother shoving from behind with a rolling pin, a florist throwing a bouquet at their head, the conductor impatiently holding the door. Comedic and dramatic, steam and golden light."
+    },
+    {
+      "id": "intro-street",
+      "kind": "scene",
+      "prompt": "Opening shot of a film, with no people at all: a narrow rain-slick cobblestone street in Little Italy at midnight seen from street level, wet reflections of gold lamplight on the stones, at the far end of the street a single trattoria with warmly glowing windows and a striped awning as the focal point, a long black 1940s sedan parked half in shadow, laundry lines overhead, steam rising from a manhole, one black cat on a fire escape watching. Plenty of dark stormy sky and shadow in the upper third of the picture. Empty, tense and cinematic, yet cartoonish."
+    },
+    {
+      "id": "intro-table",
+      "kind": "scene",
+      "prompt": "Interior with no people at all: the back room of a trattoria, a long dinner table seen from one end, red checkered tablecloth, twelve empty mismatched chairs, plates of spaghetti still steaming and half-full wine glasses abandoned in a hurry, one brass lamp hanging low over the middle of the table casting a pool of gold light, one chair knocked over, and in the middle of the table a single sealed cream envelope with a red wax seal propped against a candle. Cigar smoke curling in the lamplight, deep shadow at the edges of the room. Suspenseful and funny."
     }
   ]
 }

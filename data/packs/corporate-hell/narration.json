@@ -234,6 +234,96 @@
   "sideNeutral": [
     "[puzzled] They were... on nobody's side. A wildcard."
   ],
+  "stories": [
+    {
+      "id": "merger",
+      "title": "The Merger",
+      "chapters": [
+        {
+          "title": "The Announcement",
+          "lines": [
+            "[bright, keynote host] Exciting news, team! As of tonight, Blackridge is being acquired. [pause] We can't say by whom. Legal doesn't know either.",
+            "[pleasant, lower] What we do know: someone at this retreat has been sending our slides to the buyer. [beat] Every. Single. Slide.",
+            "[cheerful] So let's meet tonight's attendees! [pause] Valued colleagues, all of them. Except the ones who aren't.",
+            "[bright] Let's find the leak before the stock price does!"
+          ]
+        },
+        {
+          "title": "Due Diligence",
+          "lines": [
+            "[upbeat] Session two! Overnight, the buyer asked for a list of redundant staff. [pause] Somebody here sent one. [pleased] With notes.",
+            "[smooth] Same attendees, freshly reshuffled loyalties. [beat] Please update your suspicions accordingly.",
+            "[bright] Back to work!"
+          ]
+        },
+        {
+          "title": "Synergies",
+          "lines": [
+            "[bright, strained] Session three! The buyer has identified synergies. [pause] A synergy is when two people do one job... and then one person does.",
+            "[lower] Someone in this room already knows which person. [beat] They helped draw the chart.",
+            "[cheerful] Let's find them!"
+          ]
+        },
+        {
+          "title": "Closing",
+          "lines": [
+            "[warm, final] Final session. The deal closes at midnight. [pause] After that, your badge either opens the front door... or it doesn't.",
+            "[smooth] One last look at your colleagues. [beat] Some of them have already signed with the new owners.",
+            "[bright] Let's close this out, team!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "title": "The Four Million Dollar Snack Budget",
+      "chapters": [
+        {
+          "title": "The Expense Report",
+          "lines": [
+            "[bright, keynote host] Welcome, team! One housekeeping note. [pause] Four million dollars has gone missing from the retreat's snack budget.",
+            "[pleasant, lower] Finance followed the receipts. They lead to this resort. [beat] To this room, in fact.",
+            "[cheerful] Here are tonight's attendees! [pause] Take a good look. Someone here is expensing a yacht as trail mix.",
+            "[bright] Let's balance the books!"
+          ]
+        },
+        {
+          "title": "The Audit",
+          "lines": [
+            "[upbeat] Session two! The auditors arrived at dawn. [pause] By breakfast, their laptops were missing. [pleased] So were the auditors.",
+            "[smooth] Same colleagues, new job titles. [beat] Somebody here knows where the auditors went.",
+            "[bright] Moving on!"
+          ]
+        },
+        {
+          "title": "The Shredder",
+          "lines": [
+            "[bright, strained] Session three! The shredder ran all night. [pause] Nobody booked it. Nobody admits to feeding it.",
+            "[lower] But somebody in this room has paper cuts. [beat] And a very clean inbox.",
+            "[cheerful] Follow the paper trail!"
+          ]
+        },
+        {
+          "title": "The Board Arrives",
+          "lines": [
+            "[warm, final] Final session. The board lands by helicopter in one hour. [pause] They want the money... or a name.",
+            "[smooth] One last look at your colleagues. [beat] Tonight, somebody takes the blame. Ideally the right somebody. The board isn't picky.",
+            "[bright] Last chance, team!"
+          ]
+        }
+      ]
+    }
+  ],
+  "storyAfterSpies": [
+    "[cheerful] In our last session, the Spies exceeded every target. [beat] Leadership is concerned. And a little impressed.",
+    "[bright] Last time, corporate espionage delivered record results! [lower] We would love to stop saying that.",
+    "[smooth] The Spies won the previous session. [pause] Their bonuses were paid by someone in this room."
+  ],
+  "storyAfterEmployees": [
+    "[bright] In our last session, the Employees caught every Spy! [beat] Please don't expect a bonus.",
+    "[cheerful] Last time, honest work prevailed. [lower] The Spies have filed a complaint with HR.",
+    "[warm] The Employees won the previous session. [pause] The Spies are calling it a learning opportunity."
+  ],
   "reveal": {
     "employee": "[awkward] They were an Employee. A regular, loyal Employee.",
     "auditor": "[wincing] They were the Internal Auditor. [beat] That's going to cost us.",

@@ -3,6 +3,7 @@ import qrcode from 'qrcode-generator';
 import { applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, factionLabel, fmt, fullName, hash, nameTag, loadPack, loadPackList, secondsLeft, setCast, ui, uiHtml, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
+import { closeIntro, introOpen, openIntro } from './intro.ts';
 import { audibleTracks, audioAllowed, audioBlocked, onAudioBlocked, cinematic, closeCinematic, confetti, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
 
 const app = document.getElementById('app')!;
@@ -456,7 +457,9 @@ function render(): void {
   const backdrop = scene === 'lobby' ? a.lobby : scene === 'night' ? sceneArt('night') : scene === 'morning' ? sceneArt('morning') : scene === 'day' ? sceneArt('day') : g!.winner === 'spies' ? a.spiesWin : a.employeesWin;
   document.body.style.setProperty('--scene', `url(${artUrl(backdrop)})`);
   const m = pack!.music;
-  if (scene.startsWith('ended')) music(g!.winner === 'spies' ? m.spiesWin : m.employeesWin, false);
+  // The story intro plays over the pack's main theme, before the night music takes over.
+  if (st.intro) music(m.intro ?? m.lobby);
+  else if (scene.startsWith('ended')) music(g!.winner === 'spies' ? m.spiesWin : m.employeesWin, false);
   else music(scene === 'lobby' ? m.lobby : scene === 'night' ? m.night : m.day);
   if (!g) {
     app.innerHTML = lobby();
@@ -553,7 +556,7 @@ let reminded = '';
 function reminders(): void {
   const g = st?.game;
   const left = secondsLeft(st, skew);
-  if (!g || left === null || reminded === lastBeat) return;
+  if (!g || st?.intro || left === null || reminded === lastBeat) return;
   if (g.phase === 'night' && left <= 15 && left > 4 && g.progress.done < g.progress.total) {
     reminded = lastBeat;
     void speak(nl('nightNudge'));
@@ -705,22 +708,96 @@ function lobbyCall(): void {
   }
 }
 
+/** Tells the server the intro of this game is over (told to the end, or skipped by the host). */
+const introDone = (skipped: boolean) => send(skipped ? { t: 'skip' } : { t: 'narrated', phase: 'intro', day: st?.gameNo ?? 0 });
+
+/**
+ * Plays the animated story intro for a freshly dealt game: establishing shots while the narrator tells
+ * this game's chapter, then the roll call of tonight's players, then the title card. Each narrator
+ * line cues the next picture, so the film keeps time with the voice (or with reading speed when the
+ * narrator is off). The server ends the intro when told, on Skip, or on its own clock at the latest.
+ */
+function presentIntro(): void {
+  const cue = st!.story;
+  const story = cue ? narr.stories?.[cue.story] : undefined;
+  const chapter = story?.chapters[cue!.chapter];
+  if (!cue || !story || !chapter?.lines.length) {
+    introDone(false);
+    return;
+  }
+  hush();
+  closeCinematic();
+  const shots = pack!.intro?.shots ?? [];
+  const many = st!.lobby.some((p) => p.games > 0);
+  const stage = openIntro({
+    art: (name) => artUrl(name),
+    shots,
+    titleArt: pack!.art.title,
+    kicker: ui('introKicker'),
+    storyTitle: story.title,
+    chapterLabel: ui('introChapter', { n: cue.chapter + 1 }),
+    chapterTitle: chapter.title,
+    gameLabel: gameLabel(),
+    castTitle: ui('introCastTitle'),
+    cast: (st!.game?.players ?? []).map((p) => {
+      const seat = st!.lobby.find((s) => s.id === p.id);
+      return { avatar: avatar(p.name, idx(p.id)), name: nameTag(p.name, idx(p.id)), tally: many && seat ? esc(ui('winsTag', { wins: seat.wins, games: seat.games })) : '' };
+    }),
+    brand: pack!.name,
+    skipLabel: ui('introSkip'),
+    onSkip: () => {
+      hush();
+      closeIntro();
+      introDone(true);
+    },
+  });
+  sting('night');
+  const spoken: Say[] = chapter.lines.map((text, i) => ({ text: clean(text), clip: `story-${story.id}-${cue.chapter}-${i}` }));
+  const n = spoken.length;
+  // The last line lands on the title card and the one before it on the roll call; the rest play over
+  // the establishing shots. Later chapters start on a different shot, so replays do not open alike.
+  const lines: Say[] = spoken.map((l, i) => {
+    const on = i === n - 1 ? () => (stage.title(), sting('stamp')) : i === n - 2 && n > 2 ? () => stage.cast() : () => stage.shot(cue.chapter + i);
+    return { ...l, pause: i === n - 1 ? 900 : 380, onStart: () => (on(), stage.caption(l.text)) };
+  });
+  // From the second chapter on, the narrator first looks back at who won the last game, over the roll call and its standings.
+  if (cue.after && cue.chapter > 0) {
+    const back = nl(cue.after === 'spies' ? 'storyAfterSpies' : 'storyAfterEmployees');
+    if (back.text) lines.splice(1, 0, { ...back, onStart: () => (stage.cast(), stage.caption(back.text)) });
+  }
+  stage.shot(cue.chapter);
+  const at = lastBeat;
+  // A breath on the opening shot and the story's title before the narrator starts.
+  void sleep(1400)
+    .then(() => (lastBeat === at ? perform(lines) : false))
+    .then((done) => {
+      if (done) introDone(false);
+    });
+}
+
 /** Plays the cinematic and narration for each new story beat. */
 function present(): void {
   const g = st?.game;
+  // The server says when the intro is over; whatever happened on this screen, it comes down then.
+  if (!st?.intro && introOpen()) closeIntro();
   if (!g || !pack) return;
   const a = pack.art;
-  const beat = `${st!.code}:${st!.gameNo}:${g.phase}:${g.day}:${g.tiebreakIds.join(',')}`;
+  const beat = st!.intro ? `${st!.code}:${st!.gameNo}:intro` : `${st!.code}:${st!.gameNo}:${g.phase}:${g.day}:${g.tiebreakIds.join(',')}`;
   if (beat === lastBeat) return;
   lastBeat = beat;
   welcomed = true;
+  if (st!.intro) {
+    presentIntro();
+    return;
+  }
   /** Closes the cinematic when the narrator moves from the story line to the instructions. */
   const thenClose = (l: Say): Say => ({ ...l, onStart: () => closeCinematic() });
   switch (g.phase) {
     case 'night': {
       const l = nl(g.day === 1 ? 'orientation' : 'night');
       // A replay opens with the narrator acknowledging it, then the usual first-night line.
-      const again = g.day === 1 && isReplay() ? nl(isLastRound() ? 'lastRound' : 'replay') : null;
+      // A game that opened with a story chapter has already been told so there.
+      const again = g.day === 1 && isReplay() && !st!.story ? nl(isLastRound() ? 'lastRound' : 'replay') : null;
       const kicker = again ? `${ui(isLastRound() ? 'lastRoundKicker' : 'replayKicker')} · ${gameLabel().toUpperCase()}` : ui('nightKicker', { day: g.day });
       cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>${esc(kicker)}</div><div class="title">Night ${g.day}</div>${again ? `<p class="sub">${esc(again.text)}</p>` : ''}<p class="sub">${esc(l.text)}</p></div>`, CINE_MAX, 'night', sceneArt('night'));
       sting('night');

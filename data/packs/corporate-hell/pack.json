@@ -11,6 +11,7 @@
   "portraits": ["powerpoint-pete", "regina-budget", "karen-q4", "synergy-steve", "crypto-craig", "hr-horrigan", "beanie-brad", "deliverable-diane", "slack-samantha", "reply-all-raj", "intern-ivy", "chairman-chuck"],
   "botNames": ["PowerPoint Pete", "Regina Budget", "Karen Q4", "Synergy Steve", "Crypto Craig", "HR Horrigan", "Beanie Brad", "Deliverable Diane", "Slack Samantha", "Reply-All Raj", "Intern Ivy", "Chairman Chuck"],
   "spokenNames": {"HR Horrigan": "H R Horrigan", "Karen Q4": "Karen Q Four"},
+  "intro": { "shots": [{ "art": "intro-arrival", "fx": "fog", "move": "push" }, { "art": "intro-badges", "fx": "scan", "move": "pan" }] },
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",
@@ -24,6 +25,12 @@
     "characterDeaths": ["powerpoint-pete", "regina-budget", "karen-q4", "synergy-steve", "crypto-craig", "hr-horrigan", "beanie-brad", "deliverable-diane", "slack-samantha", "reply-all-raj", "intern-ivy", "chairman-chuck"]
   },
   "ui": {
+    "introKicker": "TONIGHT'S KEYNOTE",
+    "introChapter": "SESSION {n}",
+    "introCastTitle": "Tonight's attendees",
+    "introSkip": "Skip intro",
+    "phoneIntroTitle": "Eyes on the big screen",
+    "phoneIntro": "The keynote is starting. Your role arrives when it ends.",
     "suspenseKilled": "There has been a headcount change",
     "suspenseVote": "The votes are in",
     "playingAs": "Today you are {character}",
