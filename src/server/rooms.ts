@@ -30,6 +30,11 @@ export interface Seat {
   token: string;
   socket: WebSocket | null;
   bot: boolean;
+  /**
+   * The character this seat plays: an index into the pack's cast (`portraits` / `botNames`).
+   * No two seats share one. It carries the portrait, the death scene and the name the narrator says.
+   */
+  face: number;
 }
 
 export interface Room {
@@ -137,6 +142,8 @@ export class RoomManager {
       // The seat has one phone at a time: the screen it was on before is let go.
       if (old && old !== socket) {
         try {
+          // Told why, so the old screen does not reconnect and take the seat straight back.
+          old.send('{"t":"replaced"}');
           old.close();
         } catch {
           /* already gone */
@@ -150,7 +157,8 @@ export class RoomManager {
     if (!clean) return { error: 'Enter a name' };
     if (byName) return { error: 'That name is taken in this room. If that is you on another screen, close it there, wait ten seconds and try again.' };
     if (room.seats.some((s) => s.name.toLowerCase() === clean.toLowerCase())) return { error: 'That name is taken in this room' };
-    const seat: Seat = { id: randomBytes(4).toString('hex'), name: clean, token: randomBytes(12).toString('hex'), socket, bot: false };
+    // Until they choose, a player is dealt a character from the far end of the cast, away from the test bots.
+    const seat: Seat = { id: randomBytes(4).toString('hex'), name: clean, token: randomBytes(12).toString('hex'), socket, bot: false, face: this.freeFace(room, true) };
     room.seats.push(seat);
     this.broadcast(room);
     return { seat };
@@ -171,25 +179,69 @@ export class RoomManager {
 
   addBots(room: Room, count: number): void {
     for (let i = 0; i < count && room.seats.length < this.balance.maxPlayers; i++) {
-      const name = this.packOf(room).botNames.find((n) => !room.seats.some((s) => s.name === n)) ?? `Bot ${room.seats.length + 1}`;
-      room.seats.push({ id: randomBytes(4).toString('hex'), name, token: randomBytes(12).toString('hex'), socket: null, bot: true });
+      const bot: Seat = { id: randomBytes(4).toString('hex'), name: '', token: randomBytes(12).toString('hex'), socket: null, bot: true, face: this.freeFace(room, false) };
+      room.seats.push(bot);
+      this.nameBot(room, bot);
     }
     this.broadcast(room);
+  }
+
+  /** A character nobody in the room is playing yet, searched from the start of the cast or from its end. */
+  private freeFace(room: Room, fromEnd: boolean): number {
+    const size = Math.max(1, this.packOf(room).botNames.length);
+    const taken = new Set(room.seats.map((s) => s.face));
+    for (let i = 0; i < size; i++) {
+      const f = fromEnd ? size - 1 - i : i;
+      if (!taken.has(f)) return f;
+    }
+    return room.seats.length % size;
+  }
+
+  /** A test bot is named after the character it plays, unless a person typed that very name. */
+  private nameBot(room: Room, bot: Seat): void {
+    const name = this.packOf(room).botNames[bot.face];
+    const clash = !name || room.seats.some((s) => s !== bot && s.name.toLowerCase() === name.toLowerCase());
+    bot.name = clash ? `Bot ${room.seats.indexOf(bot) + 1}` : name;
+  }
+
+  /**
+   * A player chooses their character in the lobby. A character another person holds is taken; one held
+   * by a test bot can be claimed, and the bot moves to the character the player just left.
+   */
+  pickFace(room: Room, seat: Seat, face: number): string | null {
+    if (room.game) return 'Characters are chosen in the lobby, before the game starts.';
+    const cast = this.packOf(room).botNames;
+    if (!Number.isInteger(face) || face < 0 || face >= cast.length) return 'No such character.';
+    if (seat.face === face) return null;
+    room.lastActive = Date.now();
+    const holder = room.seats.find((s) => s !== seat && s.face === face);
+    if (holder && !holder.bot) return `${holder.name} is already playing ${cast[face]}. Pick someone else.`;
+    const old = seat.face;
+    seat.face = face;
+    if (holder) {
+      holder.face = old;
+      this.nameBot(room, holder);
+    }
+    this.broadcast(room);
+    return null;
   }
 
   private packOf(room: Room): Pack {
     return this.packSet.packs.get(room.pack)!;
   }
 
-  /** Host picks the theme pack in the lobby. Test bots are renamed to the new pack's characters. */
+  /**
+   * Host picks the theme pack in the lobby. Everyone keeps their place in the cast, so they become the
+   * new pack's character in that place, and test bots are renamed to match.
+   */
   setPack(room: Room, id: string): void {
     if (room.game) return;
     if (!this.packSet.packs.has(id) || id === room.pack) return;
     room.pack = id;
-    const names = this.packOf(room).botNames;
-    const humans = new Set(room.seats.filter((s) => !s.bot).map((s) => s.name.toLowerCase()));
-    const free = names.filter((n) => !humans.has(n.toLowerCase()));
-    room.seats.filter((s) => s.bot).forEach((s, i) => (s.name = free[i] ?? `Bot ${i + 1}`));
+    const size = this.packOf(room).botNames.length;
+    // A pack with a smaller cast: anyone whose place does not exist there is dealt a free character.
+    for (const s of room.seats) if (s.face >= size) ((s.face = -1), (s.face = this.freeFace(room, !s.bot)));
+    for (const s of room.seats) if (s.bot) this.nameBot(room, s);
     room.picks = {};
     this.cue(room);
     this.broadcast(room);
@@ -469,7 +521,7 @@ export class RoomManager {
       standoff: { intro: this.balance.timers.tiebreakIntroSeconds ?? 0, speech: this.balance.timers.tiebreakSpeechSeconds, vote: this.balance.timers.tiebreakVoteSeconds },
       deadline: room.deadline,
       serverNow: Date.now(),
-      lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, connected: this.online(s), wins: room.scores[s.id]?.wins ?? 0, games: room.scores[s.id]?.games ?? 0 })),
+      lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, face: s.face, connected: this.online(s), wins: room.scores[s.id]?.wins ?? 0, games: room.scores[s.id]?.games ?? 0 })),
       picks: room.picks,
       replay: { streak: room.streak, max: this.replayCap() },
       minPlayers: this.balance.minPlayers,

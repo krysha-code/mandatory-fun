@@ -54,20 +54,55 @@ const server = createServer(async (req, res) => {
 
 const wss = new WebSocketServer({ server, path: '/ws' });
 
+/**
+ * Heartbeat. A phone that falls asleep or walks out of Wi-Fi range does not say goodbye: its connection
+ * just goes quiet. Every few seconds each connection is pinged, and one that did not answer the last
+ * ping is closed, so the room knows who is really here.
+ */
+const HEARTBEAT_MS = 4000;
+const alive = new WeakMap<WebSocket, boolean>();
+setInterval(() => {
+  for (const ws of wss.clients) {
+    if (alive.get(ws) === false) {
+      ws.terminate();
+      continue;
+    }
+    alive.set(ws, false);
+    try {
+      ws.ping();
+    } catch {
+      ws.terminate();
+    }
+  }
+}, HEARTBEAT_MS).unref();
+wss.on('error', () => {});
+
 wss.on('connection', (ws: WebSocket) => {
   let room: Room | undefined;
   let seat: Seat | undefined;
   let isHost = false;
   const err = (message: string) => ws.send(JSON.stringify({ t: 'error', message }));
 
-  ws.on('message', (raw) => {
+  alive.set(ws, true);
+  ws.on('pong', () => alive.set(ws, true));
+  // A broken connection must never take the party down with it.
+  ws.on('error', () => ws.terminate());
+
+  const handle = (raw: unknown) => {
     let msg: Record<string, unknown>;
     try {
       msg = JSON.parse(String(raw));
     } catch {
       return;
     }
+    if (!msg || typeof msg !== 'object') return;
+    alive.set(ws, true);
     const t = msg.t;
+    // Phones and the TV ask "are you there?" every few seconds, so they notice a dead connection fast.
+    if (t === 'ping') {
+      ws.send('{"t":"pong"}');
+      return;
+    }
     if (t === 'host') {
       const code = String(msg.code ?? '').toUpperCase();
       const existing = rooms.rooms.get(code);
@@ -87,6 +122,8 @@ wss.on('connection', (ws: WebSocket) => {
       if (!r) return err('No room with that code. Check the TV.');
       const res = rooms.join(r, String(msg.name ?? ''), msg.token ? String(msg.token) : undefined, ws);
       if (res.error || !res.seat) return err(res.error ?? 'Could not join');
+      // This screen was sitting somewhere else before: that seat is no longer connected.
+      if (room && seat && seat !== res.seat) rooms.left(room, seat, ws);
       room = r;
       seat = res.seat;
       ws.send(JSON.stringify({ t: 'joined', code: r.code, token: seat.token, id: seat.id }));
@@ -111,30 +148,59 @@ wss.on('connection', (ws: WebSocket) => {
       }
       return;
     }
+    if (seat && t === 'character') {
+      const e = rooms.pickFace(room, seat, Number(msg.face));
+      if (e) err(e);
+      return;
+    }
     if (seat && t === 'act' && msg.intent && typeof msg.intent === 'object') {
       const e = rooms.act(room, seat, msg.intent as Intent);
       if (e) err(e);
+    }
+  };
+
+  ws.on('message', (raw) => {
+    try {
+      handle(raw);
+    } catch (e) {
+      console.error('Message could not be handled:', e);
     }
   });
 
   ws.on('close', () => {
     if (room && isHost) room.hosts.delete(ws);
-    if (room && seat && seat.socket === ws) {
-      seat.socket = null;
-      rooms.broadcast(room);
-    }
+    if (room && seat) rooms.left(room, seat, ws);
   });
 });
 
+/**
+ * This computer's address on the home network, for the phones. A Mac can have several (Wi-Fi, a VPN,
+ * virtual machines): home Wi-Fi ranges come first, and the usual Wi-Fi and Ethernet ports before others.
+ */
 function lanAddress(): string | undefined {
-  return Object.values(networkInterfaces())
-    .flat()
-    .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
+  const all = Object.entries(networkInterfaces()).flatMap(([name, list]) => (list ?? []).filter((i) => i.family === 'IPv4' && !i.internal).map((i) => ({ name, address: i.address })));
+  const score = (a: { name: string; address: string }) =>
+    (/^192\.168\./.test(a.address) ? 0 : /^10\./.test(a.address) ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(a.address) ? 2 : /^169\.254\./.test(a.address) ? 9 : 4) * 10 + (/^(en|eth|wl)/.test(a.name) ? 0 : 5);
+  return all.sort((a, b) => score(a) - score(b))[0]?.address;
 }
+
+server.on('error', (e: NodeJS.ErrnoException) => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use: the game is probably already running in another Terminal window.`);
+    console.error(`Use that one, or close it first. To run a second copy: PORT=${PORT + 1} npm run dev`);
+    process.exit(1);
+  }
+  throw e;
+});
+
+// One bad message or a bug in one room should not end everyone's game.
+process.on('uncaughtException', (e) => console.error('Unexpected error (the game keeps running):', e));
+process.on('unhandledRejection', (e) => console.error('Unexpected error (the game keeps running):', e));
 
 server.listen(PORT, () => {
   const lan = lanAddress();
   console.log(`Mandatory Fun is running.`);
   console.log(`  TV / host screen: http://localhost:${PORT}/tv`);
   if (lan) console.log(`  Phones on the same Wi-Fi join at: http://${lan}:${PORT}/play`);
+  else console.log(`  No Wi-Fi or network connection found: phones will not be able to join.`);
 });

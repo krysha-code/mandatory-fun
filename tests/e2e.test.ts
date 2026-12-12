@@ -55,6 +55,12 @@ test('a full game runs over the network to a winner', { timeout: 60_000 }, async
     assert.equal(host.last().pack, 'corporate-hell');
     host.send({ t: 'pack', pack: 'mafia-classic' });
     await host.next((m) => m.t === 'state' && m.pack === 'mafia-classic');
+    // A phone chooses its character in the lobby; one that another person holds is refused.
+    phones[0].send({ t: 'character', face: 3 });
+    await host.next((m) => m.t === 'state' && m.lobby[0].face === 3);
+    phones[1].send({ t: 'character', face: 3 });
+    assert.match((await phones[1].next((m) => m.t === 'error')).message, /already playing/);
+    assert.equal(new Set(host.last().lobby.map((p: any) => p.face)).size, 6);
     host.send({ t: 'start' });
     await host.next((m) => m.t === 'state' && m.game?.phase === 'night');
     let guard = 0;

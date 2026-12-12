@@ -16,7 +16,7 @@ export interface ServerState {
   deadline: number | null;
   serverNow: number;
   /** Everyone seated, with tonight's standings: games won and played in this room. */
-  lobby: { id: string; name: string; bot: boolean; connected: boolean; wins: number; games: number }[];
+  lobby: { id: string; name: string; bot: boolean; /** The character they play: an index into the pack's cast. */ face: number; connected: boolean; wins: number; games: number }[];
   /** The server's choice of narrator line and scene version per story beat, for the current day. */
   picks: Record<string, number>;
   /** Replays played in a row in this lobby, and how many are allowed (0 = no limit). */
@@ -142,9 +142,17 @@ export function esc(s: string): string {
 
 const COLORS = ['#f4b23e', '#4aa3ff', '#3fbf7f', '#d65ce6', '#ff8a5c', '#7fd6e6', '#c9e65c', '#ff6b9a', '#a58cff', '#e6c95c', '#5ce6b0', '#ffa3a3'];
 
+/** The character each seat plays, by lobby position, as the server last reported it. */
+let seatFaces: number[] = [];
+
+/** Tells the name and portrait helpers who plays which character. Call with every state from the server. */
+export function setCast(lobby: { face?: number }[]): void {
+  seatFaces = lobby.map((p) => (typeof p.face === 'number' ? p.face : -1));
+}
+
 /**
  * A player's portrait on a coloured disc, with their initials underneath in case the art is missing.
- * Portraits are cosmetic, handed out in lobby order from the current pack, and carry no game information.
+ * Characters are cosmetic: each player picks one in the lobby (or is dealt one), and it carries no game information.
  */
 export function avatar(name: string, idx: number): string {
   const initials = name.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase();
@@ -159,6 +167,9 @@ export function faceOf(name: string, idx: number): string | null {
   const i = Math.max(0, idx);
   const faces = current?.portraits ?? [];
   if (!faces.length) return null;
+  const chosen = seatFaces[idx] ?? -1;
+  if (chosen >= 0 && chosen < faces.length) return faces[chosen];
+  // Fallback for a state without characters (an older server): the old dealing by name and seat.
   // A test bot named after a pack character wears that character's face; everyone else is dealt faces
   // from the other end of the cast, so people and bots only double up in a full room.
   const own = current?.botNames.indexOf(name) ?? -1;
@@ -217,16 +228,125 @@ export function hash(s: string): number {
   return h;
 }
 
-/** Opens the room socket and reconnects automatically. */
-export function connect(onOpen: (send: (m: object) => void) => void, onMessage: (m: any) => void): (m: object) => void {
-  let ws: WebSocket;
-  const send = (m: object) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+/** The room connection: call it to send a message. */
+export interface Link {
+  (m: object): void;
+  /** Stops reconnecting (this seat was opened on another screen). */
+  stop(): void;
+  /** Drops the current connection and opens a fresh one now. */
+  restart(): void;
+}
+
+/** How often a screen asks the server "are you there?", and how long silence means the connection is dead. */
+const PING_MS = 3000;
+const DEAD_MS = 8000;
+const CONNECT_MS = 4000;
+
+/**
+ * Opens the room socket and keeps it alive. Phones sleep, switch apps and wander out of Wi-Fi range, and
+ * a connection that died that way often still looks open to the browser. So the screen pings the server
+ * every few seconds, checks at once when the page is shown again or the network returns, and opens a
+ * new connection the moment the old one stops answering. `onStatus` is told when the link drops and
+ * when it is back, so the screen can say so.
+ */
+export function connect(onOpen: (send: (m: object) => void) => void, onMessage: (m: any) => void, onStatus: (online: boolean) => void = () => {}): Link {
+  let ws: WebSocket | null = null;
+  let gen = 0;
+  let stopped = false;
+  let heard = Date.now();
+  let started = Date.now();
+  let retry: ReturnType<typeof setTimeout> | null = null;
+  let tries = 0;
+  const send = ((m: object) => {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(m));
+  }) as Link;
   const open = () => {
-    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
-    ws.onopen = () => onOpen(send);
-    ws.onmessage = (e) => onMessage(JSON.parse(e.data));
-    ws.onclose = () => setTimeout(open, 1000);
+    if (stopped) return;
+    if (retry) clearTimeout(retry);
+    retry = null;
+    const my = ++gen;
+    started = Date.now();
+    let sock: WebSocket;
+    try {
+      sock = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    } catch {
+      retry = setTimeout(open, 1000);
+      return;
+    }
+    ws = sock;
+    sock.onopen = () => {
+      if (my !== gen) return;
+      heard = Date.now();
+      tries = 0;
+      onStatus(true);
+      onOpen(send);
+    };
+    sock.onmessage = (e) => {
+      if (my !== gen) return;
+      heard = Date.now();
+      const m = JSON.parse(e.data);
+      if (m.t !== 'pong') onMessage(m);
+    };
+    sock.onclose = sock.onerror = () => {
+      if (my !== gen) return;
+      gen++;
+      onStatus(false);
+      if (retry) clearTimeout(retry);
+      // First retry is quick (a blip), later ones back off to once a second.
+      retry = setTimeout(open, tries++ ? 1000 : 300);
+    };
   };
+  const restart = () => {
+    if (stopped) return;
+    gen++;
+    const old = ws;
+    ws = null;
+    try {
+      old?.close();
+    } catch {
+      /* already closed */
+    }
+    onStatus(false);
+    open();
+  };
+  send.stop = () => {
+    stopped = true;
+    gen++;
+    if (retry) clearTimeout(retry);
+    try {
+      ws?.close();
+    } catch {
+      /* already closed */
+    }
+    ws = null;
+  };
+  send.restart = () => {
+    stopped = false;
+    restart();
+  };
+  setInterval(() => {
+    if (stopped || !ws) return;
+    // A connection that never finishes opening is as dead as one that stopped answering.
+    if (ws.readyState === 0 && Date.now() - started > CONNECT_MS) return restart();
+    if (ws.readyState !== 1) return;
+    if (Date.now() - heard > DEAD_MS) restart();
+    else send({ t: 'ping' });
+  }, PING_MS);
+  // Back from sleep or another app: ask the server at once, and reconnect if it does not answer.
+  const check = () => {
+    if (stopped || document.visibilityState === 'hidden') return;
+    if (!ws || ws.readyState > 1) return restart();
+    if (ws.readyState !== 1) return;
+    const asked = Date.now();
+    send({ t: 'ping' });
+    setTimeout(() => {
+      if (heard < asked) restart();
+    }, 1500);
+  };
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', check);
+  window.addEventListener('focus', check);
   open();
   return send;
 }

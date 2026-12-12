@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "npm run build:client && tsx src/server/main.ts",
     "start": "tsx src/server/main.ts",
+    "party": "npm run build:client && if command -v caffeinate >/dev/null; then caffeinate -dims tsx src/server/main.ts; else tsx src/server/main.ts; fi",
     "build:client": "esbuild src/client/tv.ts src/client/play.ts --bundle --format=esm --outdir=public/js --target=es2020 --sourcemap",
     "sim": "tsx src/sim/run.ts",
     "voice": "tsx tools/gen-voice.ts",

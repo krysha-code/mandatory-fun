@@ -50,6 +50,23 @@ deliberate. One tuned ruleset means a new pack is a writing and art job, not a r
   sit-down tango (these three loop and duck under the narrator), and two short win themes.
 - **Look:** serif type (Didot / Bodoni headings on a Mac), gold on dark brown, italic titles.
 
+## Choosing a character
+
+Every player plays one of the pack's 12 characters. The character is the "avatar": it carries the
+portrait, the character's own death scene and the name the narrator says out loud.
+
+- On joining, a phone is dealt a free character straight away (from the end of the cast, so people
+  and test bots start at opposite ends). Nobody has to choose for the game to start.
+- In the lobby the phone shows the whole cast. Tap a face to play as that character.
+- A character another person holds is taken and cannot be tapped. A character a test bot holds can be
+  claimed: the bot moves to the character the player just left and is renamed after it.
+- Characters lock when the game starts and stay through "Play again". Back in the lobby they can be
+  changed again.
+- If the host switches packs, everyone keeps their place in the cast and becomes the new pack's
+  character in that place (Big Sal becomes PowerPoint Pete).
+- The server owns the choice (`Seat.face` in `src/server/rooms.ts`, sent as `lobby[].face`); the
+  phone sends `{ t: 'character', face }`. Wording: `pickTitle`, `pickHelp`, `pickYou` in `ui`.
+
 ## Files
 
 ```
