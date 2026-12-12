@@ -31,9 +31,14 @@ this wins. Full reasoning: https://claude.ai/artifact/Tf29Kyp1YQbh7Mw8mB2R8D
    The TV names the tied player who has the floor, runs their own 20 s clock, shows who is next, then
    tells everyone to vote again. Speaking order is the order of the tied names.
    Awards and vote counts use the first vote of the turn (everyone voted freely); the revote only
-   decides who leaves. One ballot is leaked per voting turn, from the revote when there is one.
-6. **Results.** Totals, one random leaked ballot (Survey Leak), then the eliminated player's side
-   (host can choose full role or nothing).
+   decides who leaves. At most one ballot is leaked per voting turn, from the revote when there is one.
+6. **Results.** Totals, the eliminated player's side (host can choose full role or nothing), then
+   sometimes one random leaked ballot (Survey Leak). A vote does not leak every time: the chance is
+   30% right after a leak, 60% after one vote with no leak (and for the first vote of a game), and
+   certain after two quiet votes in a row (`rules.surveyLeakChance`, `surveyLeakFirstChance` in
+   `data/balance.json`). About half of all votes leak. Random on purpose, not every other round:
+   if players could tell a vote was safe, the hidden side would vote freely on it and the threat
+   would be gone. A vote with no leak says and shows nothing about it; the results just end sooner.
 
 ## Ghosts
 Eliminated players may keep talking, still win or lose with their side, and get one Severance Vote

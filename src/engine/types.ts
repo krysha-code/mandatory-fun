@@ -49,7 +49,15 @@ export interface RulesConfig {
   noOffboardOnNightOne: boolean;
   minVotesToEliminate: number;
   frameExtraVotes: number;
+  /** How many ballots go public when a vote leaks. */
   surveyLeaksPerVote: number;
+  /**
+   * Chance (0 to 1) that a vote leaks, indexed by how many votes in a row had no leak; the last
+   * entry repeats. Absent: every vote leaks.
+   */
+  surveyLeakChance?: number[];
+  /** Chance that the first vote of a game leaks. Absent: the first entry of surveyLeakChance. */
+  surveyLeakFirstChance?: number;
   defaultReveal: RevealMode;
 }
 

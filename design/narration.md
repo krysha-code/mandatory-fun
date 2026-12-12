@@ -48,7 +48,7 @@ In `narration.json`:
 | Discussion, 30 seconds left | `discussWarn` |
 | Vote | `vote`, plus `voteHow` on day one of a first game |
 | Standoff | `tie`; each speaker gets `cast.name` + `floorGo`; then `tieRevote` |
-| Results | `fired` (suspense card), `cast.out`, side or role, `ghostHow` if first; then `leak`, `cast.leakFrom`, `cast.name` or `leakAbstain` |
+| Results | `fired` (suspense card), `cast.out`, side or role, `ghostHow` if first; then, only when a ballot leaked (about half of all votes), `leak`, `cast.leakFrom`, `cast.name` or `leakAbstain` |
 | End | `spyWin` or `employeeWin`, then `again` (or `capReached` at the replay cap) |
 
 ## Pacing

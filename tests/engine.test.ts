@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import balance from '../data/balance.json' with { type: 'json' };
-import { advance, createGame, nightComplete, submit, type BalanceData } from '../src/engine/game.ts';
+import { advance, createGame, leakChance, nightComplete, submit, type BalanceData } from '../src/engine/game.ts';
 import { playerView, publicView } from '../src/engine/views.ts';
 import type { GameState, Intent, Role } from '../src/engine/types.ts';
 
@@ -266,8 +266,8 @@ test('awards count the first vote of a standoff, not just the revote', async () 
   advance(s);
   assert.equal(s.lastVote!.eliminated, b.id);
   assert.deepEqual(s.lastVote!.firstRound!.totals, { [b.id]: 2, [a.id]: 2 });
-  // The engine leaks exactly one ballot for the whole voting turn.
-  assert.equal(publicView(s).lastVote!.leaks.length, 1);
+  // The engine leaks at most one ballot for the whole voting turn.
+  assert.ok(publicView(s).lastVote!.leaks.length <= 1);
   // Finish the game by voting out every hidden-side player, then check a's two first-round votes still count.
   for (let guard = 0; s.phase !== 'ended' && guard < 80; guard++) {
     if (s.phase === 'vote') {
@@ -278,4 +278,60 @@ test('awards count the first vote of a standoff, not just the revote', async () 
   }
   const quiet = publicView(s).awards!.find((w) => w.title === 'Quietest Threat');
   assert.notEqual(quiet?.name, a.name);
+});
+
+/** Balance with the given leak rules, everything else from data/balance.json. */
+function withLeakRules(rules: Partial<BalanceData['rules']>): BalanceData {
+  return { ...B, rules: { ...B.rules, surveyLeakChance: undefined, surveyLeakFirstChance: undefined, ...rules } };
+}
+
+/** Plays day votes on a big table where everyone abstains, so nobody leaves, and returns whether each vote leaked. */
+function leakPattern(balance: BalanceData, seed: number, votes: number): boolean[] {
+  const roles: Role[] = ['spy', 'auditor', 'hr', 'employee', 'employee', 'employee', 'employee', 'employee'];
+  const roster = roles.map((_, i) => ({ id: `p${i}`, name: `P${i}` }));
+  const s = createGame(roster, { seed, balance });
+  s.players.forEach((p, i) => (p.role = roles[i]));
+  const out: boolean[] = [];
+  while (out.length < votes) {
+    if (s.phase === 'vote') {
+      for (const p of s.players.filter((x) => x.alive)) submit(s, p.id, { type: 'vote', target: null });
+      advance(s);
+      out.push(s.lastVote!.leaks.length > 0);
+    } else advance(s);
+  }
+  return out;
+}
+
+const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
+const VOTES = 6;
+
+test('with no leak chance configured, every vote leaks one ballot', () => {
+  for (const seed of SEEDS.slice(0, 20)) assert.deepEqual(leakPattern(withLeakRules({}), seed, VOTES), Array(VOTES).fill(true));
+});
+
+test('the leak chance follows the run of quiet votes, and the first vote has its own chance', () => {
+  const chances = [0, 1];
+  const s = createGame(Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, name: `P${i}` })), { seed: 1, balance: withLeakRules({ surveyLeakChance: chances, surveyLeakFirstChance: 1 }) });
+  assert.equal(leakChance(s), 1);
+  // Chance 1 on the first vote, 0 right after a leak, 1 after a quiet vote: strict alternation.
+  for (const seed of SEEDS.slice(0, 20)) {
+    assert.deepEqual(leakPattern(withLeakRules({ surveyLeakChance: chances, surveyLeakFirstChance: 1 }), seed, VOTES), [true, false, true, false, true, false]);
+  }
+});
+
+test('shipped leak rules: about half of votes leak, never three quiet votes in a row, no vote is known to be safe', () => {
+  const chances = B.rules.surveyLeakChance!;
+  assert.ok(chances.every((c) => c > 0), 'a zero chance would tell the table a vote is safe');
+  assert.equal(chances[chances.length - 1], 1, 'the last entry must force a leak so quiet runs end');
+  let leaked = 0;
+  const firstVotes = new Set<boolean>();
+  for (const seed of SEEDS) {
+    const pattern = leakPattern(B, seed, VOTES);
+    firstVotes.add(pattern[0]);
+    leaked += pattern.filter(Boolean).length;
+    assert.ok(!pattern.join().includes(Array(chances.length).fill(false).join()), `seed ${seed}: too many quiet votes in a row`);
+  }
+  const rate = leaked / (SEEDS.length * VOTES);
+  assert.ok(rate > 0.4 && rate < 0.6, `leak rate ${rate}`);
+  assert.equal(firstVotes.size, 2, 'the first vote sometimes leaks and sometimes does not');
 });
