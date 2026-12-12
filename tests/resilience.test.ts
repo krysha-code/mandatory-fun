@@ -3,6 +3,7 @@
  * Design: production/qa/playtest-readiness-2026-12-12.md.
  */
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import type { WebSocket } from 'ws';
 import balanceJson from '../data/balance.json' with { type: 'json' };
@@ -10,7 +11,7 @@ import { living, nightTasks, type BalanceData } from '../src/engine/game.ts';
 import { loadPacks } from '../src/server/packs.ts';
 import { RoomManager, type Room, type Seat } from '../src/server/rooms.ts';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const packs = loadPacks(ROOT);
 const balance = balanceJson as unknown as BalanceData;
 const SEATS = balance.minPlayers;

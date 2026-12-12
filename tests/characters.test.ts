@@ -1,5 +1,6 @@
 /** Choosing a character in the lobby: nobody doubles up, non-pickers still get one, packs can switch. */
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import type { WebSocket } from 'ws';
 import balance from '../data/balance.json' with { type: 'json' };
@@ -7,7 +8,7 @@ import type { BalanceData } from '../src/engine/game.ts';
 import { loadPacks } from '../src/server/packs.ts';
 import { RoomManager, type Room, type Seat } from '../src/server/rooms.ts';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const packs = loadPacks(ROOT);
 const CAST = packs.packs.get('mafia-classic')!.botNames;
 const OTHER_CAST = packs.packs.get('corporate-hell')!.botNames;

@@ -1,5 +1,6 @@
 /** Replay: the same lobby plays again without re-joining, and the script changes from game to game. */
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import type { WebSocket } from 'ws';
 import balanceJson from '../data/balance.json' with { type: 'json' };
@@ -7,7 +8,7 @@ import type { BalanceData } from '../src/engine/game.ts';
 import { loadPacks } from '../src/server/packs.ts';
 import { RoomManager, type Room } from '../src/server/rooms.ts';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const packs = loadPacks(ROOT);
 const balance = balanceJson as unknown as BalanceData;
 const CAP = balance.replay!.maxInARow;

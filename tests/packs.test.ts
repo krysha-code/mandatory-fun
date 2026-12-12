@@ -1,5 +1,6 @@
 /** Theme packs: every pack must be complete, so switching packs can never leave a hole in the game. */
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import balance from '../data/balance.json' with { type: 'json' };
@@ -10,7 +11,7 @@ import { publicView } from '../src/engine/views.ts';
 import { loadPacks } from '../src/server/packs.ts';
 import { spokenLines, textHash } from '../tools/gen-voice.ts';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const read = (rel: string) => JSON.parse(readFileSync(`${ROOT}${rel}`, 'utf8'));
 const set = loadPacks(ROOT);
 const ids = [...set.packs.keys()];

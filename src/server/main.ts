@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { networkInterfaces } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { BalanceData } from '../engine/game.ts';
 import type { Intent, RevealMode } from '../engine/types.ts';
@@ -14,7 +15,8 @@ import { sanitizeRecent } from './director.ts';
 import { loadPacks } from './packs.ts';
 import { RoomManager, type Room, type Seat } from './rooms.ts';
 
-const root = new URL('../../', import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: a folder name with a space ("mandatory-fun-main 2") is "%20" in a URL.
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const balance = JSON.parse(readFileSync(join(root, 'data/balance.json'), 'utf8')) as BalanceData;
 const rooms = new RoomManager(balance, loadPacks(root));
 const PORT = Number(process.env.PORT ?? 3000);
@@ -34,10 +36,17 @@ const TYPES: Record<string, string> = {
 const ROUTES: Record<string, string> = { '/': 'public/index.html', '/tv': 'public/tv.html', '/play': 'public/play.html' };
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', 'http://x');
-  let rel = ROUTES[url.pathname];
-  if (!rel && url.pathname.startsWith('/data/')) rel = url.pathname.slice(1);
-  if (!rel) rel = join('public', url.pathname);
+  let path: string;
+  try {
+    // Decoded, so a file whose name has a space or an accent is found.
+    path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
+  let rel = ROUTES[path];
+  if (!rel && path.startsWith('/data/')) rel = path.slice(1);
+  if (!rel) rel = join('public', path);
   const file = normalize(join(root, rel));
   if (!file.startsWith(root) || (!file.startsWith(join(root, 'public')) && !file.startsWith(join(root, 'data')))) {
     res.writeHead(403).end();
