@@ -16,7 +16,7 @@ export interface ServerState {
   deadline: number | null;
   serverNow: number;
   /** Everyone seated, with tonight's standings: games won and played in this room. */
-  lobby: { id: string; name: string; bot: boolean; connected: boolean; wins: number; games: number }[];
+  lobby: { id: string; name: string; bot: boolean; /** The character they play: an index into the pack's cast. */ face: number; connected: boolean; wins: number; games: number }[];
   /** The server's choice of narrator line and scene version per story beat, for the current day. */
   picks: Record<string, number>;
   /** Replays played in a row in this lobby, and how many are allowed (0 = no limit). */
@@ -142,9 +142,17 @@ export function esc(s: string): string {
 
 const COLORS = ['#f4b23e', '#4aa3ff', '#3fbf7f', '#d65ce6', '#ff8a5c', '#7fd6e6', '#c9e65c', '#ff6b9a', '#a58cff', '#e6c95c', '#5ce6b0', '#ffa3a3'];
 
+/** The character each seat plays, by lobby position, as the server last reported it. */
+let seatFaces: number[] = [];
+
+/** Tells the name and portrait helpers who plays which character. Call with every state from the server. */
+export function setCast(lobby: { face?: number }[]): void {
+  seatFaces = lobby.map((p) => (typeof p.face === 'number' ? p.face : -1));
+}
+
 /**
  * A player's portrait on a coloured disc, with their initials underneath in case the art is missing.
- * Portraits are cosmetic, handed out in lobby order from the current pack, and carry no game information.
+ * Characters are cosmetic: each player picks one in the lobby (or is dealt one), and it carries no game information.
  */
 export function avatar(name: string, idx: number): string {
   const initials = name.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase();
@@ -159,6 +167,9 @@ export function faceOf(name: string, idx: number): string | null {
   const i = Math.max(0, idx);
   const faces = current?.portraits ?? [];
   if (!faces.length) return null;
+  const chosen = seatFaces[idx] ?? -1;
+  if (chosen >= 0 && chosen < faces.length) return faces[chosen];
+  // Fallback for a state without characters (an older server): the old dealing by name and seat.
   // A test bot named after a pack character wears that character's face; everyone else is dealt faces
   // from the other end of the cast, so people and bots only double up in a full room.
   const own = current?.botNames.indexOf(name) ?? -1;

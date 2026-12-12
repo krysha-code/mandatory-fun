@@ -111,6 +111,11 @@ wss.on('connection', (ws: WebSocket) => {
       }
       return;
     }
+    if (seat && t === 'character') {
+      const e = rooms.pickFace(room, seat, Number(msg.face));
+      if (e) err(e);
+      return;
+    }
     if (seat && t === 'act' && msg.intent && typeof msg.intent === 'object') {
       const e = rooms.act(room, seat, msg.intent as Intent);
       if (e) err(e);
