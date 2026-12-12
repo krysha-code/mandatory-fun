@@ -5,7 +5,7 @@
   "tagline": "A leadership retreat where trust is mandatory and nobody is safe from HR.",
   "loading": "Loading the retreat...",
   "voice": { "voiceId": "nPczCjzI2devNBz1zQrb", "model": "eleven_v4", "stability": 0.4, "similarity": 0.8 },
-  "music": {},
+  "music": { "lobby": "music-lobby", "night": "music-night", "day": "music-day", "spiesWin": "music-spies-win", "employeesWin": "music-employees-win" },
   "theme": {},
   "factions": { "employees": "Employee", "spies": "Corporate Spy", "neutral": "Wildcard" },
   "portraits": ["powerpoint-pete", "regina-budget", "karen-q4", "synergy-steve", "crypto-craig", "hr-horrigan", "beanie-brad", "deliverable-diane", "slack-samantha", "reply-all-raj", "intern-ivy", "chairman-chuck"],
