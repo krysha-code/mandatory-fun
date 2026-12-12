@@ -9,7 +9,8 @@ import { RoomManager, type Room } from '../src/server/rooms.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const packs = loadPacks(ROOT);
-const balance = balanceJson as unknown as BalanceData;
+// These tests are about what follows the story intro, so it is switched off here; tests/intro.test.ts covers it.
+const balance = { ...balanceJson, intro: { enabled: false, maxSeconds: 1 } } as unknown as BalanceData;
 const CAP = balance.replay!.maxInARow;
 const SEATS = balance.minPlayers;
 

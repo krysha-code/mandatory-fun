@@ -62,7 +62,15 @@ test('a full game runs over the network to a winner', { timeout: 60_000 }, async
     assert.match((await phones[1].next((m) => m.t === 'error')).message, /already playing/);
     assert.equal(new Set(host.last().lobby.map((p: any) => p.face)).size, 6);
     host.send({ t: 'start' });
-    await host.next((m) => m.t === 'state' && m.game?.phase === 'night');
+    // The game opens with the story intro on the TV: chapter one of a story, and nobody can act yet.
+    const opening = await host.next((m) => m.t === 'state' && m.intro === true);
+    assert.equal(opening.story.chapter, 0);
+    assert.equal(opening.story.pack, 'mafia-classic');
+    phones[0].send({ t: 'act', intent: { type: 'survey', answer: 'Vibes' } });
+    assert.match((await phones[0].next((m) => m.t === 'error')).message, /story/);
+    // The TV reports the story told, and the first night begins.
+    host.send({ t: 'narrated', phase: 'intro', day: opening.gameNo });
+    await host.next((m) => m.t === 'state' && m.game?.phase === 'night' && !m.intro);
     let guard = 0;
     while (guard++ < 200) {
       await new Promise((r) => setTimeout(r, 50));
