@@ -168,3 +168,21 @@ test('ending a game from the TV returns everyone to the lobby', () => {
   assert.equal(mgr.start(room), null);
   stop(room);
 });
+
+test('a player who comes back during the grace gets time to act', () => {
+  const { mgr, room, people } = party();
+  mgr.start(room);
+  const full = room.deadline!;
+  const sleepy = people[3];
+  mgr.left(room, sleepy.seat, sleepy.socket);
+  actAtNight(mgr, room, people, [sleepy.seat]);
+  assert.ok(room.deadline! - Date.now() <= GRACE_MS + SLACK_MS);
+  mgr.join(room, sleepy.seat.name, sleepy.seat.token, fakeSocket());
+  const left = room.deadline! - Date.now();
+  const REJOIN_MS = (balance.timers.rejoinSeconds ?? 0) * 1000;
+  assert.ok(left > GRACE_MS + SLACK_MS && left <= REJOIN_MS + SLACK_MS, `clock reopened for the returning player, got ${left}ms`);
+  assert.ok(room.deadline! <= full);
+  actAtNight(mgr, room, [sleepy]);
+  assert.ok(room.deadline! - Date.now() <= 1500 + SLACK_MS, 'and once they act, the night ends at once');
+  stop(room);
+});

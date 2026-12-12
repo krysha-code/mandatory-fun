@@ -47,6 +47,10 @@ export interface Room {
   pack: string;
   game: GameState | null;
   deadline: number | null;
+  /** True while the current deadline was pulled forward because everyone still to act was away. */
+  graced?: boolean;
+  /** When the current phase ends if nobody shortens it: what a returning player's clock is measured against. */
+  fullDeadline?: number | null;
   timer: NodeJS.Timeout | null;
   lastActive: number;
   gamesPlayed: number;
@@ -327,6 +331,8 @@ export class RoomManager {
     if (g.phase !== 'ended') {
       const secs = this.phaseSeconds(g);
       room.deadline = Date.now() + secs * 1000;
+      room.fullDeadline = room.deadline;
+      room.graced = false;
       room.timer = setTimeout(() => this.timeout(room), secs * 1000);
       this.botsAct(room);
     } else this.score(room);
@@ -382,9 +388,22 @@ export class RoomManager {
         const seat = room.seats.find((s) => s.id === p.id);
         return !!seat && this.online(seat);
       });
-      if (here.length) return;
+      if (here.length) {
+        // Someone who was away came back while the room was about to move on without them: they get
+        // a fair moment to act (`rejoinSeconds`), never more than the phase had left anyway.
+        if (room.graced) {
+          room.graced = false;
+          const back = Math.min(room.fullDeadline ?? Infinity, Date.now() + Math.max(1, g.settings.timers.rejoinSeconds ?? 15) * 1000);
+          if (room.timer) clearTimeout(room.timer);
+          room.deadline = back;
+          room.timer = setTimeout(() => this.timeout(room), Math.max(0, back - Date.now()));
+          this.broadcast(room);
+        }
+        return;
+      }
       wait = Math.max(1, g.settings.timers.awayGraceSeconds ?? 8) * 1000;
-    }
+      room.graced = true;
+    } else room.graced = false;
     const soon = Date.now() + wait;
     if (room.deadline !== null && room.deadline <= soon) return;
     if (room.timer) clearTimeout(room.timer);
@@ -417,7 +436,10 @@ export class RoomManager {
         const nonSpies = others.filter((o) => !isSpy(o));
         if (isSpy(p)) {
           const action = g.day === 1 ? 'frame' : 'offboard';
-          const humanSpy = room.seats.find((s) => !s.bot && isSpy(getPlayer(g, s.id)!) && g.night.spy[s.id]);
+          const humanSpy = room.seats.find((s) => {
+            const hp = s.bot ? undefined : getPlayer(g, s.id); // a seat waiting for the next game has no player
+            return !!hp && isSpy(hp) && g.night.spy[s.id];
+          });
           const copy = humanSpy ? g.night.spy[humanSpy.id] : null;
           submit(g, p.id, copy ? { type: 'spy', ...copy } : { type: 'spy', action, target: pick(g, nonSpies)?.id ?? null });
         }

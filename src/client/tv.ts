@@ -539,6 +539,7 @@ setInterval(() => {
       }
       box.dataset.turn = key;
       box.innerHTML = standoffHtml(g);
+      fit();
     } else {
       const c = document.getElementById('turnclock');
       if (c) c.textContent = fmt(turn.left);
@@ -789,7 +790,7 @@ function present(): void {
     }
     case 'tiebreak': {
       const l = nl('tie');
-      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title">${g.tiebreakIds.map((id) => full(g, id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, (st!.standoff.intro || 6) * 1000, '', sceneArt('day'));
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title ${g.tiebreakIds.length > 3 ? 'crowd' : g.tiebreakIds.length > 2 ? 'many' : ''}">${g.tiebreakIds.map((id) => full(g, id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, (st!.standoff.intro || 6) * 1000, '', sceneArt('day'));
       sting('alarm');
       void perform([l]);
       break;

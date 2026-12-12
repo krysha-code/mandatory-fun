@@ -250,7 +250,14 @@ function castPicker(): string {
 
 function render(): void {
   if (!st || !pack || !st.me && !st.lobby.some((p) => p.id === st!.you)) {
+    // The form is redrawn when the pack loads or the connection changes: keep what was typed so far.
+    const typed = { code: app.querySelector<HTMLInputElement>('#code')?.value, name: app.querySelector<HTMLInputElement>('#name')?.value, focus: document.activeElement?.id };
     app.innerHTML = (offline ? OFFLINE : '') + joinForm() + (err ? `<div class="err">${esc(err)}</div>` : '');
+    for (const id of ['code', 'name'] as const) {
+      const el = app.querySelector<HTMLInputElement>(`#${id}`)!;
+      if (typed[id] !== undefined) el.value = typed[id]!;
+      if (typed.focus === id) el.focus();
+    }
     const btn = app.querySelector<HTMLButtonElement>('#join')!;
     btn.onclick = () => {
       const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').toUpperCase().trim();

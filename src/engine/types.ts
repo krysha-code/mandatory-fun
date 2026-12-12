@@ -38,6 +38,8 @@ export interface Timers {
   tiebreakIntroSeconds?: number;
   /** Seconds a night or vote still waits for players whose phone is not connected, once everyone else has acted. */
   awayGraceSeconds?: number;
+  /** Seconds a player gets to act when they reconnect while the room was about to move on without them. */
+  rejoinSeconds?: number;
   tiebreakSpeechSeconds: number;
   tiebreakVoteSeconds: number;
   resultsSeconds: number;

@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const pwRoot = process.env.PW_ROOT ?? '/opt/node22/lib/node_modules';
 const { chromium } = createRequire(pwRoot + '/')('playwright');
 let WS;
-WS = createRequire((process.env.MF_ROOT ?? '/home/user/mandatory-fun') + '/')('ws');
+WS = createRequire((process.env.MF_ROOT ?? process.cwd()) + '/')('ws');
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const PORT = Number(arg('port', 3111));
@@ -77,7 +77,7 @@ function robot() {
     if (phase === 'vote' || phase === 'tiebreak') {
       if (app.textContent.includes('Your vote:')) return;
       const t = q('[data-kind="vote"]');
-      if (t.length && Math.random() < 0.5) { rnd(t).click(); R.taps++; }
+      if (t.length && Math.random() < 0.5) { (Math.random() < 0.75 ? t[0] : rnd(t)).click(); R.taps++; }
     }
   }, 350);
 }
