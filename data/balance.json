@@ -68,7 +68,7 @@
     }
   },
   "timers": {
-    "_note": "morningSeconds and resultsSeconds are upper limits: the TV tells the server when the narrator has finished those two scenes and the game moves on straight away. tiebreakIntroSeconds is the pause before the first standoff speaker, while the narrator explains the standoff.",
+    "_note": "morningSeconds and resultsSeconds are upper limits: the TV tells the server when the narrator has finished those two scenes and the game moves on straight away. tiebreakIntroSeconds is the pause before the first standoff speaker, while the narrator explains the standoff. awayGraceSeconds: once everyone whose phone is connected has acted at night or in a vote, how long the game still waits for players whose phone is asleep or gone. rejoinSeconds: if one of them reconnects during that wait, how long they get to act.",
     "nightSeconds": 45,
     "firstNightSeconds": 80,
     "morningSeconds": 50,
@@ -77,6 +77,8 @@
     "discussionMinSeconds": 90,
     "outageDiscussionSeconds": 60,
     "voteSeconds": 40,
+    "awayGraceSeconds": 8,
+    "rejoinSeconds": 15,
     "tiebreakIntroSeconds": 12,
     "tiebreakSpeechSeconds": 20,
     "tiebreakVoteSeconds": 20,

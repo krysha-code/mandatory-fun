@@ -19,6 +19,11 @@ let swearOpen = false;
 let swearPick: Role | null = null;
 let joining: { code: string; name: string } | null = null;
 let ws: ((m: object) => void) | null = null;
+/** The connection to the game has been down for more than a moment. */
+let offline = false;
+let offlineTimer: ReturnType<typeof setTimeout> | null = null;
+/** This seat was opened on another screen, so this one has stopped. */
+let replaced = false;
 
 const stored = () => JSON.parse(localStorage.getItem('mf-seat') ?? 'null') as { code: string; token: string; name: string } | null;
 
@@ -62,11 +67,26 @@ const send = connect(
         return;
       }
     }
+    if (m.t === 'replaced') {
+      // This seat was opened on another screen. Stop here, or the two screens would fight over it.
+      replaced = true;
+      send.stop();
+    }
     if (m.t === 'error') {
       err = m.message;
       if (!st) localStorage.removeItem('mf-seat');
     }
     render();
+  },
+  (up) => {
+    if (offlineTimer) clearTimeout(offlineTimer);
+    offlineTimer = null;
+    if (up) {
+      if (offline) ((offline = false), render());
+      return;
+    }
+    // A blip of under a second is not worth a warning.
+    offlineTimer = setTimeout(() => ((offline = true), render()), 1200);
   },
 );
 
@@ -76,6 +96,9 @@ const idx = (id: string) => st!.lobby.findIndex((p) => p.id === id);
 
 /** The current pack's name for a Spy team action. */
 const actionName = (a: string | null) => ui(a === 'offboard' ? 'actionOffboard' : a === 'frame' ? 'actionFrame' : 'actionOutage');
+
+/** Shown while the phone has no connection to the game, so taps are not lost without a word. */
+const OFFLINE = `<div class="offline"><b>Reconnecting...</b> Check you are on the Wi-Fi. Your seat is safe.</div>`;
 
 function joinForm(): string {
   const seat = stored();
@@ -90,12 +113,13 @@ function roleCard(): string {
   const me = st!.me!;
   const r = roles[me.you.role];
   const mates = me.teammates.length ? `<p>${esc(ui('teammates'))} <b>${me.teammates.map((t) => esc(t.name) + (t.alive ? '' : ' (gone)')).join(', ')}</b></p>` : '';
-  return `<div class="rolecard ${r.faction}" id="rolecard">
+  // Closed, the card is one line, so the buttons for tonight's task or the vote are on screen without scrolling.
+  return `<div class="rolecard ${showRole ? r.faction : 'closed'}" id="rolecard">
     <div class="row"><span class="muted grow">Your secret role ${showRole ? '(tap to hide)' : '(tap to show)'}</span>${me.you.alive ? '' : '<span class="tag">Ghost</span>'}</div>
-    <div class="${showRole ? '' : 'hidden-role'}">
+    ${showRole ? `<div>
       <h2>${esc(r.name)}</h2><p><span class="tag ${r.faction}">${esc(factionLabel(r.faction))}</span></p>
       <p>${esc(r.ability)}</p><p><b>Goal:</b> ${esc(r.goal)}</p><p class="muted"><i>${esc(r.flavor)}</i></p>${mates}
-    </div></div>`;
+    </div>` : ''}</div>`;
 }
 
 function targets(kind: string, filter: (id: string) => boolean): string {
@@ -226,7 +250,14 @@ function castPicker(): string {
 
 function render(): void {
   if (!st || !pack || !st.me && !st.lobby.some((p) => p.id === st!.you)) {
-    app.innerHTML = joinForm() + (err ? `<div class="err">${esc(err)}</div>` : '');
+    // The form is redrawn when the pack loads or the connection changes: keep what was typed so far.
+    const typed = { code: app.querySelector<HTMLInputElement>('#code')?.value, name: app.querySelector<HTMLInputElement>('#name')?.value, focus: document.activeElement?.id };
+    app.innerHTML = (offline ? OFFLINE : '') + joinForm() + (err ? `<div class="err">${esc(err)}</div>` : '');
+    for (const id of ['code', 'name'] as const) {
+      const el = app.querySelector<HTMLInputElement>(`#${id}`)!;
+      if (typed[id] !== undefined) el.value = typed[id]!;
+      if (typed.focus === id) el.focus();
+    }
     const btn = app.querySelector<HTMLButtonElement>('#join')!;
     btn.onclick = () => {
       const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').toUpperCase().trim();
@@ -234,6 +265,15 @@ function render(): void {
       joining = { code, name };
       localStorage.removeItem('mf-seat');
       ws?.({ t: 'join', code, name });
+    };
+    return;
+  }
+  if (replaced) {
+    app.innerHTML = `<div class="panel center"><h3>Your seat is open on another screen</h3><p class="muted">You can only play from one screen at a time.</p><button class="primary" id="takeback" style="width:100%">Play on this screen instead</button></div>`;
+    app.querySelector<HTMLButtonElement>('#takeback')!.onclick = () => {
+      replaced = false;
+      send.restart();
+      render();
     };
     return;
   }
@@ -245,7 +285,7 @@ function render(): void {
   const top = `<div class="row"><span class="grow"><b>${esc(myName)}</b>${myChar && myChar !== myName ? ` <span class="tag">${esc(myChar)}</span>` : ''} <span class="muted">room ${esc(st.code)}</span></span>${g ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
   let body = '';
   if (!g || !st.me) {
-    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.</p></div>${g ? '' : castPicker()}`;
+    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${g && g.phase !== 'ended' ? 'A game is under way. You are in for the next one: watch the TV until then, and keep this page open.' : g ? 'You are in for the next game. Keep this page open.' : `${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.`}</p></div>${g ? '' : castPicker()}`;
   } else {
     body = roleCard();
     // Night one: the narrator tells everyone to read their role, so the phone points at the card too.
@@ -256,7 +296,7 @@ function render(): void {
     else if (g.phase === 'results') body += `<div class="panel"><p class="muted">${esc(ui('resultsOnTv'))}</p></div>` + notes();
     else body += ended() + notes();
   }
-  app.innerHTML = top + (err ? `<div class="err">${esc(err)}</div>` : '') + body;
+  app.innerHTML = (offline ? OFFLINE : '') + top + (err ? `<div class="err">${esc(err)}</div>` : '') + body;
   wire();
 }
 

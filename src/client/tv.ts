@@ -3,7 +3,7 @@ import qrcode from 'qrcode-generator';
 import { applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, factionLabel, fmt, fullName, hash, nameTag, loadPack, loadPackList, secondsLeft, setCast, ui, uiHtml, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
-import { audibleTracks, cinematic, closeCinematic, confetti, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
+import { audibleTracks, audioAllowed, audioBlocked, onAudioBlocked, cinematic, closeCinematic, confetti, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
 
 const app = document.getElementById('app')!;
 // For the automated audio checks: lets a test ask which music tracks are audible.
@@ -21,13 +21,39 @@ let announce = false;
 /** The end-of-game story overlay is open. */
 let recapOpen = false;
 
-const saved = JSON.parse(sessionStorage.getItem('mf-host') ?? 'null') as { code: string; hostToken: string } | null;
+/**
+ * This TV's room, remembered across page reloads and a tab closed by accident, so the game in progress
+ * is picked up again. Open /tv?new to start a fresh room instead.
+ */
+const HOST_KEY = 'mf-host';
+function savedRoom(): { code: string; hostToken: string } | null {
+  if (new URLSearchParams(location.search).has('new')) return null;
+  try {
+    return JSON.parse(localStorage.getItem(HOST_KEY) ?? sessionStorage.getItem(HOST_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+let saved = savedRoom();
+/** The connection to the game server is down (the server was stopped, or the Mac went to sleep). */
+let offline = false;
+/** The host asked to end the running game and has to press once more to confirm. */
+let endArmed = false;
+let endTimer: ReturnType<typeof setTimeout> | null = null;
 
 const send = connect(
   (s) => s({ t: 'host', code: saved?.code, hostToken: saved?.hostToken, recent: heardSoFar() }),
   (m) => {
     if (m.t === 'hosted') {
-      sessionStorage.setItem('mf-host', JSON.stringify({ code: m.code, hostToken: m.hostToken }));
+      saved = { code: m.code, hostToken: m.hostToken };
+      try {
+        localStorage.setItem(HOST_KEY, JSON.stringify(saved));
+        sessionStorage.setItem(HOST_KEY, JSON.stringify(saved));
+      } catch {
+        /* Private browsing: the room is still remembered until this tab closes. */
+      }
+      // Asked for a fresh room with /tv?new: drop the flag, so a reload stays in this room.
+      if (location.search.includes('new')) history.replaceState(null, '', location.pathname);
       lanJoinUrl = m.lanJoinUrl;
     }
     if (m.t === 'state') {
@@ -47,7 +73,43 @@ const send = connect(
       render();
     }
   },
+  (up) => {
+    offline = !up;
+    notices();
+  },
 );
+
+/** Warnings pinned to the top of the TV: no connection to the game, or the browser is holding the sound back. */
+function notices(): void {
+  let el = document.getElementById('notice');
+  const text = offline ? 'Reconnecting to the game... (is it still running on the computer?)' : audioBlocked() && !isMuted() ? 'Sound is off. Click anywhere on this screen to turn it on.' : '';
+  if (!text) {
+    el?.remove();
+    return;
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'notice';
+    el.className = 'notice';
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+}
+// Any click on the page lets the browser play sound again.
+document.addEventListener('click', (e) => {
+  unlockAudio();
+  // The first click in the lobby, wherever it lands, starts the narrator's welcome.
+  if (st && !st.game && pack && !welcomed && !(e.target as HTMLElement | null)?.closest?.('[data-do="start"],[data-do="mute"]')) {
+    welcomed = true;
+    void speak(nl('intro'), nl('howToJoin'));
+  }
+  if (audioBlocked()) {
+    audioAllowed();
+    notices();
+    if (st && pack) render();
+  }
+});
+onAudioBlocked(notices);
 
 /** Switches the whole screen (words, colours, art, voice, music) to the room's theme pack. */
 async function usePack(id: string): Promise<void> {
@@ -146,6 +208,9 @@ function replayNotes(): string {
   const out: string[] = [];
   const capped = r.max > 0 && r.streak >= r.max;
   if (capped) out.push(`<p class="replay-note"><b>${esc(ui('replayCapNote', { n: r.streak + 1 }))}</b></p>`);
+  const g = st!.game;
+  const fresh = g ? st!.lobby.filter((p) => !g.players.some((x) => x.id === p.id)).map((p) => p.name) : [];
+  if (fresh.length && !capped) out.push(`<p class="replay-note"><b>Joining the next game: ${esc(fresh.join(', '))}</b></p>`);
   const away = st!.lobby.filter((p) => !p.connected).map((p) => p.name);
   if (away.length && !capped) out.push(`<p class="replay-note muted">${esc(ui('awayNote', { names: away.join(', ') }))}</p>`);
   return out.join('');
@@ -179,6 +244,7 @@ function hostBar(): string {
     parts.push(`<button data-do="recap">${esc(ui('recapButton'))}</button>`);
   } else {
     parts.push(`<button class="ghost" data-do="skip">${g.phase === 'discussion' ? 'Skip to vote' : 'Skip phase'}</button>`);
+    parts.push(`<button class="ghost" data-do="end">${endArmed ? 'Press again to end this game for everyone' : 'End game'}</button>`);
   }
   parts.push(`<button class="ghost" data-do="mute">${isMuted() ? 'Narrator: off' : 'Narrator: on'}</button>`);
   return `<div class="host-bar">${parts.join('')}${err ? `<span class="tag nda">${esc(err)}</span>` : ''}</div>`;
@@ -194,7 +260,7 @@ function lobby(): string {
       <p class="muted"><b>${esc(ui('qrHelp'))}</b><br>Or open <b>${esc(joinUrl())}</b> and enter code <b>${esc(st!.code)}</b>. ${st!.minPlayers} to ${st!.maxPlayers} players. Playing remotely? Share this screen on your call.</p></div>
     </div>
     <div class="panel"><h3>${esc(ui('lobbyCount', { n: st!.lobby.length, max: st!.maxPlayers }))}</h3>
-      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${nameTag(p.name, i)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''} ${winsTag(p.id)}</div></div>`).join('')}</div>
+      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${nameTag(p.name, i)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''} ${winsTag(p.id)}</div><button class="kick" data-kick="${esc(p.id)}" title="Remove ${esc(p.name)} from the room">✕</button></div>`).join('')}</div>
     </div>
   </div>${hostBar()}`;
 }
@@ -409,12 +475,28 @@ function render(): void {
       // The host moving the game along cuts the narrator off; otherwise a sentence always finishes.
       if (what === 'start' || what === 'skip' || what === 'again' || what === 'rematch') hush();
       if (what === 'again' || what === 'rematch') closeCinematic();
+      if (what === 'end') {
+        // Ending a game is a two-press button, so a slip of the mouse cannot throw a game away.
+        if (endTimer) clearTimeout(endTimer);
+        if (!endArmed) {
+          endArmed = true;
+          endTimer = setTimeout(() => ((endArmed = false), render()), 4000);
+          render();
+          return;
+        }
+        endArmed = false;
+        hush();
+        closeCinematic();
+        send({ t: 'rematch' });
+        return;
+      }
       if (what === 'recap') ((recapOpen = !recapOpen), render());
       else if (what === 'bots') send({ t: 'bots', count: 1 });
       else if (what === 'mute') (setMuted(!isMuted()), render());
       else send({ t: what });
     };
   });
+  app.querySelectorAll<HTMLButtonElement>('[data-kick]').forEach((b) => (b.onclick = () => send({ t: 'remove', id: b.dataset.kick })));
   app.querySelectorAll<HTMLButtonElement>('[data-pack]').forEach((b) => {
     b.onclick = () => {
       unlockAudio();
@@ -457,6 +539,7 @@ setInterval(() => {
       }
       box.dataset.turn = key;
       box.innerHTML = standoffHtml(g);
+      fit();
     } else {
       const c = document.getElementById('turnclock');
       if (c) c.textContent = fmt(turn.left);
@@ -567,7 +650,8 @@ const readMs = (text: string) => Math.min(9000, 1500 + text.length * 45);
  */
 async function perform(lines: Say[]): Promise<boolean> {
   const at = lastBeat;
-  if (!isMuted()) {
+  // With the sound held back by the browser the lines are read on screen, like with the narrator off.
+  if (!isMuted() && !audioBlocked()) {
     const told = await speak(...lines);
     if (told) return lastBeat === at;
     // Cut short: by a newer line (not finished), or because the host switched the narrator off.
@@ -706,7 +790,7 @@ function present(): void {
     }
     case 'tiebreak': {
       const l = nl('tie');
-      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title">${g.tiebreakIds.map((id) => full(g, id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, (st!.standoff.intro || 6) * 1000, '', sceneArt('day'));
+      cinematic(`<div class="slide"><div class="kicker">${esc(ui('tieKicker'))}</div><div class="title ${g.tiebreakIds.length > 3 ? 'crowd' : g.tiebreakIds.length > 2 ? 'many' : ''}">${g.tiebreakIds.map((id) => full(g, id)).join(' vs ')}</div><p class="sub">${esc(l.text)}</p></div>`, (st!.standoff.intro || 6) * 1000, '', sceneArt('day'));
       sting('alarm');
       void perform([l]);
       break;

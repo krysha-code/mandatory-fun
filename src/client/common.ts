@@ -228,16 +228,125 @@ export function hash(s: string): number {
   return h;
 }
 
-/** Opens the room socket and reconnects automatically. */
-export function connect(onOpen: (send: (m: object) => void) => void, onMessage: (m: any) => void): (m: object) => void {
-  let ws: WebSocket;
-  const send = (m: object) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+/** The room connection: call it to send a message. */
+export interface Link {
+  (m: object): void;
+  /** Stops reconnecting (this seat was opened on another screen). */
+  stop(): void;
+  /** Drops the current connection and opens a fresh one now. */
+  restart(): void;
+}
+
+/** How often a screen asks the server "are you there?", and how long silence means the connection is dead. */
+const PING_MS = 3000;
+const DEAD_MS = 8000;
+const CONNECT_MS = 4000;
+
+/**
+ * Opens the room socket and keeps it alive. Phones sleep, switch apps and wander out of Wi-Fi range, and
+ * a connection that died that way often still looks open to the browser. So the screen pings the server
+ * every few seconds, checks at once when the page is shown again or the network returns, and opens a
+ * new connection the moment the old one stops answering. `onStatus` is told when the link drops and
+ * when it is back, so the screen can say so.
+ */
+export function connect(onOpen: (send: (m: object) => void) => void, onMessage: (m: any) => void, onStatus: (online: boolean) => void = () => {}): Link {
+  let ws: WebSocket | null = null;
+  let gen = 0;
+  let stopped = false;
+  let heard = Date.now();
+  let started = Date.now();
+  let retry: ReturnType<typeof setTimeout> | null = null;
+  let tries = 0;
+  const send = ((m: object) => {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(m));
+  }) as Link;
   const open = () => {
-    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
-    ws.onopen = () => onOpen(send);
-    ws.onmessage = (e) => onMessage(JSON.parse(e.data));
-    ws.onclose = () => setTimeout(open, 1000);
+    if (stopped) return;
+    if (retry) clearTimeout(retry);
+    retry = null;
+    const my = ++gen;
+    started = Date.now();
+    let sock: WebSocket;
+    try {
+      sock = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    } catch {
+      retry = setTimeout(open, 1000);
+      return;
+    }
+    ws = sock;
+    sock.onopen = () => {
+      if (my !== gen) return;
+      heard = Date.now();
+      tries = 0;
+      onStatus(true);
+      onOpen(send);
+    };
+    sock.onmessage = (e) => {
+      if (my !== gen) return;
+      heard = Date.now();
+      const m = JSON.parse(e.data);
+      if (m.t !== 'pong') onMessage(m);
+    };
+    sock.onclose = sock.onerror = () => {
+      if (my !== gen) return;
+      gen++;
+      onStatus(false);
+      if (retry) clearTimeout(retry);
+      // First retry is quick (a blip), later ones back off to once a second.
+      retry = setTimeout(open, tries++ ? 1000 : 300);
+    };
   };
+  const restart = () => {
+    if (stopped) return;
+    gen++;
+    const old = ws;
+    ws = null;
+    try {
+      old?.close();
+    } catch {
+      /* already closed */
+    }
+    onStatus(false);
+    open();
+  };
+  send.stop = () => {
+    stopped = true;
+    gen++;
+    if (retry) clearTimeout(retry);
+    try {
+      ws?.close();
+    } catch {
+      /* already closed */
+    }
+    ws = null;
+  };
+  send.restart = () => {
+    stopped = false;
+    restart();
+  };
+  setInterval(() => {
+    if (stopped || !ws) return;
+    // A connection that never finishes opening is as dead as one that stopped answering.
+    if (ws.readyState === 0 && Date.now() - started > CONNECT_MS) return restart();
+    if (ws.readyState !== 1) return;
+    if (Date.now() - heard > DEAD_MS) restart();
+    else send({ t: 'ping' });
+  }, PING_MS);
+  // Back from sleep or another app: ask the server at once, and reconnect if it does not answer.
+  const check = () => {
+    if (stopped || document.visibilityState === 'hidden') return;
+    if (!ws || ws.readyState > 1) return restart();
+    if (ws.readyState !== 1) return;
+    const asked = Date.now();
+    send({ t: 'ping' });
+    setTimeout(() => {
+      if (heard < asked) restart();
+    }, 1500);
+  };
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', check);
+  window.addEventListener('focus', check);
   open();
   return send;
 }

@@ -91,7 +91,7 @@ export function music(name: string | null | undefined, loop = true): void {
   const t: Track = { el, name: want, timer: null };
   tracks.add(t);
   tune = t;
-  if (!muted) void el.play().catch(() => {});
+  if (!muted) void el.play().catch((e: unknown) => (e as { name?: string })?.name === 'NotAllowedError' && blockedNow());
   fade(t, talking ? MUSIC_DUCKED : MUSIC_VOLUME, CROSSFADE);
 }
 
@@ -166,8 +166,39 @@ function playClip(url: string): Promise<void> {
       if (playing === a) playing = null;
       resolve();
     };
-    a.play().catch(() => resolve());
+    a.play().catch((e: unknown) => {
+      if ((e as { name?: string })?.name === 'NotAllowedError') blockedNow();
+      resolve();
+    });
   });
+}
+
+let blocked = false;
+let onBlocked: () => void = () => {};
+
+/**
+ * True when the browser refused to play sound because nobody has clicked on the page yet (it does that
+ * after a reload). The TV then asks for a click instead of running the show in silence.
+ */
+export function audioBlocked(): boolean {
+  return blocked;
+}
+
+/** Registers what to do when sound turns out to be blocked. */
+export function onAudioBlocked(cb: () => void): void {
+  onBlocked = cb;
+}
+
+/** Call after a click on the page: sound is allowed again, and the music picks up. */
+export function audioAllowed(): void {
+  blocked = false;
+  if (tune && tune.el.paused && !muted) void tune.el.play().catch(() => {});
+}
+
+function blockedNow(): void {
+  if (blocked) return;
+  blocked = true;
+  onBlocked();
 }
 
 function browserSay(text: string): Promise<void> {

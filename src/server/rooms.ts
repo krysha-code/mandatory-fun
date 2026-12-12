@@ -13,6 +13,7 @@ import {
   isSpy,
   living,
   nightComplete,
+  nightTasks,
   submit,
   votesComplete,
   type BalanceData,
@@ -46,6 +47,10 @@ export interface Room {
   pack: string;
   game: GameState | null;
   deadline: number | null;
+  /** True while the current deadline was pulled forward because everyone still to act was away. */
+  graced?: boolean;
+  /** When the current phase ends if nobody shortens it: what a returning player's clock is measured against. */
+  fullDeadline?: number | null;
   timer: NodeJS.Timeout | null;
   lastActive: number;
   gamesPlayed: number;
@@ -123,23 +128,57 @@ export class RoomManager {
     return room;
   }
 
+  /**
+   * Seats a phone. A phone that was here before gets its own seat back: by its saved token, or, when the
+   * browser has forgotten that (a closed tab, a different browser, private browsing), by typing the same
+   * name while that seat is not connected. A newcomer may sit down at any time; if a game is running they
+   * wait and are dealt in when the next one starts.
+   */
   join(room: Room, name: string, token: string | undefined, socket: WebSocket): { seat?: Seat; error?: string } {
     room.lastActive = Date.now();
-    const existing = token ? room.seats.find((s) => s.token === token) : undefined;
+    const clean = name.trim().replace(/\s+/g, ' ').slice(0, 18);
+    const byToken = token ? room.seats.find((s) => s.token === token) : undefined;
+    const byName = clean ? room.seats.find((s) => !s.bot && s.name.toLowerCase() === clean.toLowerCase()) : undefined;
+    const existing = byToken ?? (byName && !this.online(byName) ? byName : undefined);
     if (existing) {
+      const old = existing.socket;
       existing.socket = socket;
+      // The seat has one phone at a time: the screen it was on before is let go.
+      if (old && old !== socket) {
+        try {
+          // Told why, so the old screen does not reconnect and take the seat straight back.
+          old.send('{"t":"replaced"}');
+          old.close();
+        } catch {
+          /* already gone */
+        }
+      }
+      this.broadcast(room);
+      this.maybeEarly(room);
       return { seat: existing };
     }
-    if (room.game && room.game.phase !== 'ended') return { error: 'A game is in progress. Join for the rematch.' };
-    if (room.seats.length >= this.balance.maxPlayers) return { error: 'This room is full (12 players).' };
-    const clean = name.trim().replace(/\s+/g, ' ').slice(0, 18);
+    if (room.seats.length >= this.balance.maxPlayers) return { error: `This room is full (${this.balance.maxPlayers} players).` };
     if (!clean) return { error: 'Enter a name' };
+    if (byName) return { error: 'That name is taken in this room. If that is you on another screen, close it there, wait ten seconds and try again.' };
     if (room.seats.some((s) => s.name.toLowerCase() === clean.toLowerCase())) return { error: 'That name is taken in this room' };
     // Until they choose, a player is dealt a character from the far end of the cast, away from the test bots.
     const seat: Seat = { id: randomBytes(4).toString('hex'), name: clean, token: randomBytes(12).toString('hex'), socket, bot: false, face: this.freeFace(room, true) };
     room.seats.push(seat);
     this.broadcast(room);
     return { seat };
+  }
+
+  /** True when a seat's phone is connected right now. Test bots are always here. */
+  private online(seat: Seat): boolean {
+    return seat.bot || (!!seat.socket && seat.socket.readyState === 1);
+  }
+
+  /** A phone's connection closed. The seat stays; the game stops waiting for it (see maybeEarly). */
+  left(room: Room, seat: Seat, socket: WebSocket): void {
+    if (seat.socket !== socket) return;
+    seat.socket = null;
+    this.broadcast(room);
+    this.maybeEarly(room);
   }
 
   addBots(room: Room, count: number): void {
@@ -213,7 +252,8 @@ export class RoomManager {
   }
 
   removeSeat(room: Room, id: string): void {
-    if (room.game && room.game.phase !== 'ended') return;
+    // A player in the running game keeps their seat; someone waiting for the next game can be removed.
+    if (room.game && room.game.phase !== 'ended' && getPlayer(room.game, id)) return;
     room.seats = room.seats.filter((s) => s.id !== id);
     delete room.scores[id];
     this.broadcast(room);
@@ -291,6 +331,8 @@ export class RoomManager {
     if (g.phase !== 'ended') {
       const secs = this.phaseSeconds(g);
       room.deadline = Date.now() + secs * 1000;
+      room.fullDeadline = room.deadline;
+      room.graced = false;
       room.timer = setTimeout(() => this.timeout(room), secs * 1000);
       this.botsAct(room);
     } else this.score(room);
@@ -330,18 +372,44 @@ export class RoomManager {
     if (room.game && room.game.phase !== 'ended') this.timeout(room);
   }
 
-  /** Ends night and votes as soon as everyone has acted. */
+  /**
+   * Ends night and votes as soon as everyone has acted. Players whose phone is not connected (asleep,
+   * out of Wi-Fi range, gone home) do not hold the room up: once everyone who is here has acted, the
+   * phase ends after a short grace (`awayGraceSeconds`), long enough for a phone that is waking up.
+   */
   private maybeEarly(room: Room): void {
     const g = room.game;
-    if (!g) return;
-    const done = (g.phase === 'night' && nightComplete(g)) || ((g.phase === 'vote' || g.phase === 'tiebreak') && votesComplete(g) && g.phase !== 'tiebreak');
-    if (done) {
-      // Small pause so the last tap registers on screen before the phase flips.
-      if (room.timer) clearTimeout(room.timer);
-      room.deadline = Date.now() + 1500;
-      room.timer = setTimeout(() => this.timeout(room), 1500);
-      this.broadcast(room);
-    }
+    if (!g || (g.phase !== 'night' && g.phase !== 'vote')) return;
+    const done = g.phase === 'night' ? nightComplete(g) : votesComplete(g);
+    let wait = 1500; // Small pause so the last tap registers on screen before the phase flips.
+    if (!done) {
+      const pending = living(g).filter((p) => (g.phase === 'night' ? nightTasks(g, p.id).length > 0 : !g.ballots[p.id]));
+      const here = pending.filter((p) => {
+        const seat = room.seats.find((s) => s.id === p.id);
+        return !!seat && this.online(seat);
+      });
+      if (here.length) {
+        // Someone who was away came back while the room was about to move on without them: they get
+        // a fair moment to act (`rejoinSeconds`), never more than the phase had left anyway.
+        if (room.graced) {
+          room.graced = false;
+          const back = Math.min(room.fullDeadline ?? Infinity, Date.now() + Math.max(1, g.settings.timers.rejoinSeconds ?? 15) * 1000);
+          if (room.timer) clearTimeout(room.timer);
+          room.deadline = back;
+          room.timer = setTimeout(() => this.timeout(room), Math.max(0, back - Date.now()));
+          this.broadcast(room);
+        }
+        return;
+      }
+      wait = Math.max(1, g.settings.timers.awayGraceSeconds ?? 8) * 1000;
+      room.graced = true;
+    } else room.graced = false;
+    const soon = Date.now() + wait;
+    if (room.deadline !== null && room.deadline <= soon) return;
+    if (room.timer) clearTimeout(room.timer);
+    room.deadline = soon;
+    room.timer = setTimeout(() => this.timeout(room), wait);
+    this.broadcast(room);
   }
 
   act(room: Room, seat: Seat, intent: Intent): string | null {
@@ -368,7 +436,10 @@ export class RoomManager {
         const nonSpies = others.filter((o) => !isSpy(o));
         if (isSpy(p)) {
           const action = g.day === 1 ? 'frame' : 'offboard';
-          const humanSpy = room.seats.find((s) => !s.bot && isSpy(getPlayer(g, s.id)!) && g.night.spy[s.id]);
+          const humanSpy = room.seats.find((s) => {
+            const hp = s.bot ? undefined : getPlayer(g, s.id); // a seat waiting for the next game has no player
+            return !!hp && isSpy(hp) && g.night.spy[s.id];
+          });
           const copy = humanSpy ? g.night.spy[humanSpy.id] : null;
           submit(g, p.id, copy ? { type: 'spy', ...copy } : { type: 'spy', action, target: pick(g, nonSpies)?.id ?? null });
         }
@@ -397,7 +468,7 @@ export class RoomManager {
     room.game = null;
     room.deadline = null;
     room.streak = 0;
-    room.seats = room.seats.filter((s) => s.bot || s.socket);
+    room.seats = room.seats.filter((s) => this.online(s));
     for (const id of Object.keys(room.scores)) if (!room.seats.some((s) => s.id === id)) delete room.scores[id];
     room.picks = {};
     this.cue(room);
@@ -472,7 +543,7 @@ export class RoomManager {
       standoff: { intro: this.balance.timers.tiebreakIntroSeconds ?? 0, speech: this.balance.timers.tiebreakSpeechSeconds, vote: this.balance.timers.tiebreakVoteSeconds },
       deadline: room.deadline,
       serverNow: Date.now(),
-      lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, face: s.face, connected: s.bot || !!s.socket, wins: room.scores[s.id]?.wins ?? 0, games: room.scores[s.id]?.games ?? 0 })),
+      lobby: room.seats.map((s) => ({ id: s.id, name: s.name, bot: s.bot, face: s.face, connected: this.online(s), wins: room.scores[s.id]?.wins ?? 0, games: room.scores[s.id]?.games ?? 0 })),
       picks: room.picks,
       replay: { streak: room.streak, max: this.replayCap() },
       minPlayers: this.balance.minPlayers,
