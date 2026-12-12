@@ -1,5 +1,5 @@
 /** Phone screen: private role, night tasks, Sworn Statements and votes. No sound, no vibration. */
-import { applyPack, artUrl, avatar, characterOf, connect, esc, nameTag, factionLabel, loadPack, loadPackList, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
+import { applyPack, artUrl, avatar, characterOf, connect, esc, nameTag, factionLabel, loadPack, loadPackList, setCast, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { Role, SpyAction } from '../engine/types.ts';
 
 const app = document.getElementById('app')!;
@@ -41,6 +41,7 @@ const send = connect(
         swearPick = null;
       }
       st = m;
+      setCast(m.lobby);
       err = '';
       // A new game deals a new role: hide the card again so the reminder to read it comes back.
       const gameKey = `${m.code}:${m.gameNo}`;
@@ -203,6 +204,26 @@ function ended(): string {
     </div></div><div class="panel center">${score()}<p class="muted">${esc(ui('phoneAgainHint'))}</p></div>`;
 }
 
+/**
+ * The lobby's character picker: the whole cast, with the player's own character marked and characters
+ * other people hold shown as taken. A character a test bot holds can still be claimed.
+ */
+function castPicker(): string {
+  const mine = st!.lobby.find((p) => p.id === st!.you);
+  if (!mine || !pack?.portraits.length) return '';
+  const cells = pack.portraits
+    .map((face, i) => {
+      const holder = st!.lobby.find((p) => p.face === i && !p.bot);
+      const own = holder?.id === mine.id;
+      const taken = !!holder && !own;
+      const img = `<span class="avatar"><img src="${artUrl(`portrait-${face}`)}" alt="" onerror="this.remove()"></span>`;
+      const note = own ? esc(ui('pickYou')) : taken ? esc(holder!.name) : '';
+      return `<button data-face="${i}" class="${own ? 'picked' : ''}" ${taken ? 'disabled' : ''} aria-pressed="${own}">${img}<b>${esc(pack!.botNames[i] ?? '')}</b><i>${note}</i></button>`;
+    })
+    .join('');
+  return `<div class="panel"><h3>${esc(ui('pickTitle'))}</h3><p class="muted">${esc(ui('pickHelp'))}</p><div class="cast-picker">${cells}</div></div>`;
+}
+
 function render(): void {
   if (!st || !pack || !st.me && !st.lobby.some((p) => p.id === st!.you)) {
     app.innerHTML = joinForm() + (err ? `<div class="err">${esc(err)}</div>` : '');
@@ -224,7 +245,7 @@ function render(): void {
   const top = `<div class="row"><span class="grow"><b>${esc(myName)}</b>${myChar && myChar !== myName ? ` <span class="tag">${esc(myChar)}</span>` : ''} <span class="muted">room ${esc(st.code)}</span></span>${g ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
   let body = '';
   if (!g || !st.me) {
-    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.</p></div>`;
+    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.</p></div>${g ? '' : castPicker()}`;
   } else {
     body = roleCard();
     // Night one: the narrator tells everyone to read their role, so the phone points at the card too.
@@ -242,6 +263,7 @@ function render(): void {
 function wire(): void {
   const rc = app.querySelector('#rolecard');
   if (rc) (rc as HTMLElement).onclick = () => ((showRole = !showRole), (seenRole = true), render());
+  app.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) => (b.onclick = () => send({ t: 'character', face: Number(b.dataset.face) })));
   app.querySelectorAll<HTMLButtonElement>('[data-spy]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.spy as SpyAction;

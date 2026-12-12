@@ -1,6 +1,6 @@
 /** TV / host screen. Shows only public information. Share this tab on a call for remote play. */
 import qrcode from 'qrcode-generator';
-import { applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, factionLabel, fmt, fullName, hash, nameTag, loadPack, loadPackList, secondsLeft, ui, uiHtml, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
+import { applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, factionLabel, fmt, fullName, hash, nameTag, loadPack, loadPackList, secondsLeft, setCast, ui, uiHtml, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
 import { audibleTracks, cinematic, closeCinematic, confetti, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
@@ -32,6 +32,7 @@ const send = connect(
     }
     if (m.t === 'state') {
       st = m;
+      setCast(m.lobby);
       noteHeard();
       skew = m.serverNow - Date.now();
       err = '';

@@ -290,6 +290,17 @@ body[data-pack="mafia-classic"] .phone .rolecard { background: linear-gradient(1
 .phone .playing-as .avatar { width: 4.2em; height: 4.2em; }
 .phone .playing-as b { font-size: 1.15em; }
 
+/* Lobby character picker (phone): the whole cast, three to a row. */
+.phone .cast-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; }
+.phone .cast-picker button { display: flex; flex-direction: column; align-items: center; gap: .25em; padding: .55em .2em .45em; min-width: 0; border: 2px solid transparent; }
+.phone .cast-picker .avatar { width: 4em; height: 4em; background: rgba(255,255,255,.08); }
+.phone .cast-picker b { font-size: .78em; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.phone .cast-picker i { font-style: normal; font-size: .7em; min-height: 1.2em; color: var(--amber); font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone .cast-picker button.picked { border-color: var(--amber); background: rgba(244,178,62,.16); }
+.phone .cast-picker button:disabled { opacity: .45; }
+.phone .cast-picker button:disabled .avatar img { filter: grayscale(1); }
+.phone .cast-picker button:disabled i { color: var(--ink); }
+
 /* End screen: the invitation to play again is the loudest thing on it. */
 .tv .again-call { display: flex; align-items: center; gap: 1em; margin-top: .8em; padding: .7em 1em; border: 2px solid var(--amber); border-radius: 14px; background: rgba(0,0,0,.28); }
 .tv .again-call span { flex: 1; font-weight: 800; font-size: 1.05em; }
