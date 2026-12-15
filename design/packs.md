@@ -61,6 +61,56 @@ shared volume and narrator-ducking levels in `src/client/fx.ts` right for both p
 `node tools/uat.mjs --pack corporate-hell` now watches the TV's audio and fails the run if two
 tracks are heard at once or the music is above 0.05 while the narrator talks.
 
+## Wizard World direction
+
+Added Dec 15, 2026 (Kris asked for a wizard pack; tone: the funny one).
+
+- **Premise:** Grumblewick, a soggy mountain village where everybody is a wizard and almost nobody is a
+  good one. A secret Coven meets in a damp cellar and turns one villager into a toad each night; by day the
+  village holds a Moot and banishes somebody through the Door to Somewhere Else.
+- **Tone:** the village chronicler, a pompous and weary old wizard who treats every small disaster as legend.
+  Nobody dies: they are toads, and the toads are cross about it.
+- **Originality rule:** the whole world is invented for this game. No names, characters, places, houses,
+  spells, creatures, looks or musical themes from any existing wizard story.
+- **Cast:** Mage Bumblewort, Granny Hexbottom, Singed Fizzwick, Madame Zolga, Friar Fumble,
+  Pippa Puddlejump, Sir Clanksalot, Dame Thistle, Twang the Bard, Constable Crumb, Moss the Troll,
+  Baron von Gloom. Each character's "death" picture is that character as a toad.
+- **Art:** the same thick-outline cel-shaded cartoon style, in indigo, violet, candle gold and potion green.
+- **Narrator:** ElevenLabs library voice "Daniel - The Gruff Old British Wizard" (`htZQqY7WtacRNV7s62Iy`),
+  model `eleven_v4`.
+- **Music:** five original instrumentals from ElevenLabs Music, played as a medieval village band that
+  believes it is a symphony orchestra: lobby march, night suspense, the Moot jig, two short win themes.
+- **Stories:** The Night the Moon Went Missing; The Great Stew-Off.
+
+| Rules concept (engine id) | Wizard World |
+| --- | --- |
+| Town side (`employees`) / hidden side (`spies`) | The Village / The Coven |
+| `employee`, `auditor`, `hr`, `it` | Hedge Wizard, Seer (crystal ball), Potioneer (antidote), Cat Keeper (the cat follows someone) |
+| `spy`, `blackmailer`, `seeker` | Hexer, Spellbinder (Babble Hex: magic words only), Imp (the Door leads home) |
+| `offboard`, `frame`, `outage` | Toad, Jinx, Crack the Hourglass |
+| Role claim, leaked ballot, ghost vote, decoy task | Wizard's Oath / Oathbreaker, the gargoyle blabbed, Last Word, the cauldron has a question |
+
+### Wizard World's own rules
+
+Set in the pack's `rules` (see "Pack rules"); every other pack plays without them.
+
+- **The Un-toading Tonic** (`protectorRevive`). Once per game the Potioneer may spend the night turning a
+  toad (a player removed at night, never a banished one) back into a wizard instead of leaving an antidote.
+  The returned player is a living wizard again in every way. It is the last potion the Potioneer brews:
+  afterwards there are no more antidotes and their phone gets the cauldron's question like any Hedge
+  Wizard's. A Potioneer who is toaded the same night never finishes the tonic. The Cat Keeper sees the visit.
+  The morning announces it (`revived` in `narration.json`, `revivedNote` / `reviveTitle` / `reviveHelp`
+  in `ui`; these four keys are optional and only this pack has them).
+- **A nastier Jinx** (`frameExtraVotes: 2`). The tonic helps the village, so the Coven's Jinx carries two
+  hidden votes here instead of one.
+- **Why both:** judged by how far the pack moves win rates from the base game, in bot sims of 3,000 games
+  per table size (Dec 15, 2026). The tonic alone moved every table 1 to 5 points toward the village.
+  Making it the last potion and doubling the Jinx brings every table back to within about 3 points of the
+  base game with the bots on main, and within 1.5 points with the investigator-bot bug corrected (Coven
+  wins, 6 to 12 players: 34, 24, 40, 34, 30, 26, 39 against a base of 33, 24, 41, 34, 30, 28, 39). The
+  absolute numbers belong to the shared presets, which are being retuned separately. Bots use the tonic at
+  the first chance, which real players may not. Re-check with `npm run sim -- 3000 faction --pack wizard-world`.
+
 ## Choosing a character
 
 Every player plays one of the pack's 12 characters. The character is the "avatar": it carries the

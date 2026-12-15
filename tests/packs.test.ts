@@ -16,7 +16,9 @@ const read = (rel: string) => JSON.parse(readFileSync(`${ROOT}${rel}`, 'utf8'));
 const set = loadPacks(ROOT);
 const ids = [...set.packs.keys()];
 const REFERENCE = 'corporate-hell';
-const keys = (o: object) => Object.keys(o).filter((k) => !k.startsWith('_')).sort();
+/** Words and narrator lines only a pack with its own rule switch needs (design/packs.md "Pack rules"). */
+const OPTIONAL = new Set(['reviveTitle', 'reviveHelp', 'revivedNote', 'revived']);
+const keys = (o: object) => Object.keys(o).filter((k) => !k.startsWith('_') && !OPTIONAL.has(k)).sort();
 
 test('Mafia Classic is the default pack and Corporate Hell is still offered', () => {
   assert.equal(set.defaultId, 'mafia-classic');

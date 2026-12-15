@@ -1,0 +1,272 @@
+{
+  "_note": "Prompts for tools/gen-art.ts (npm run art -- --pack wizard-world). Portrait order matches `portraits` in pack.json. Every character and place is original to this game: nothing is drawn from any existing wizard story.",
+  "references": [
+    "design/handoff/selected_cartoon/01_lobby.png",
+    "design/handoff/selected_cartoon/03_morning.png"
+  ],
+  "portrait_style": "Use the reference images ONLY as a guide to the drawing style of the character portraits in them (thick clean dark outlines, glossy cel shading, exaggerated caricature faces, warm rim light). Ignore their corporate subject matter and do not reproduce any UI, screens, phones, or text. Draw ONE new, original character avatar for a comedic fantasy party game set in a village of mediocre wizards: head-and-shoulders bust, centered, facing camera, filling most of the frame, warm golden rim light with a faint violet glow, transparent background, no text, no logos, no frame. The character is an original design and must not resemble any character from an existing film, book, television series or game.",
+  "scene_style": "Use the reference images ONLY as a guide to the drawing style (stylized adult-cartoon look: thick clean dark outlines, glossy cel shading, exaggerated caricature characters). Ignore their corporate subject matter and colours, and do not reproduce any UI, screens, phones or dashboards. Paint ONE new full-bleed wide illustration for a comedic fantasy party game set in Grumblewick, a soggy, crooked mountain village where everybody is a mediocre wizard. Palette: deep indigo and violet night, candle gold, moss and potion green, like an overly serious fantasy epic poster played for laughs. Everything is an original design: no characters, creatures, buildings, costumes or symbols from any existing film, book, television series or game, and no school uniforms, striped scarves or house crests. Funny, never scary or gory. No text, no lettering, no signs with words, no logos, no watermarks, no borders.",
+  "items": [
+    {
+      "id": "portrait-mage-bumblewort",
+      "kind": "portrait",
+      "prompt": "Mage Bumblewort, a short, round, pompous old wizard who is completely bald on top with an enormous braided ginger beard that has a tiny bird's nest in it, a monocle, a far-too-small purple pointed hat perched on his bald head and a robe covered in self-awarded medals, chin raised with huge self-importance."
+    },
+    {
+      "id": "portrait-granny-hexbottom",
+      "kind": "portrait",
+      "prompt": "Granny Hexbottom, a tiny fierce witch grandmother with a silver bun skewered by two knitting needles, tiny square spectacles on a hooked nose, a patchwork shawl and narrowed all-seeing eyes, knitting a long striped scarf with two glowing wands instead of needles."
+    },
+    {
+      "id": "portrait-singed-fizzwick",
+      "kind": "portrait",
+      "prompt": "Singed Fizzwick, a gangly teenage apprentice wizard with soot-smudged cheeks, no eyebrows left, wild straw-coloured hair that is still smoking, an oversized scorched blue robe with rolled-up sleeves and a nervous lopsided grin, holding a bent wand that fizzles with sparks."
+    },
+    {
+      "id": "portrait-madame-zolga",
+      "kind": "portrait",
+      "prompt": "Madame Zolga, a glamorous, theatrical fortune teller with a tall emerald turban pinned with a large glass eye brooch, huge gold hoop earrings, heavy violet eyeshadow, long painted nails and one dramatically arched eyebrow, cradling a cloudy crystal ball."
+    },
+    {
+      "id": "portrait-friar-fumble",
+      "kind": "portrait",
+      "prompt": "Friar Fumble, a plump, flustered wizard-monk with a ring of fluffy hair around a shiny bald patch, rosy cheeks, a brown rope-belted robe stuffed with scrolls, eyes darting sideways, hugging a huge spellbook that is trying to bite him."
+    },
+    {
+      "id": "portrait-pippa-puddlejump",
+      "kind": "portrait",
+      "prompt": "Pippa Puddlejump, a cheerful young swamp witch with two mossy green braids, freckles, a wide floppy hat with a small smug frog sitting on the brim, muddy fishing waders over her dress and a big gap-toothed grin, holding a dripping fishing net."
+    },
+    {
+      "id": "portrait-sir-clanksalot",
+      "kind": "portrait",
+      "prompt": "Sir Clanksalot, an enchanted suit of dented silver armour with nobody inside it: a helmet with a glowing blue light behind the visor shaped into a cheerful face, a bent purple plume, one gauntlet raised in a friendly wave and a wooden spoon held like a sword."
+    },
+    {
+      "id": "portrait-dame-thistle",
+      "kind": "portrait",
+      "prompt": "Dame Thistle, a stout, no-nonsense herb witch with ruddy cheeks, a huge straw hat that has an entire garden of mushrooms, thistles and flowers growing out of it, a green apron full of pockets and a suspiciously sweet smile, holding a potted plant that has teeth."
+    },
+    {
+      "id": "portrait-twang-the-bard",
+      "kind": "portrait",
+      "prompt": "Twang the Bard, a vain, dashing bard with a long curled moustache, a floppy feathered cap, a puffy-sleeved doublet in clashing colours and half-closed eyes of deep self-admiration, strumming a lute with one broken string."
+    },
+    {
+      "id": "portrait-constable-crumb",
+      "kind": "portrait",
+      "prompt": "Constable Crumb, a tiny, very serious gnome constable with a bushy white moustache, a tall dented helmet with a brass star on it, a navy coat with far too many buttons, a guilty look and biscuit crumbs in his moustache, holding a lantern and half a biscuit."
+    },
+    {
+      "id": "portrait-moss-the-troll",
+      "kind": "portrait",
+      "prompt": "Moss the Troll, a gigantic gentle troll with mossy grey-green skin, a boulder-like head with small mushrooms growing on it, tiny kind eyes, two blunt tusks and a shy smile, wearing a too-small knitted waistcoat and delicately holding a single daisy between two enormous fingers."
+    },
+    {
+      "id": "portrait-baron-von-gloom",
+      "kind": "portrait",
+      "prompt": "Baron von Gloom, a tall, gaunt, extremely dramatic wizard with slicked-back black hair with one white streak, a pointed goatee, pale skin, a high-collared black and plum velvet cloak, one hand pressed to his forehead in theatrical despair and a small bored raven sitting on his shoulder."
+    },
+    {
+      "id": "splash-title",
+      "kind": "scene",
+      "prompt": "Key art: a crowd of comedic wizards and witches crammed around a huge bubbling cauldron in a crooked timber hall, lit from below by the cauldron's green glow against deep violet shadow. A short round bald wizard with an enormous braided ginger beard and a far-too-small purple hat stands at the centre with his chin raised, flanked by a tiny fierce knitting grandmother witch, a glamorous fortune teller in an emerald turban, a gigantic gentle troll, a smoking teenage apprentice and a gaunt dramatic wizard in a high-collared cloak. Everyone eyes everyone else with theatrical suspicion, and three toads in tiny pointed hats sit on the rim of the cauldron. Composed like an overly serious fantasy epic poster."
+    },
+    {
+      "id": "bg-lobby",
+      "kind": "scene",
+      "prompt": "The village of Grumblewick at dusk: a crooked cobbled square of leaning timber houses with pointed roofs and smoking twisted chimneys, lanterns glowing with floating fireflies, a tavern with a swinging sign shaped like a cauldron, brooms parked in a rack like bicycles, villagers in pointed hats arriving and bowing to each other far too elaborately while a stone gargoyle on a roof leans down to eavesdrop. Welcoming but faintly ominous. Leave calm darker space in the middle of the image."
+    },
+    {
+      "id": "bg-night-lane",
+      "kind": "scene",
+      "prompt": "Night in the wizard village: a crooked cobbled lane between leaning timber houses, a single lantern with a green flame, thick fog along the ground, silhouettes of three figures in pointed hoods and long cloaks casting huge shadows on a wall as they creep toward a cellar hatch that leaks green light, a wide-eyed black cat on a barrel, one lit window with a tiny grandmother witch watching through the curtains. Moody deep indigo and violet with green and gold accents."
+    },
+    {
+      "id": "bg-night-bog",
+      "kind": "scene",
+      "prompt": "Night at the village bog: mist over black water full of lily pads, a rickety wooden jetty with one hanging lantern, crooked dead trees, will-o'-the-wisp lights, two hooded silhouettes at the end of the jetty with faintly glowing wands, and dozens of pairs of toad eyes watching from the water with deep judgement. A huge pale moon behind thin clouds. Deep indigo, moss green and gold."
+    },
+    {
+      "id": "bg-night-rooftops",
+      "kind": "scene",
+      "prompt": "Night over the village rooftops: steep crooked pointed roofs, twisted chimneys puffing purple smoke, weather vanes shaped like cats and stars under an enormous yellow moon, a hooded silhouette creeping along a ridge with a glowing wand, another on the next roof signalling with a lantern, a stone gargoyle watching them with its ear cupped, a tiny grandmother witch in a nightgown spying through a brass telescope from a window."
+    },
+    {
+      "id": "bg-morning-square",
+      "kind": "scene",
+      "prompt": "Morning in the wizard village: sunrise over the crooked village square with a leaning bell tower, a bakery opening, a town crier in a floppy hat ringing a handbell, villagers in pointed hats and nightgowns gasping in doorways with hands on cheeks, and in the middle of the cobbles an empty heap of robes with a pointed hat on top. Warm golden morning light, long shadows, lingering violet mist."
+    },
+    {
+      "id": "bg-morning-market",
+      "kind": "scene",
+      "prompt": "Morning at the village market: sunrise down a crooked lane of stalls selling pumpkins, bottled potions, brooms and hats, striped awnings, a potion seller frozen mid-shout, villagers clustered around one notice board whispering with hands on cheeks, and a single pointed hat lying in the middle of the cobbles that nobody dares pick up, a small toad peeking out from under it. Warm golden morning light."
+    },
+    {
+      "id": "bg-morning-pond",
+      "kind": "scene",
+      "prompt": "Morning at the village pond: golden sunrise over a round pond crowded with lily pads, a dozen toads each wearing a tiny pointed hat sitting on them, villagers in pointed hats lined up on the bank counting the toads on their fingers with worried faces, a hand-painted blank wooden signpost, ducks looking annoyed at the overcrowding. Soft mist, warm light."
+    },
+    {
+      "id": "bg-moot",
+      "kind": "scene",
+      "prompt": "The Moot: the great hall of a crooked timber village hall, a long scarred oak table crowded with candles, goblets, bowls of stew and stacks of spellbooks, one big iron chandelier of dripping candles making a pool of light, a dozen wizards and witches leaning in and pointing accusing wands and fingers at each other with wildly dramatic gestures, a giant cracked hourglass at the end of the hall. Dark beams, deep violet shadows."
+    },
+    {
+      "id": "bg-moot-tavern",
+      "kind": "scene",
+      "prompt": "The Moot at the village tavern: a low-beamed tavern with a roaring fireplace under a bubbling cauldron, round tables pushed together, tankards and pies, a dozen wizards and witches standing and pointing accusing wands at each other with wildly dramatic gestures, one hiding behind a huge menu, a bard cowering with his lute, brooms stacked by the door. Warm firelight and deep shadow."
+    },
+    {
+      "id": "bg-moot-library",
+      "kind": "scene",
+      "prompt": "The Moot in the village library: a towering crooked library with ladders and floating candles, books flapping about like startled birds, a long reading table where a dozen wizards and witches argue and point accusing wands at each other with wildly dramatic gestures, a tiny stern librarian witch at the head of the table holding a finger to her lips and being ignored. Dusty gold light and violet shadow."
+    },
+    {
+      "id": "scene-toaded-1",
+      "kind": "scene",
+      "prompt": "Comedic 'toaded' scene in a bedroom at dawn: a four-poster bed with a wizard's robe and pointed hat lying empty on the quilt, and on the pillow a small grumpy green toad wearing tiny round spectacles, arms folded, glaring; a cat on the windowsill stares in shock; a faint green sparkle still hangs in the air. Silly, not scary."
+    },
+    {
+      "id": "scene-toaded-2",
+      "kind": "scene",
+      "prompt": "Comedic 'toaded' scene on a doorstep at dawn: a milk bottle, a rolled-up notice, and a small indignant toad sitting inside an upturned pointed hat on the doormat, while a horrified milkmaid with a yoke of pails stands frozen with hands on her cheeks and a goat tries to eat the hat. Golden mist, crooked timber doorway."
+    },
+    {
+      "id": "scene-toaded-3",
+      "kind": "scene",
+      "prompt": "Comedic scene in the village square in the morning: a tiny gnome constable with a magnifying glass inspects a chalk outline of a wizard in a dramatic pose on the cobbles, and inside the outline sits a small toad pointing at itself with both hands while everyone ignores it; a grandmother witch tuts, a spilled bowl of stew nearby."
+    },
+    {
+      "id": "scene-toaded-4",
+      "kind": "scene",
+      "prompt": "Comedic farewell at the village pond at dawn: a single toad in a tiny pointed hat rides a lily pad out across calm misty water like a little funeral barge, holding a tiny candle, while on the bank a row of weeping wizards in black hats wave handkerchiefs and one throws a dumpling like a flower. Mournful golden light, played for laughs."
+    },
+    {
+      "id": "scene-banished",
+      "kind": "scene",
+      "prompt": "Banished: in the village hall at night, a tall free-standing crooked wooden door frame filled with a swirling violet and gold glowing portal, and an indignant wizard in a rumpled robe clutching a battered carpet bag being shoved through it by a crowd of furious villagers, a tiny grandmother witch mid-throw with a slipper, a baker shaking a loaf, a troll politely holding the door open. Comedic and dramatic, lit by the portal's glow."
+    },
+    {
+      "id": "scene-banished-2",
+      "kind": "scene",
+      "prompt": "Banished: at dawn on a hilltop above the village, a sweating witch with a hastily packed trunk bursting with socks and hats being marched toward a glowing crooked door that stands alone in the grass, a crowd of furious villagers behind her, a gnome constable pointing sternly, a bard playing a cheerful farewell tune, her broom following along sadly on its own. Comedic and dramatic, long golden light and violet portal glow."
+    },
+    {
+      "id": "splash-coven-win",
+      "kind": "scene",
+      "prompt": "The Coven wins: on the balcony of a crooked tower overlooking the whole village at night, three smug figures in pointed black hoods with glowing green eyes raise goblets in a sinister toast, their faces hidden in shadow, while below every rooftop and chimney now glows the same eerie green and the pond in the square is absolutely packed with toads in tiny hats. A huge moon, swirling purple clouds. Villainous triumph played completely straight."
+    },
+    {
+      "id": "splash-village-win",
+      "kind": "scene",
+      "prompt": "The village wins: a joyful night bonfire party in the village square with fireworks shaped like stars and hats, villagers in pointed hats dancing badly and hoisting a tiny triumphant grandmother witch holding her knitting on their shoulders, a gentle giant troll dancing with a goat, while in the background three sulking hooded figures are shoved through a glowing crooked door by a proud gnome constable. Bright, warm, celebratory."
+    },
+    {
+      "id": "death-mage-bumblewort",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-mage-bumblewort.webp"
+      ],
+      "prompt": "The star of this picture is Mage Bumblewort, a short, round, pompous old wizard who is completely bald on top with an enormous braided ginger beard that has a tiny bird's nest in it, a monocle, a far-too-small purple pointed hat perched on his bald head and a robe covered in self-awarded medals, chin raised with huge self-importance. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: The lectern of the village hall at dawn. His medal-covered robe lies in a heap, and the toad sits on the lectern mid-speech with one webbed finger raised, lecturing a row of unimpressed ducks."
+    },
+    {
+      "id": "death-granny-hexbottom",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-granny-hexbottom.webp"
+      ],
+      "prompt": "The star of this picture is Granny Hexbottom, a tiny fierce witch grandmother with a silver bun skewered by two knitting needles, tiny square spectacles on a hooked nose, a patchwork shawl and narrowed all-seeing eyes, knitting a long striped scarf with two glowing wands instead of needles. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: Her rocking chair by the hearth. The toad sits in the chair tangled in a half-knitted striped scarf, still furiously trying to knit with two glowing wands, while her black cat stares at it with open horror."
+    },
+    {
+      "id": "death-singed-fizzwick",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-singed-fizzwick.webp"
+      ],
+      "prompt": "The star of this picture is Singed Fizzwick, a gangly teenage apprentice wizard with soot-smudged cheeks, no eyebrows left, wild straw-coloured hair that is still smoking, an oversized scorched blue robe with rolled-up sleeves and a nervous lopsided grin, holding a bent wand that fizzles with sparks. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: A scorched workshop with a huge soot star-burst on the wall. The toad, sooty and still smoking, sits in the middle of the blast mark holding the bent sparking wand, looking as if this is entirely normal."
+    },
+    {
+      "id": "death-madame-zolga",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-madame-zolga.webp"
+      ],
+      "prompt": "The star of this picture is Madame Zolga, a glamorous, theatrical fortune teller with a tall emerald turban pinned with a large glass eye brooch, huge gold hoop earrings, heavy violet eyeshadow, long painted nails and one dramatically arched eyebrow, cradling a cloudy crystal ball. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: Her fortune-telling tent, lit by candles. The toad sits on top of the crystal ball wearing the emerald turban, staring down into the ball, which shows a tiny picture of a toad; tarot cards are scattered everywhere."
+    },
+    {
+      "id": "death-friar-fumble",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-friar-fumble.webp"
+      ],
+      "prompt": "The star of this picture is Friar Fumble, a plump, flustered wizard-monk with a ring of fluffy hair around a shiny bald patch, rosy cheeks, a brown rope-belted robe stuffed with scrolls, eyes darting sideways, hugging a huge spellbook that is trying to bite him. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: The toad has green warty toad skin, a wide toad mouth and bulging toad eyes, and is a real toad, not a man; it still has the ring of fluffy hair around a shiny bald patch. The village library at dawn. The toad sits nervously on the pages of a huge open spellbook that has little teeth and is leaning in to sniff it; scrolls have spilled across the floor around an empty brown robe."
+    },
+    {
+      "id": "death-pippa-puddlejump",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-pippa-puddlejump.webp"
+      ],
+      "prompt": "The star of this picture is Pippa Puddlejump, a cheerful young swamp witch with two mossy green braids, freckles, a wide floppy hat with a small smug frog sitting on the brim, muddy fishing waders over her dress and a big gap-toothed grin, holding a dripping fishing net. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: The misty village bog at sunrise. The toad wears a tiny floppy hat and sits on a lily pad looking delighted, while the smug frog that used to ride on her hat sits beside it, clearly now the one in charge."
+    },
+    {
+      "id": "death-sir-clanksalot",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-sir-clanksalot.webp"
+      ],
+      "prompt": "The star of this picture is Sir Clanksalot, an enchanted suit of dented silver armour with nobody inside it: a helmet with a glowing blue light behind the visor shaped into a cheerful face, a bent purple plume, one gauntlet raised in a friendly wave and a wooden spoon held like a sword. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: A castle corridor. The suit of armour has collapsed into a pile of separate dented pieces, and the toad peers out through the visor of the fallen helmet, the bent purple plume drooping over one eye."
+    },
+    {
+      "id": "death-dame-thistle",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-dame-thistle.webp"
+      ],
+      "prompt": "The star of this picture is Dame Thistle, a stout, no-nonsense herb witch with ruddy cheeks, a huge straw hat that has an entire garden of mushrooms, thistles and flowers growing out of it, a green apron full of pockets and a suspiciously sweet smile, holding a potted plant that has teeth. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: Her overgrown greenhouse. The toad wears the garden hat, now far too big, and sits in a flowerpot scowling, while the potted plant with teeth lovingly waters it with a small watering can."
+    },
+    {
+      "id": "death-twang-the-bard",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-twang-the-bard.webp"
+      ],
+      "prompt": "The star of this picture is Twang the Bard, a vain, dashing bard with a long curled moustache, a floppy feathered cap, a puffy-sleeved doublet in clashing colours and half-closed eyes of deep self-admiration, strumming a lute with one broken string. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: The village tavern stage by candlelight. The toad stands on a stool in the tiny feathered cap, mouth wide open mid-song, strumming the lute with a webbed foot, while the audience of villagers cover their ears."
+    },
+    {
+      "id": "death-constable-crumb",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-constable-crumb.webp"
+      ],
+      "prompt": "The star of this picture is Constable Crumb, a tiny, very serious gnome constable with a bushy white moustache, a tall dented helmet with a brass star on it, a navy coat with far too many buttons, a guilty look and biscuit crumbs in his moustache, holding a lantern and half a biscuit. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: A foggy village lane at night under a crooked lamp post. The toad wears the tall dented helmet with the brass star and sternly holds up a tiny lantern, blowing a little whistle at a snail; a half-eaten biscuit lies beside it."
+    },
+    {
+      "id": "death-moss-the-troll",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-moss-the-troll.webp"
+      ],
+      "prompt": "The star of this picture is Moss the Troll, a gigantic gentle troll with mossy grey-green skin, a boulder-like head with small mushrooms growing on it, tiny kind eyes, two blunt tusks and a shy smile, wearing a too-small knitted waistcoat and delicately holding a single daisy between two enormous fingers. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as an unusually enormous cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: The old stone bridge at dawn. An unusually ENORMOUS toad the size of a cow, with mushrooms on its head and a too-small knitted waistcoat, sits blocking the whole bridge, gently holding a single daisy, while a tiny goat waits to cross."
+    },
+    {
+      "id": "death-baron-von-gloom",
+      "kind": "scene",
+      "refs": [
+        "public/packs/wizard-world/art/portrait-baron-von-gloom.webp"
+      ],
+      "prompt": "The star of this picture is Baron von Gloom, a tall, gaunt, extremely dramatic wizard with slicked-back black hair with one white streak, a pointed goatee, pale skin, a high-collared black and plum velvet cloak, one hand pressed to his forehead in theatrical despair and a small bored raven sitting on his shoulder. This character has just been comically turned into a toad by a hex and appears in the scene ONLY as a small plump cartoon TOAD with a grumpy, very expressive face. The toad must be instantly recognisable as the character in the LAST reference image: it keeps their signature hat, hair or beard, glasses, clothing colours and props, shrunk to toad size, and the same facial expression. Draw the toad large, in the front third of the picture, funny and full of personality. The character does not appear in human form anywhere. Setting: The balcony of a crooked dark tower under storm clouds. The toad wears the high-collared velvet cloak and strikes a pose of theatrical despair, one webbed hand to its forehead, while the bored raven on the railing rolls its eyes."
+    },
+    {
+      "id": "intro-village",
+      "kind": "scene",
+      "prompt": "Opening shot of a film, with no people at all: the crooked wizard village of Grumblewick at midnight seen from the end of its main cobbled lane, leaning timber houses with pointed roofs and twisted chimneys on both sides, a few warm lit windows, lanterns with small green flames, and at the far end of the lane the tall crooked village hall with glowing windows as the focal point, a broom leaning against a door, one black cat on a wall watching. Plenty of dark starry sky, drifting cloud and a huge pale moon in the upper third of the picture. Empty, tense and cinematic, yet cartoonish."
+    },
+    {
+      "id": "intro-hall",
+      "kind": "scene",
+      "prompt": "Interior with no people at all: the great hall of the village hall, a long oak table seen from one end, twelve empty mismatched chairs each with a different pointed hat hung on its back, bowls of stew still steaming and goblets abandoned in a hurry, an iron chandelier of dripping candles hanging low over the middle of the table casting a pool of gold light, one chair knocked over, and in the middle of the table a single small toad sitting beside a fallen wand that still gives off green sparks. Dust drifting in the candlelight, deep violet shadow at the edges of the room. Suspenseful and funny."
+    }
+  ]
+}

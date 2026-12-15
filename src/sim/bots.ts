@@ -72,6 +72,12 @@ function nightPhase(s: GameState, m: Memory, p: BotParams): void {
       if (pool[0]) submit(s, x.id, { type: 'audit', target: pool[0].id });
     }
     if (x.role === 'hr') {
+      // Pack rule: spend the one revival on a removed player as soon as there is one (claimed investigators first).
+      if (s.settings.rules.protectorRevive && !x.hrReviveUsed) {
+        const gone = s.players.filter((o) => !o.alive && o.out?.how === 'offboarded');
+        const back = gone.find((o) => o.sworn === 'auditor' || o.sworn === 'it') ?? gone[0];
+        if (back && submit(s, x.id, { type: 'revive', target: back.id }).ok) continue;
+      }
       const prefer = others.filter((o) => o.sworn === 'auditor' || o.sworn === 'it');
       const t = pick(s, prefer.filter((o) => o.id !== x.hrLastTarget)) ?? pick(s, others.filter((o) => o.id !== x.hrLastTarget));
       if (t) submit(s, x.id, { type: 'protect', target: t.id });

@@ -163,7 +163,10 @@ export function nightTasks(s: GameState, id: string): Intent['type'][] {
       if (!n.audit[id]) todo.push('audit');
       break;
     case 'hr':
-      if (!n.protect[id]) todo.push('protect');
+      // The revival is the protector's last potion: afterwards they get the decoy question like anyone without a power.
+      if (p.hrReviveUsed) {
+        if (!n.survey[id]) todo.push('survey');
+      } else if (!n.protect[id] && !n.revive?.[id]) todo.push('protect');
       break;
     case 'it':
       if (!n.logs[id]) todo.push('logs');
@@ -257,11 +260,23 @@ export function submit(s: GameState, playerId: string, intent: Intent): Result {
     }
     case 'protect': {
       if (p.role !== 'hr') return fail('Only HR protects');
+      if (p.hrReviveUsed) return fail('You have nothing left to protect with');
       const bad = needLivingTarget(true);
       if (bad) return bad;
       if (target!.id === p.hrLastTarget) return fail('Not the same player two nights in a row');
       if (target!.id === p.id && p.hrSelfUsed) return fail('You already protected yourself once');
+      if (s.night.revive) delete s.night.revive[p.id];
       s.night.protect[p.id] = target!.id;
+      return ok(undefined);
+    }
+    case 'revive': {
+      // Pack rule: the protector's one revival replaces tonight's protection.
+      if (p.role !== 'hr' || !s.settings.rules.protectorRevive) return fail('You cannot do that');
+      if (p.hrReviveUsed) return fail('You already used it this game');
+      const gone = getPlayer(s, intent.target);
+      if (!gone || gone.alive || gone.out?.how !== 'offboarded') return fail('Pick a player who was removed at night');
+      delete s.night.protect[p.id];
+      (s.night.revive ??= {})[p.id] = gone.id;
       return ok(undefined);
     }
     case 'logs': {
@@ -314,7 +329,7 @@ function tonightTargets(s: GameState, p: Player): string[] {
       ids.push(n.audit[p.id]);
       break;
     case 'hr':
-      ids.push(n.protect[p.id]);
+      ids.push(n.protect[p.id], n.revive?.[p.id]);
       break;
     case 'it':
       ids.push(n.logs[p.id]);
@@ -366,6 +381,20 @@ function resolveNight(s: GameState): void {
     }
   }
 
+  // The protector's revival (pack rule). A protector removed tonight never finishes theirs.
+  let revived: string | null = null;
+  for (const hr of living(s).filter((p) => p.role === 'hr')) {
+    const t = s.night.revive?.[hr.id];
+    const back = t ? getPlayer(s, t) : undefined;
+    if (!back || back.alive || hr.hrReviveUsed) continue;
+    hr.hrReviveUsed = true;
+    back.alive = true;
+    back.out = null;
+    revived = back.id;
+    log(s, fill(s.text.logRevived, { name: back.name }));
+    addNote(s, hr.id, 'protect', fill(s.text.noteRevived, { name: back.name }));
+  }
+
   // Silence (Blackmailer).
   let silenced: string | null = null;
   for (const bm of living(s).filter((p) => p.role === 'blackmailer')) {
@@ -395,7 +424,7 @@ function resolveNight(s: GameState): void {
   }
 
   s.dayEffects = { framed: [...s.framedTonight], outage, silenced };
-  s.morning = { day: s.day, offboarded, protectedSave, outage, silenced };
+  s.morning = { day: s.day, offboarded, protectedSave, outage, silenced, revived };
   s.spyLeadIndex++;
   s.night = emptyNight();
 }
@@ -592,6 +621,7 @@ export function autofillNight(s: GameState, onlyIds?: Set<string>): void {
           break;
         }
         case 'protect': {
+          if (p.hrReviveUsed) break;
           const t = pick(s, living(s).filter((o) => o.id !== p.hrLastTarget && (o.id !== p.id || !p.hrSelfUsed)));
           if (t) s.night.protect[p.id] = t.id;
           break;

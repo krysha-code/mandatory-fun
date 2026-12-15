@@ -368,6 +368,7 @@ function morningText(g: PublicView): string {
   else out.push(`<p class="narr">${esc(nl(isFirstMorning(g) ? 'firstMorning' : 'quiet').text)}</p>`);
   if (m.outage) out.push(`<p class="narr">${esc(nl('outage').text)}</p>`);
   if (m.silenced) out.push(`<p class="narr">${uiHtml('silencedLine', { name: full(g, m.silenced) })} ${esc(nl('silenced').text)}</p>`);
+  if (m.revived && narr.revived) out.push(`<p class="narr">${uiHtml('revivedNote', { name: full(g, m.revived) })} ${esc(nl('revived').text)}</p>`);
   return out.join('');
 }
 
@@ -820,6 +821,11 @@ function present(): void {
       if (m?.silenced) {
         extra.push(nl('silenced'), castSay('name', g, m.silenced));
         notes.push(uiHtml('silencedNote', { name: full(g, m.silenced) }));
+      }
+      // Pack rule: somebody was brought back in the night (only packs with a `revived` line use it).
+      if (m?.revived && narr.revived) {
+        extra.push(nl('revived'), castSay('name', g, m.revived));
+        notes.push(uiHtml('revivedNote', { name: full(g, m.revived) }));
       }
       const notesHtml = notes.length ? `<p class="sub reveal">${notes.join('<br>')}</p>` : '';
       if (m?.offboarded) {

@@ -59,6 +59,11 @@ export interface RulesConfig {
   /** Chance that the first vote of a game leaks. Absent: the first entry of surveyLeakChance. */
   surveyLeakFirstChance?: number;
   defaultReveal: RevealMode;
+  /**
+   * Pack switch (Wizard World, the Un-toading Tonic): once per game the protector may spend their night
+   * bringing back a player who was removed at night, instead of protecting. Off when absent.
+   */
+  protectorRevive?: boolean;
 }
 
 export interface Settings {
@@ -77,6 +82,8 @@ export interface Player {
   severanceVoteUsed: boolean;
   hrSelfUsed: boolean;
   hrLastTarget: string | null;
+  /** True once the protector has spent their one revival (rules.protectorRevive). */
+  hrReviveUsed?: boolean;
   /** How the player left the game, if they did. */
   out: null | { how: 'offboarded' | 'voted'; day: number };
 }
@@ -98,6 +105,8 @@ export interface NightSubmissions {
   silence: Record<string, string>;
   audit: Record<string, string>;
   protect: Record<string, string>;
+  /** Protector id -> the removed player they bring back tonight (rules.protectorRevive). */
+  revive?: Record<string, string>;
   logs: Record<string, string>;
   /** Players without a power answer a joke survey so every phone looks busy. */
   survey: Record<string, string>;
@@ -116,6 +125,8 @@ export interface MorningReport {
   protectedSave: boolean;
   outage: boolean;
   silenced: string | null;
+  /** A player brought back last night by the protector's revival, if any. */
+  revived?: string | null;
 }
 
 export interface VoteResult {
@@ -174,6 +185,7 @@ export type Intent =
   | { type: 'silence'; target: string }
   | { type: 'audit'; target: string }
   | { type: 'protect'; target: string }
+  | { type: 'revive'; target: string }
   | { type: 'logs'; target: string }
   | { type: 'survey'; answer: string }
   | { type: 'swear'; role: Role }
