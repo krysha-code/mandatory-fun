@@ -91,6 +91,36 @@ const watch = (page, who) => {
 };
 
 const tvCtx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+// Audio monitor: watches every sound the TV plays, so a run can prove that only one music track is
+// heard at a time and that the music sits far below the narrator while he talks.
+await tvCtx.addInitScript(() => {
+  const els = [];
+  const Native = window.Audio;
+  window.Audio = function (src) { const a = new Native(src); els.push(a); return a; };
+  window.Audio.prototype = Native.prototype;
+  const A = (window.__audio = { samples: 0, tracks: {}, narratedMs: 0, musicUnderNarratorMs: 0, maxUnderNarrator: 0, maxAlone: 0, stackedMs: 0, loudUnderNarratorMs: 0, worst: [] });
+  let talkFor = 0;
+  let stackFor = 0;
+  setInterval(() => {
+    const live = els.filter((a) => a.src && !a.paused && !a.ended);
+    const music = live.filter((a) => /\/music-/.test(a.src));
+    const voice = live.filter((a) => !/\/music-/.test(a.src));
+    const heard = music.filter((a) => a.volume > 0.01);
+    const level = Math.max(0, ...music.map((a) => a.volume));
+    A.samples++;
+    for (const a of heard) { const k = a.src.split('/packs/')[1]; A.tracks[k] = (A.tracks[k] ?? 0) + 100; }
+    talkFor = voice.length ? talkFor + 100 : 0;
+    stackFor = heard.length > 1 ? stackFor + 100 : 0;
+    // The music needs a quarter of a second to drop, and a cross-fade lasts 1.2 seconds.
+    if (talkFor > 600) {
+      A.narratedMs += 100;
+      if (heard.length) A.musicUnderNarratorMs += 100;
+      A.maxUnderNarrator = Math.max(A.maxUnderNarrator, level);
+      if (level > 0.05) { A.loudUnderNarratorMs += 100; if (A.worst.length < 5) A.worst.push({ level, music: music.map((a) => a.src.split('/').pop()), voice: voice.map((a) => a.src.split('/').pop()) }); }
+    } else if (!voice.length) A.maxAlone = Math.max(A.maxAlone, level);
+    if (stackFor > 2000) A.stackedMs += 100;
+  }, 100);
+});
 let tv = await tvCtx.newPage();
 watch(tv, 'TV');
 await tv.goto(`http://localhost:${PORT}/tv`);
@@ -352,7 +382,13 @@ if (late && GAMES > 1) {
   const inGame = state.game?.players.some((p) => p.name === 'Latecomer');
   if (!inGame) flag('late joiner was not dealt into the next game');
 }
-writeFileSync(`${OUT}/report.json`, JSON.stringify({ args: process.argv.slice(2), findings, phaseLog: phaseLog.map(({ k, secs }) => ({ k, secs: Math.round(secs ?? 0) })) }, null, 1));
+const audio = await tv.evaluate(() => window.__audio).catch(() => null);
+if (audio) {
+  if (audio.stackedMs) flag('music tracks stacked', `${audio.stackedMs} ms with more than one track audible outside a cross-fade`);
+  if (audio.loudUnderNarratorMs) flag('music too loud under the narrator', `${audio.loudUnderNarratorMs} ms above 0.05, worst ${JSON.stringify(audio.worst)}`);
+  console.log('\nAudio:', JSON.stringify(audio));
+}
+writeFileSync(`${OUT}/report.json`, JSON.stringify({ args: process.argv.slice(2), findings, audio, phaseLog: phaseLog.map(({ k, secs }) => ({ k, secs: Math.round(secs ?? 0) })) }, null, 1));
 console.log('\nPhase timings (s):', phaseLog.map((p) => `${p.k}=${Math.round(p.secs ?? 0)}`).join(', '));
 console.log(`\n${findings.length} finding(s)`);
 for (const f of findings) console.log(` - [${f.at}] ${f.what}${f.detail ? ': ' + f.detail : ''}`);

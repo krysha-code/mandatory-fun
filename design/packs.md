@@ -50,6 +50,17 @@ deliberate. One tuned ruleset means a new pack is a writing and art job, not a r
   sit-down tango (these three loop and duck under the narrator), and two short win themes.
 - **Look:** serif type (Didot / Bodoni headings on a Mac), gold on dark brown, italic titles.
 
+## Corporate Hell music
+
+Five original instrumentals from ElevenLabs Music (prompts in `data/packs/corporate-hell/music-prompts.json`):
+a too-cheerful bossa nova "hold music" lobby, quiet after-hours office suspense for the night, a
+passive-aggressive pizzicato and marimba boardroom loop for the day, a cold hostile-takeover finale
+when the Spies win and a cheesy motivational anthem when the Employees win. The three loops were
+turned down after generating so their loudness matches the Mafia Classic loops, which keeps the
+shared volume and narrator-ducking levels in `src/client/fx.ts` right for both packs.
+`node tools/uat.mjs --pack corporate-hell` now watches the TV's audio and fails the run if two
+tracks are heard at once or the music is above 0.05 while the narrator talks.
+
 ## Choosing a character
 
 Every player plays one of the pack's 12 characters. The character is the "avatar": it carries the
