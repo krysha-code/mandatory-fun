@@ -16,6 +16,18 @@
   "portraits": ["mage-bumblewort", "granny-hexbottom", "singed-fizzwick", "madame-zolga", "friar-fumble", "pippa-puddlejump", "sir-clanksalot", "dame-thistle", "twang-the-bard", "constable-crumb", "moss-the-troll", "baron-von-gloom"],
   "botNames": ["Mage Bumblewort", "Granny Hexbottom", "Singed Fizzwick", "Madame Zolga", "Friar Fumble", "Pippa Puddlejump", "Sir Clanksalot", "Dame Thistle", "Twang the Bard", "Constable Crumb", "Moss the Troll", "Baron von Gloom"],
   "intro": { "shots": [{ "art": "intro-village", "fx": "fog", "move": "push" }, { "art": "intro-hall", "fx": "dust", "move": "pan" }] },
+  "credits": {
+    "art": "intro-hall",
+    "kicker": "THE CAULDRON REMEMBERS",
+    "title": "What the Hedge Wizards Told the Cauldron",
+    "sub": "They had no magic to do at night. So the cauldron bubbled up and asked them questions. These are their sworn answers.",
+    "asked": "Night {day} · the cauldron asked",
+    "castTitle": "Tonight, at the Moot",
+    "fine": ["No Hedge Wizards were consulted in the making of any decision.", "The cauldron's rulings are final and smell faintly of cabbage.", "Any resemblance to actual wizards is a coincidence. The gargoyle saw nothing.", "No toads were harmed. Several were mildly inconvenienced."],
+    "end": "The End. Ribbit.",
+    "skip": "Skip credits",
+    "again": "Roll the credits"
+  },
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",

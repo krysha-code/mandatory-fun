@@ -211,6 +211,10 @@
   "capReached": [
     "[fond, weary] That is enough for one sitting. Stretch your legs, fill your goblets. [beat] Back to the lobby when you are ready for more."
   ],
+  "credits": [
+    "[warm, sly] And now... what the Hedge Wizards told the cauldron, while the rest of you were busy.",
+    "[dry] Some of you had no magic to do at night. [beat] The cauldron asked questions. The cauldron remembers."
+  ],
   "sideSpies": [
     "[grave] They were... with the Coven."
   ],

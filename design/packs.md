@@ -105,11 +105,11 @@ Set in the pack's `rules` (see "Pack rules"); every other pack plays without the
   hidden votes here instead of one.
 - **Why both:** judged by how far the pack moves win rates from the base game, in bot sims of 3,000 games
   per table size (Dec 15, 2026). The tonic alone moved every table 1 to 5 points toward the village.
-  Making it the last potion and doubling the Jinx brings every table back to within about 3 points of the
-  base game with the bots on main, and within 1.5 points with the investigator-bot bug corrected (Coven
-  wins, 6 to 12 players: 34, 24, 40, 34, 30, 26, 39 against a base of 33, 24, 41, 34, 30, 28, 39). The
-  absolute numbers belong to the shared presets, which are being retuned separately. Bots use the tonic at
-  the first chance, which real players may not. Re-check with `npm run sim -- 3000 faction --pack wizard-world`.
+  Making it the last potion and doubling the Jinx brings every table back to within about 2.5 points of the
+  base game. With the presets retuned in PR 14, Coven wins for 6 to 12 players are 44, 48, 47, 46, 53, 51,
+  43 against a base of 41, 47, 47, 45, 53, 52, 42: every table size is inside the 40 to 55 target. Bots use
+  the tonic at the first chance, which real players may not. Re-check with
+  `npm run sim -- 3000 faction --pack wizard-world`.
 
 ## Choosing a character
 
