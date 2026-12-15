@@ -19,7 +19,12 @@ import { RoomManager, type Room, type Seat } from './rooms.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const balance = JSON.parse(readFileSync(join(root, 'data/balance.json'), 'utf8')) as BalanceData;
 const rooms = new RoomManager(balance, loadPacks(root));
+/** The port asked for; 0 lets the system pick one (the tests do that). `port()` is the one in use. */
 const PORT = Number(process.env.PORT ?? 3000);
+const port = (): number => {
+  const a = server.address();
+  return a && typeof a === 'object' ? a.port : PORT;
+};
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -122,7 +127,7 @@ wss.on('connection', (ws: WebSocket) => {
         room = rooms.createRoom(ws, sanitizeRecent(msg.recent));
       }
       isHost = true;
-      ws.send(JSON.stringify({ t: 'hosted', code: room.code, hostToken: room.hostToken, lanJoinUrl: lanAddress() ? `http://${lanAddress()}:${PORT}/play` : null }));
+      ws.send(JSON.stringify({ t: 'hosted', code: room.code, hostToken: room.hostToken, lanJoinUrl: lanAddress() ? `http://${lanAddress()}:${port()}/play` : null }));
       rooms.broadcast(room);
       return;
     }
@@ -209,7 +214,7 @@ process.on('unhandledRejection', (e) => console.error('Unexpected error (the gam
 server.listen(PORT, () => {
   const lan = lanAddress();
   console.log(`Mandatory Fun is running.`);
-  console.log(`  TV / host screen: http://localhost:${PORT}/tv`);
-  if (lan) console.log(`  Phones on the same Wi-Fi join at: http://${lan}:${PORT}/play`);
+  console.log(`  TV / host screen: http://localhost:${port()}/tv`);
+  if (lan) console.log(`  Phones on the same Wi-Fi join at: http://${lan}:${port()}/play`);
   else console.log(`  No Wi-Fi or network connection found: phones will not be able to join.`);
 });

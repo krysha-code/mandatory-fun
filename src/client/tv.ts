@@ -187,7 +187,7 @@ function roster(g: PublicView): string {
     .map((p) => {
       const tags = [
         p.sworn ? `<span class="tag sworn">${esc(ui('swornTag', { role: roles[p.sworn].name }))}</span>` : '',
-        g.silenced === p.id && p.alive ? `<span class="tag nda">${esc(ui('silencedTag'))}</span>` : '',
+        g.silenced === p.id && p.alive ? `<span class="tag nda" title="${esc(ui('silencedTag'))}">${esc(ui('silencedTag').split(':')[0])}</span>` : '',
         p.revealedFaction && g.phase !== 'ended' ? `<span class="tag ${p.revealedFaction}">${esc(p.revealedRole ? roles[p.revealedRole].name : factionLabel(p.revealedFaction))}</span>` : '',
         !p.alive && !p.revealedFaction ? '<span class="tag">Ghost</span>' : '',
         g.phase === 'ended' && p.role ? `<span class="tag ${roles[p.role].faction}">${esc(roles[p.role].name)}</span>` : '',
@@ -371,7 +371,8 @@ function morningText(g: PublicView): string {
   } else if (m.protectedSave) out.push(`<p class="narr">${esc(nl('saved').text)}</p>`);
   else out.push(`<p class="narr">${esc(nl(isFirstMorning(g) ? 'firstMorning' : 'quiet').text)}</p>`);
   if (m.outage) out.push(`<p class="narr">${esc(nl('outage').text)}</p>`);
-  if (m.silenced) out.push(`<p class="narr">${uiHtml('silencedLine', { name: full(g, m.silenced) })} ${esc(nl('silenced').text)}</p>`);
+  // The narrator's line first (it follows on from the morning's news), then who it is.
+  if (m.silenced) out.push(`<p class="narr">${esc(nl('silenced').text)} ${uiHtml('silencedLine', { name: full(g, m.silenced) })}</p>`);
   if (m.revived && narr.revived) out.push(`<p class="narr">${uiHtml('revivedNote', { name: full(g, m.revived) })} ${esc(nl('revived').text)}</p>`);
   return out.join('');
 }

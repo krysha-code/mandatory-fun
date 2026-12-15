@@ -4,14 +4,14 @@
     "[calm, low, measured] This is Vesper, the voice of the survey vessel Perihelion. [pause] Forty days ago, we answered a signal at the edge of the charts. [beat] Something came back aboard with us. It looks like one of you.",
     "[quiet, grave] Welcome aboard. I know every one of your faces. Your voices. The way you walk. [pause] As of this week, so does something else.",
     "[measured] Crew of the Perihelion. We are four hundred days from the nearest port. [beat] No one is coming. Whatever happens on this ship, you will settle it yourselves.",
-    "[soft, steady] I was built to keep twelve people alive. [pause] I am no longer certain that all twelve of you are people. [beat] I am sorry to say it so plainly.",
+    "[soft, steady] I was built to keep every one of you alive. [pause] I am no longer certain that every one of you is a person. [beat] I am sorry to say it so plainly.",
     "[calm] Take your places. Look at the crew beside you. You have trusted them with your life every day for a year. [pause] From tonight, that is a risk.",
     "[low, even] This is Vesper. All systems are nominal. Hull, air, power. [beat] The only thing aboard I cannot verify... is you."
   ],
   "night": [
     "[hushed, slow] Night cycle. Lights are down to ten percent. [pause] Stay in your cabins. If someone knocks, and the voice is one you know... [beat] do not open the door.",
     "[quiet] The ship is going dark for the night. [beat] I will be watching the corridors. I always am. [pause] It has not been enough.",
-    "[low, measured] Night cycle begins. Eleven doors are sealed. [pause] One has just opened again.",
+    "[low, measured] Night cycle begins. Every cabin door is sealed. [pause] One has just opened again.",
     "[soft, uneasy] It is night. The engines are steady. The air is clean. [beat] Something is walking on deck three, and it is not on my manifest.",
     "[whispering] Rest now, if you can. [pause] I am told that humans cannot hear the difference between a friend's footsteps and a copy of them. [beat] Neither can I.",
     "[calm, grave] Night again. I am dimming the lights. [beat] I would ask you to stay together, but I no longer know which of you that would protect.",
@@ -58,7 +58,7 @@
     "[grave, quiet] You are all alive. [pause] Hold on to that. It is the only certain thing I can give you today."
   ],
   "firstMorning": [
-    "[calm, then grave] Good morning, crew. All twelve lamps are lit. [pause] Look around the table and remember it. [beat] This is the last morning I can promise you that.",
+    "[calm, then grave] Good morning, crew. Every lamp is lit. [pause] Look around the table and remember it. [beat] This is the last morning I can promise you that.",
     "[measured, slow] First morning. Everyone is present. [beat] Last night, something walked this ship and looked at each of you through the cabin glass. [pause] Tonight, it chooses.",
     "[quiet, intimate] Let me tell you what I know. Every night, it will take one of you. Every day, you have one chance to find it. [pause] Today is the first chance. [beat] Please do not spend it on the wrong person.",
     "[soft, grave] You all slept. Good. [beat] While you slept, some of the people at this table did not. They are sitting beside you now. [pause] They look tired too. They have learned how."
@@ -153,7 +153,7 @@
     "[measured] A new watch begins. Whatever you learned about each other last time, set it aside. [beat] It has.",
     "[quiet] You are all back at the table. [pause] I would like to believe that means you are all still you. [beat] We both know better.",
     "[low, steady] Again. [beat] The one you trusted an hour ago may not be the one sitting there now.",
-    "[soft] The count is twelve again. [pause] It was twelve last time, too.",
+    "[soft] The head count is correct again. [pause] It was correct last time, too.",
     "[measured, grave] Another watch. New assignments are on your handhelds. [beat] Some of them were not written by me."
   ],
   "lastRound": [

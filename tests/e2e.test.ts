@@ -1,13 +1,17 @@
 /** Starts the real server and plays a full game with 6 socket clients. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import WebSocket from 'ws';
+import { startServer } from './server-harness.ts';
 
-const PORT = 3999;
+let PORT = 0;
+/** How long a test waits for one message before it fails with the reason, instead of hanging. */
+const WAIT_MS = 15_000;
+/** Longest a whole scripted game may take. */
+const GAME_MS = 45_000;
 
-function client(): Promise<{ ws: WebSocket; last: () => any; send: (m: object) => void; next: (pred: (m: any) => boolean) => Promise<any> }> {
-  return new Promise((resolve) => {
+function client(): Promise<{ ws: WebSocket; last: () => any; send: (m: object) => void; next: (pred: (m: any) => boolean, what?: string) => Promise<any> }> {
+  return new Promise((resolve, reject) => {
     const ws = new WebSocket(`ws://localhost:${PORT}/ws`);
     let last: any = null;
     const waiters: { pred: (m: any) => boolean; res: (m: any) => void }[] = [];
@@ -16,20 +20,25 @@ function client(): Promise<{ ws: WebSocket; last: () => any; send: (m: object) =
       if (m.t === 'state') last = m;
       for (const w of waiters.splice(0)) (w.pred(m) ? w.res(m) : waiters.push(w));
     });
+    ws.on('error', reject);
     ws.on('open', () =>
       resolve({
         ws,
         last: () => last,
         send: (m) => ws.send(JSON.stringify(m)),
-        next: (pred) => new Promise((res) => waiters.push({ pred, res })),
+        next: (pred, what = pred.toString()) =>
+          new Promise((res, rej) => {
+            const timer = setTimeout(() => rej(new Error(`no message within ${WAIT_MS} ms matching: ${what}`)), WAIT_MS);
+            waiters.push({ pred, res: (m) => (clearTimeout(timer), res(m)) });
+          }),
       }),
     );
   });
 }
 
-test('a full game runs over the network to a winner', { timeout: 60_000 }, async () => {
-  const srv = spawn(process.execPath, ['--import', 'tsx', 'src/server/main.ts'], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
-  await new Promise((r) => srv.stdout.on('data', (d) => String(d).includes('running') && r(null)));
+test('a full game runs over the network to a winner', { timeout: 90_000 }, async () => {
+  const srv = await startServer();
+  PORT = srv.port;
   try {
     const host = await client();
     host.send({ t: 'host' });
@@ -71,8 +80,11 @@ test('a full game runs over the network to a winner', { timeout: 60_000 }, async
     // The TV reports the story told, and the first night begins.
     host.send({ t: 'narrated', phase: 'intro', day: opening.gameNo });
     await host.next((m) => m.t === 'state' && m.game?.phase === 'night' && !m.intro);
-    let guard = 0;
-    while (guard++ < 200) {
+    // Play until the game ends. The limit is a clock, not a count of loops: on a busy machine a game
+    // of several days does not fit in a fixed number of 50 ms steps (this is what used to fail now and then).
+    const until = Date.now() + GAME_MS;
+    let skipped = '';
+    while (Date.now() < until) {
       await new Promise((r) => setTimeout(r, 50));
       const g = host.last().game;
       if (g.phase === 'ended') break;
@@ -91,11 +103,14 @@ test('a full game runs over the network to a winner', { timeout: 60_000 }, async
         } else if ((st.game.phase === 'vote' || st.game.phase === 'tiebreak') && me.canVote && me.myBallot === undefined && me.you.alive) {
           const pool = st.game.phase === 'tiebreak' ? alive.filter((p: any) => st.game.tiebreakIds.includes(p.id)) : alive;
           c.send({ t: 'act', intent: { type: 'vote', target: pool[0]?.id ?? null } });
-        } else if (['morning', 'discussion', 'results', 'tiebreak'].includes(st.game.phase)) {
-          host.send({ t: 'skip' });
         }
       }
-      if (['morning', 'discussion', 'results', 'tiebreak'].includes(g.phase)) host.send({ t: 'skip' });
+      // The host skips each scene nobody acts in, once: a second skip could land on the next night or vote.
+      const scene = `${g.day}:${g.phase}:${g.tiebreakIds.join(',')}`;
+      if (['morning', 'discussion', 'results', 'tiebreak'].includes(g.phase) && scene !== skipped) {
+        skipped = scene;
+        host.send({ t: 'skip' });
+      }
     }
     const end = host.last().game;
     assert.equal(end.phase, 'ended');
@@ -104,7 +119,6 @@ test('a full game runs over the network to a winner', { timeout: 60_000 }, async
     // A phone never sees another living player's role during play: checked by construction of views.
     for (const c of [host, ...phones]) c.ws.close();
   } finally {
-    srv.kill();
-    srv.stdout.destroy();
+    srv.stop();
   }
 });
