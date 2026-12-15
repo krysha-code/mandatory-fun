@@ -122,6 +122,15 @@ already in `public/packs/<id>/art/`; name ids to redraw something on purpose.
 `tests/packs.test.ts` fails if a pack is missing a string, a role, a narration key, a piece of
 art, a narrator clip (or has one recorded from an older line), or a music track.
 
+## Pack rules
+
+A pack may switch on rules of its own (added Dec 15, 2026, when Kris invited pack-specific abilities).
+`pack.json` may carry a `rules` object; when a room deals a game it is laid over `rules` in
+`data/balance.json` for that game only (`NewGameOptions.rules` in `src/engine/game.ts`, passed by `deal` in
+`src/server/rooms.ts`). Keys the pack does not name keep the shared value, so a pack with no `rules` plays
+the base game exactly. Every switch is an optional key of `RulesConfig` in `src/engine/types.ts`, off by
+default. Check a pack's balance with `npm run sim -- 3000 faction --pack <id>`.
+
 ## Adding a pack
 
 1. Copy `data/packs/mafia-classic/` to `data/packs/<new-id>/` and rewrite every file.

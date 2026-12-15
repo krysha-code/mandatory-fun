@@ -45,6 +45,11 @@ export interface NewGameOptions {
   preset?: Preset;
   /** A theme pack's wording for notes, log and awards. Rules are unaffected. */
   text?: Partial<EngineText>;
+  /**
+   * A theme pack's own rule switches (pack.json `rules`), laid over `balance.rules` for this game.
+   * Keys the pack does not name keep the shared value. Design: design/packs.md "Pack rules".
+   */
+  rules?: Partial<RulesConfig>;
 }
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -85,7 +90,7 @@ export function createGame(roster: { id: string; name: string }[], opts: NewGame
   const settings: Settings = {
     reveal: opts.reveal ?? balance.rules.defaultReveal,
     timers: balance.timers,
-    rules: balance.rules,
+    rules: { ...balance.rules, ...(opts.rules ?? {}) },
   };
   const s: GameState = {
     seed: opts.seed,

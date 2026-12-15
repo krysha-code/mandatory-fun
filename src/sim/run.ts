@@ -1,19 +1,26 @@
 /**
  * Balance simulator. Plays thousands of bot games per player count and reports Spy win rate.
- * Usage: npm run sim -- [gamesPerCount] [reveal]
+ * Usage: npm run sim -- [gamesPerCount] [reveal] [--pack <id>]
+ * --pack applies that pack's own rule switches (pack.json `rules`) on top of data/balance.json.
  * Target (Gate 1): Spy win rate between 40% and 55% for every player count.
  */
 import { readFileSync } from 'node:fs';
 import { createGame, type BalanceData } from '../engine/game.ts';
-import type { RevealMode } from '../engine/types.ts';
+import type { RevealMode, RulesConfig } from '../engine/types.ts';
 import { DEFAULT_BOTS, playBotGame } from './bots.ts';
 
 const balance = JSON.parse(readFileSync(new URL('../../data/balance.json', import.meta.url), 'utf8')) as BalanceData;
-const games = Number(process.argv[2] ?? 3000);
-const reveal = (process.argv[3] ?? balance.rules.defaultReveal) as RevealMode;
+const args = process.argv.slice(2);
+const packAt = args.indexOf('--pack');
+const packId = packAt >= 0 ? args.splice(packAt, 2)[1] : null;
+const packRules = packId
+  ? ((JSON.parse(readFileSync(new URL(`../../data/packs/${packId}/pack.json`, import.meta.url), 'utf8')) as { rules?: Partial<RulesConfig> }).rules ?? {})
+  : {};
+const games = Number(args[0] ?? 3000);
+const reveal = (args[1] ?? balance.rules.defaultReveal) as RevealMode;
 const minutesPerDay = 5;
 
-console.log(`Mandatory Fun balance sim: ${games} games per player count, reveal=${reveal}`);
+console.log(`Mandatory Fun balance sim: ${games} games per player count, reveal=${reveal}${packId ? `, pack=${packId} rules=${JSON.stringify(packRules)}` : ''}`);
 console.log('Players | Spy win | Avg days | Est. minutes | Seeker wins | Verdict');
 for (let n = balance.minPlayers; n <= balance.maxPlayers; n++) {
   let spyWins = 0;
@@ -21,7 +28,7 @@ for (let n = balance.minPlayers; n <= balance.maxPlayers; n++) {
   let seeker = 0;
   for (let g = 0; g < games; g++) {
     const roster = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` }));
-    const s = createGame(roster, { seed: n * 100003 + g * 7919, balance, reveal });
+    const s = createGame(roster, { seed: n * 100003 + g * 7919, balance, reveal, rules: packRules });
     const r = playBotGame(s, DEFAULT_BOTS);
     if (r.winner === 'spies') spyWins++;
     days += r.days;

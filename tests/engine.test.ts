@@ -335,3 +335,12 @@ test('shipped leak rules: about half of votes leak, never three quiet votes in a
   assert.ok(rate > 0.4 && rate < 0.6, `leak rate ${rate}`);
   assert.equal(firstVotes.size, 2, 'the first vote sometimes leaks and sometimes does not');
 });
+
+test('a pack may lay its own rule switches over the shared rules for one game', () => {
+  const roster = SIX.map((_, i) => ({ id: `p${i}`, name: `P${i}` }));
+  const themed = createGame(roster, { seed: 1, balance: B, rules: { frameExtraVotes: 2 } });
+  assert.equal(themed.settings.rules.frameExtraVotes, 2);
+  assert.equal(themed.settings.rules.minVotesToEliminate, B.rules.minVotesToEliminate, 'keys the pack does not name keep the shared value');
+  assert.equal(B.rules.frameExtraVotes, 1, 'the shared rules are not changed');
+  assert.equal(createGame(roster, { seed: 1, balance: B }).settings.rules.frameExtraVotes, 1);
+});
