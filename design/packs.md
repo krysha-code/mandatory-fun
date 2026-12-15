@@ -50,6 +50,44 @@ deliberate. One tuned ruleset means a new pack is a writing and art job, not a r
   sit-down tango (these three loop and duck under the narrator), and two short win themes.
 - **Look:** serif type (Didot / Bodoni headings on a Mac), gold on dark brown, italic titles.
 
+## Yakuza: Neon Oath direction
+
+Requested by Kris, Dec 15, 2026, as "Japanese Mafia / Yakuza", with the tone set the same day: this
+is the **super serious and dramatic** pack (Wizard World is the funny one).
+
+- **Premise:** Nekomachi, an imaginary rain-soaked 1980s neon entertainment district. The Black Moon
+  Clan is taking it over one night at a time; the District holds a council every day to exile someone.
+- **Tone:** a tragic crime epic played completely straight. The narrator never jokes; the drama is
+  honor, debt, loyalty and rain. Eliminations are dignified and bloodless.
+- **Originality rule:** nothing from existing films or games: no characters, quotes, likenesses or
+  musical themes. The district, the clan and every character are invented.
+- **Roles:** Shopkeeper (`employee`), Inspector (`auditor`), Bodyguard (`hr`), Night Driver (`it`),
+  Clan Soldier (`spy`), Underboss (`blackmailer`; the Vow: haiku only), Drifter (`seeker`).
+  Night kill = Strike, Frame = Plant Evidence, short discussion = Blackout, public claim = Swear an
+  Oath / Oathbreaker, leaked ballot = The Rain Whispers, ghost's vote = Last Vote.
+- **Cast:** Boss Kurogane, Madame Shizuka, Silent Jiro, Inspector Hayashi, Old Man Genzo,
+  Yuki Silverhand, Fujio the Mountain, Kenji the Stray, Aiko the Ledger, Tetsu the Driver,
+  Ren the Needle, Mama Reiko. `spokenNames` spells the harder names for the narrator.
+- **Art:** the same thick-outline cel-shaded technique as the other packs, drawn as a grave graphic
+  novel: indigo night, hot pink and cyan neon, red lanterns, woodblock-print clouds and moon.
+- **Narrator:** ElevenLabs library voice "Odom - Deep, Powerful, Dramatic" (`5vsgZsi667xMyGinrNIM`),
+  model `eleven_v4`: a deep film-trailer voice with no put-on accent.
+- **Music:** five original instrumentals: shakuhachi, koto, shamisen and taiko with dark strings and a
+  restrained 1980s synth (main theme, night dread, council ostinato, two finales).
+- **Look:** condensed capitals with a neon glow that flickers, red seal stamps, rain over every cinematic.
+- **Intro stories:** The Empty Seat; The Black Ledger.
+
+### Its two abilities (pack rules)
+
+| Switch in `rules` | Ability | What it does |
+| --- | --- | --- |
+| `saveRevealsProtector` | Debt of Honor | When the Bodyguard saves someone from the Strike, the saved player gets a private note naming the Bodyguard (not when the Bodyguard guarded themselves). One trusted bond for the District; it also tells a Clan member who was "saved" who the Bodyguard is, which cannot happen because the Clan never strikes its own. |
+| `outageHidesLeak` | Blackout | On a day the Clan cut short with a Blackout, no ballot can leak. The Clan can vote freely that day, at the price of not striking the night before. A hidden vote counts as a quiet vote for the leak chance, so the next vote is more likely to leak. |
+
+Bot simulator, 4,000 games per player count, Dec 15, 2026: the two switches move the Clan's win rate by
+less than one point at every player count (for example 9 players 52.8% to 53.4%, 12 players 57.9% to
+57.3%). The bots do not act on the private bond, so its real worth to the District needs people.
+
 ## Corporate Hell music
 
 Five original instrumentals from ElevenLabs Music (prompts in `data/packs/corporate-hell/music-prompts.json`):
@@ -104,6 +142,7 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. `characterDeaths` lists the portraits that have their own `death-<portrait>.webp` scene; the TV shows the victim's own scene and falls back to `deaths` for anyone not listed. |
 | | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
 | `intro` | The animated story intro's establishing `shots`: each has `art` (a file name), `fx` (`rain`, `dust`, `fog` or `scan`) and `move` (`push` or `pan`). The stories told over it are `stories` in `narration.json`. See `design/intro.md`. |
+| `rules` | Optional. The pack's own rule switches, laid over `rules` in `data/balance.json` for its games. See "Pack rules". |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
 

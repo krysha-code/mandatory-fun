@@ -344,3 +344,45 @@ test('a pack may lay its own rule switches over the shared rules for one game', 
   assert.equal(B.rules.frameExtraVotes, 1, 'the shared rules are not changed');
   assert.equal(createGame(roster, { seed: 1, balance: B }).settings.rules.frameExtraVotes, 1);
 });
+
+/** A rigged game with one pack's rule switches on. */
+function rigWith(roles: Role[], rules: Partial<GameState['settings']['rules']>, seed = 1): GameState {
+  const s = rig(roles, seed);
+  s.settings.rules = { ...s.settings.rules, ...rules };
+  return s;
+}
+
+test('Debt of Honor: with saveRevealsProtector the saved player learns who guarded them, and only then', () => {
+  for (const on of [true, false]) {
+    const s = rigWith(SIX, { saveRevealsProtector: on });
+    night(s, [['p0', { type: 'spy', action: 'frame', target: 'p4' }], ['p1', { type: 'spy', action: 'frame', target: 'p4' }], ['p2', { type: 'audit', target: 'p0' }], ['p3', { type: 'protect', target: 'p5' }]]);
+    toVote(s);
+    advance(s); // vote -> results (nobody voted)
+    advance(s); // results -> night 2
+    night(s, [['p0', { type: 'spy', action: 'offboard', target: 'p4' }], ['p1', { type: 'spy', action: 'offboard', target: 'p4' }], ['p2', { type: 'audit', target: 'p1' }], ['p3', { type: 'protect', target: 'p4' }]]);
+    advance(s);
+    assert.equal(s.morning!.protectedSave, true);
+    const told = s.notes.p4.filter((n) => n.kind === 'protect');
+    assert.equal(told.length, on ? 1 : 0);
+    if (on) assert.match(told[0].text, /P3/);
+    assert.equal(s.notes.p5.filter((n) => n.kind === 'protect').length, 0, 'a guarded player nobody came for learns nothing');
+  }
+});
+
+test('Blackout: with outageHidesLeak no ballot leaks on a day the hidden side cut short', () => {
+  for (const on of [true, false]) {
+    const s = rigWith(SIX, { outageHidesLeak: on, surveyLeakChance: [1], surveyLeakFirstChance: 1 });
+    night(s, [['p0', { type: 'spy', action: 'outage', target: null }], ['p1', { type: 'spy', action: 'outage', target: null }], ['p2', { type: 'audit', target: 'p0' }], ['p3', { type: 'protect', target: 'p5' }]]);
+    toVote(s);
+    assert.equal(s.dayEffects.outage, true);
+    for (const id of ['p0', 'p1', 'p2']) act(s, id, { type: 'vote', target: 'p4' });
+    advance(s);
+    assert.equal(s.lastVote!.leaks.length, on ? 0 : 1);
+    advance(s); // night 2: no outage, so the next vote may leak again
+    night(s, [['p0', { type: 'spy', action: 'frame', target: 'p5' }], ['p1', { type: 'spy', action: 'frame', target: 'p5' }], ['p2', { type: 'audit', target: 'p1' }], ['p3', { type: 'protect', target: 'p2' }]]);
+    toVote(s);
+    for (const id of ['p0', 'p1', 'p2']) act(s, id, { type: 'vote', target: 'p5' });
+    advance(s);
+    assert.equal(s.lastVote!.leaks.length, 1, 'an ordinary day still leaks');
+  }
+});

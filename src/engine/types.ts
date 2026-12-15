@@ -59,6 +59,16 @@ export interface RulesConfig {
   /** Chance that the first vote of a game leaks. Absent: the first entry of surveyLeakChance. */
   surveyLeakFirstChance?: number;
   defaultReveal: RevealMode;
+  /**
+   * Pack ability "Debt of Honor" (Yakuza: Neon Oath): when the protector saves someone from the
+   * night kill, the saved player gets a private note naming who protected them. Off by default.
+   */
+  saveRevealsProtector?: boolean;
+  /**
+   * Pack ability "Blackout" (Yakuza: Neon Oath): on a day shortened by the hidden side's outage
+   * action, no ballot can leak. Off by default.
+   */
+  outageHidesLeak?: boolean;
 }
 
 export interface Settings {

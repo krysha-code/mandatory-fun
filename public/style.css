@@ -403,3 +403,52 @@ body[data-pack="corporate-hell"] .intro-logo .mf { letter-spacing: .06em; font-s
 .intro-logo .mf { white-space: nowrap; }
 .phone .intro-wait { text-align: center; padding: 2em 1em; }
 .phone .intro-wait .tv { font-size: 3em; display: block; animation: blink 1.6s ease-in-out infinite alternate; }
+
+/* ---- Yakuza: Neon Oath: a grave neon-noir look. Colours come from the pack's theme in pack.json. ---- */
+body[data-pack="yakuza"] { font-family: "Avenir Next", "Hiragino Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .01em; }
+body[data-pack="yakuza"] :is(h1, h2, h3, .brand, .big, .timer, .title, .kicker, .stamp, .nm, .pack b, button) { font-family: "Avenir Next Condensed", "Arial Narrow", "Hiragino Sans", "Segoe UI", Arial, sans-serif; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+body[data-pack="yakuza"] .brand .ch { color: var(--magenta); text-shadow: 0 0 18px rgba(255,79,163,.7); }
+body[data-pack="yakuza"] .brand .mf { color: var(--ink); }
+body[data-pack="yakuza"].night { background: radial-gradient(ellipse at top, #1b1440 0%, #05040b 70%); }
+body[data-pack="yakuza"][data-scene]::after { background: linear-gradient(180deg, rgba(10,8,20,.62), rgba(10,8,20,.88)); }
+body[data-pack="yakuza"][data-scene] .tv .panel { background: rgba(21,18,42,.86); }
+body[data-pack="yakuza"] .tv .panel { border-color: #3d3470; border-radius: 4px; border-left: 3px solid var(--magenta); box-shadow: 0 0 24px rgba(255,79,163,.08); }
+body[data-pack="yakuza"] .tv .code b { color: var(--blue); text-shadow: 0 0 16px rgba(57,211,230,.6); }
+body[data-pack="yakuza"] button.primary { background: var(--red); border-radius: 4px; }
+body[data-pack="yakuza"] .avatar { color: #0a0814; box-shadow: 0 0 0 2px rgba(255,79,163,.6), 0 0 18px rgba(57,211,230,.25); }
+body[data-pack="yakuza"] .tag.employees, body[data-pack="yakuza"] .tag.neutral, body[data-pack="yakuza"] .tag.sworn { color: #0a0814; }
+body[data-pack="yakuza"] .cine { background: radial-gradient(ellipse at center, rgba(21,18,42,.96), rgba(5,4,11,.98)); }
+body[data-pack="yakuza"] .cine.night { background: radial-gradient(ellipse at 50% 0%, #241a55 0%, #04030a 70%); }
+body[data-pack="yakuza"] .cine.morning { background: linear-gradient(180deg, #c9d3e6 0%, #6f7fa8 18%, #15122a 55%, #0a0814 100%); }
+body[data-pack="yakuza"] .cine .shade { background: radial-gradient(ellipse at center, rgba(5,4,11,.38), rgba(5,4,11,.9)); }
+body[data-pack="yakuza"] .cine.morning .shade { background: linear-gradient(180deg, rgba(111,127,168,.12), rgba(5,4,11,.84) 60%); }
+body[data-pack="yakuza"] .cine.spywin .shade, body[data-pack="yakuza"] .cine.empwin .shade, body[data-pack="yakuza"] .cine.death .shade { background: linear-gradient(180deg, rgba(5,4,11,.05) 30%, rgba(5,4,11,.93) 76%); }
+/* Rain over every cinematic: two layers of thin streaks falling at different speeds. */
+body[data-pack="yakuza"] .cine .shade::before, body[data-pack="yakuza"] .cine .shade::after { content: ""; position: absolute; inset: -20% 0 0 0; pointer-events: none; background-image: repeating-linear-gradient(100deg, transparent 0 46px, rgba(200,220,255,.11) 46px 47px, transparent 47px 113px); background-size: 220px 320px; animation: yakuzaRain .55s linear infinite; }
+body[data-pack="yakuza"] .cine .shade::after { background-size: 340px 480px; opacity: .6; animation-duration: .9s; }
+@keyframes yakuzaRain { from { background-position: 0 0; } to { background-position: -56px 320px; } }
+body[data-pack="yakuza"] .cine .title { letter-spacing: .12em; color: #fff; text-shadow: 0 0 6px #fff, 0 0 26px var(--magenta), 0 0 60px rgba(255,79,163,.6); animation: yakuzaNeon 5s linear infinite; }
+@keyframes yakuzaNeon { 0%, 6%, 9%, 62%, 64%, 100% { opacity: 1; } 7%, 63% { opacity: .55; } }
+body[data-pack="yakuza"] .cine.night .title { text-shadow: 0 0 6px #fff, 0 0 26px var(--blue), 0 0 60px rgba(57,211,230,.6); }
+body[data-pack="yakuza"] .cine.morning .title { text-shadow: 0 2px 18px rgba(0,0,0,.9); animation: none; }
+body[data-pack="yakuza"] .cine .kicker { letter-spacing: .5em; color: var(--amber); }
+body[data-pack="yakuza"] .cine .kicker::before, body[data-pack="yakuza"] .cine .kicker::after { content: ""; display: inline-block; width: 2.4em; height: 2px; margin: 0 .8em; vertical-align: middle; background: currentColor; opacity: .7; }
+body[data-pack="yakuza"] .cine .printer, body[data-pack="yakuza"] .cine .spot { display: none; }
+body[data-pack="yakuza"] .cine .slide, body[data-pack="yakuza"] .cine .victim { border-radius: 4px; border-color: rgba(255,79,163,.45); }
+body[data-pack="yakuza"] .cine.has-art .slide { background: rgba(21,18,42,.86); }
+body[data-pack="yakuza"] .cine.has-art .victim { background: rgba(33,28,64,.92); }
+/* Stamps read as a red seal pressed onto paper. */
+body[data-pack="yakuza"] .cine .stamp { border-radius: 4px; border-width: .1em; letter-spacing: .22em; padding: .18em .6em .18em .8em; }
+body[data-pack="yakuza"] .cine .stamp.red { color: #fff; background: var(--red); border-color: var(--red); box-shadow: 0 0 30px rgba(229,51,79,.55); mix-blend-mode: normal; }
+body[data-pack="yakuza"] .cine .victim:has(.avatar) .stamp { background: rgba(10,8,20,.86); }
+body[data-pack="yakuza"] .cine .victim:has(.avatar) .stamp.red { background: var(--red); }
+body[data-pack="yakuza"] .cine.has-art .cine-body::before { background: radial-gradient(ellipse at center, rgba(5,4,11,.8), rgba(5,4,11,0) 70%); }
+body[data-pack="yakuza"] .cine.spywin { background: #0b0308; animation: cineIn 1.6s ease-out both; }
+body[data-pack="yakuza"] .cine.spywin .title { color: #fff; text-shadow: 0 0 6px #fff, 0 0 30px var(--red), 0 0 70px var(--red); }
+body[data-pack="yakuza"] .cine.empwin .title { color: #fff; text-shadow: 0 0 6px #fff, 0 0 30px var(--amber), 0 0 70px rgba(242,193,78,.6); animation: none; }
+body[data-pack="yakuza"] .phone .rolecard { background: linear-gradient(160deg, var(--panel2), var(--panel)); border-radius: 6px; border-left: 3px solid var(--magenta); }
+body[data-pack="yakuza"] .intro :is(.t, .mf, .pk, h3, .k) { font-family: "Avenir Next Condensed", "Arial Narrow", "Hiragino Sans", "Segoe UI", Arial, sans-serif; text-transform: uppercase; }
+body[data-pack="yakuza"] .intro-head .t, body[data-pack="yakuza"] .intro-logo .mf { color: #fff; text-shadow: 0 0 6px #fff, 0 0 28px var(--magenta), 0 0 70px rgba(255,79,163,.6); letter-spacing: .1em; }
+body[data-pack="yakuza"] .intro-logo .pk { color: var(--blue); text-shadow: 0 0 20px rgba(57,211,230,.7); }
+body[data-pack="yakuza"] .intro-shot { filter: contrast(1.08) saturate(1.05); }
+body[data-pack="yakuza"] .intro-cast .c { background: rgba(21,18,42,.92); border-color: rgba(255,79,163,.6); border-radius: 4px; --tilt: 0deg; }

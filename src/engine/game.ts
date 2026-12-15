@@ -355,7 +355,10 @@ function resolveNight(s: GameState): void {
       protectedSave = true;
       log(s, fill(s.text.logProtected, { name: nm(offboardTarget) }), true);
       for (const hr of living(s).filter((p) => p.role === 'hr')) {
-        if (s.night.protect[hr.id] === offboardTarget) addNote(s, hr.id, 'protect', fill(s.text.noteSaved, { name: nm(offboardTarget) }));
+        if (s.night.protect[hr.id] !== offboardTarget) continue;
+        addNote(s, hr.id, 'protect', fill(s.text.noteSaved, { name: nm(offboardTarget) }));
+        // Pack ability "Debt of Honor": the saved player learns who stood guard (not when they guarded themselves).
+        if (s.settings.rules.saveRevealsProtector && hr.id !== offboardTarget) addNote(s, offboardTarget, 'protect', fill(s.text.noteSavedBy, { name: hr.name }));
       }
     } else {
       const victim = getPlayer(s, offboardTarget)!;
@@ -466,6 +469,8 @@ function drawLeaks(s: GameState): Ballot[] {
   const cast = ballots.filter((b) => b.target !== null);
   const pool = cast.length ? cast : ballots.slice();
   const leaks: Ballot[] = [];
+  // Pack ability "Blackout": nothing leaks on a day the hidden side cut short.
+  if (s.settings.rules.outageHidesLeak && s.dayEffects.outage) return leaks;
   if (nextFloat(s) >= leakChance(s)) return leaks;
   for (let i = 0; i < s.settings.rules.surveyLeaksPerVote && pool.length; i++) {
     leaks.push(pool.splice(nextInt(s, pool.length), 1)[0]);

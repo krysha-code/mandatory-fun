@@ -1,0 +1,44 @@
+{
+  "employee": {
+    "name": "Shopkeeper", "faction": "employees",
+    "ability": "No night power. Speak, vote, and Swear an Oath if it helps.",
+    "goal": "Find every member of the Black Moon Clan and exile them.",
+    "flavor": "Your family has kept this shop for three generations. You will not be the one who hands over the key."
+  },
+  "auditor": {
+    "name": "Inspector", "faction": "employees",
+    "ability": "Each night, investigate one player. You learn Clan, Not Clan, or Oathbreaker (their sworn oath is false).",
+    "goal": "Find every member of the Black Moon Clan and exile them.",
+    "flavor": "Twenty years on this case. No witnesses, no warrant, no sleep. Tonight you follow the one lead you have left."
+  },
+  "hr": {
+    "name": "Bodyguard", "faction": "employees",
+    "ability": "Each night, stand guard at one player's door: they cannot be struck down. Not the same player two nights in a row. Yourself once per game. Debt of Honor: if you save someone, they learn it was you.",
+    "goal": "Find every member of the Black Moon Clan and exile them.",
+    "flavor": "You failed to protect someone once. You have stood in doorways ever since."
+  },
+  "it": {
+    "name": "Night Driver", "faction": "employees",
+    "ability": "Each night, follow one player through the streets. You learn whom they visited that night, if anyone.",
+    "goal": "Find every member of the Black Moon Clan and exile them.",
+    "flavor": "You have driven every street in Nekomachi ten thousand times. You know which doors open after midnight."
+  },
+  "spy": {
+    "name": "Clan Soldier", "faction": "spies",
+    "ability": "Each night, vote with the Clan: Strike someone down, Plant Evidence on someone, or order a Blackout (a 60 second council where no ballot can leak).",
+    "goal": "Reach as many living Clan members as everyone else combined.",
+    "flavor": "You drank from the cup. You spoke the words. There is no road back from an oath."
+  },
+  "blackmailer": {
+    "name": "Underboss", "faction": "spies",
+    "ability": "Vote on Clan business like any Soldier. Also, each night, bind one player by the Vow: tomorrow they may only speak in haiku.",
+    "goal": "Reach as many living Clan members as everyone else combined.",
+    "flavor": "The old boss speaks through you. When you ask for silence, it is not a request."
+  },
+  "seeker": {
+    "name": "Drifter", "faction": "neutral",
+    "ability": "No night power. You win alone if the district votes to exile you: the open road is all you ever wanted. The game goes on without you.",
+    "goal": "Be exiled by day. Not struck down at night: the dead do not wander.",
+    "flavor": "You arrived with the rain and belong to no one. Every town ends the same way. You are counting on it."
+  }
+}
