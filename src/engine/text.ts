@@ -21,6 +21,9 @@ export interface EngineText {
   noteSaved: string;
   /** To the player who was saved, when the pack rule `saveRevealsProtector` is on. {name} is the protector. */
   noteSavedBy: string;
+  /** The protector's revival (rules.protectorRevive): the public log line and the protector's own note. */
+  logRevived: string;
+  noteRevived: string;
   /** Protector's note when their visit removed a frame (`rules.protectClearsFrame`). */
   noteCleared: string;
   logCleared: string;
@@ -66,6 +69,8 @@ export const DEFAULT_TEXT: EngineText = {
   logProtected: 'HR protected {name} from Offboarding.',
   noteSaved: 'You saved {name} tonight. HR is calling it a culture win.',
   noteSavedBy: 'Someone came for you tonight. {name} protected you.',
+  logRevived: '{name} was brought back.',
+  noteRevived: 'You brought {name} back. That was your only one.',
   noteCleared: 'Someone tried to frame {name} tonight. You cleared it: {name} is not a Spy.',
   logCleared: 'The frame on {name} was cleared by their protector.',
   noteDisguise: 'You were audited tonight and read as clean. That will not work twice.',

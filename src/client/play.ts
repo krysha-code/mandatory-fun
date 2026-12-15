@@ -122,6 +122,17 @@ function roleCard(): string {
     </div>` : ''}</div>`;
 }
 
+/** Pack rule: the protector's one revival, offered under the usual protection choice when someone can be brought back. */
+function reviveChoice(ids: string[]): string {
+  if (!ids.length) return '';
+  const g = st!.game!;
+  const buttons = g.players
+    .filter((p) => ids.includes(p.id))
+    .map((p) => `<button data-target="${p.id}" data-kind="revive">${avatar(p.name, idx(p.id))}${nameTag(p.name, idx(p.id))}</button>`)
+    .join('');
+  return `<h3 style="margin-top:1.2em">${esc(ui('reviveTitle'))}</h3><p class="muted">${esc(ui('reviveHelp'))}</p><div class="targets">${buttons}</div>`;
+}
+
 function targets(kind: string, filter: (id: string) => boolean): string {
   const g = st!.game!;
   return `<div class="targets">${g.players
@@ -156,7 +167,7 @@ function night(): string {
     case 'audit':
       return `<div class="panel"><h3>${esc(ui('auditTitle'))}</h3><p class="muted">${esc(ui('auditHelp'))}</p>${targets('audit', notSelf)}</div>`;
     case 'protect':
-      return `<div class="panel"><h3>${esc(ui('protectTitle'))}</h3><p class="muted">${esc(ui('protectHelp'))}${me.hrLastTarget ? ` Not ${esc(nameOf(me.hrLastTarget))} again.` : ''}${me.hrSelfUsed ? ' You already protected yourself once.' : ''}</p>${targets('protect', (id) => id !== me.hrLastTarget && (id !== self || !me.hrSelfUsed))}</div>`;
+      return `<div class="panel"><h3>${esc(ui('protectTitle'))}</h3><p class="muted">${esc(ui('protectHelp'))}${me.hrLastTarget ? ` Not ${esc(nameOf(me.hrLastTarget))} again.` : ''}${me.hrSelfUsed ? ' You already protected yourself once.' : ''}</p>${targets('protect', (id) => id !== me.hrLastTarget && (id !== self || !me.hrSelfUsed))}${reviveChoice(me.reviveTargets ?? [])}</div>`;
     case 'logs':
       return `<div class="panel"><h3>${esc(ui('logsTitle'))}</h3><p class="muted">${esc(ui('logsHelp'))}</p>${targets('logs', notSelf)}</div>`;
     case 'survey': {

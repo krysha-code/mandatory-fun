@@ -1,0 +1,44 @@
+{
+  "employee": {
+    "name": "Hedge Wizard", "faction": "employees",
+    "ability": "No night power. Talk, vote, and take the Wizard's Oath if it helps.",
+    "goal": "Find every member of the Coven and banish them through the Door.",
+    "flavor": "Your magic is real. It is also mostly about soup. Nobody has ever asked you to save the village, and they were right not to."
+  },
+  "auditor": {
+    "name": "Seer", "faction": "employees",
+    "ability": "Each night, gaze into your crystal ball at one player. You learn Coven, Not Coven, or Oathbreaker (they swore a false Wizard's Oath).",
+    "goal": "Find every member of the Coven and banish them through the Door.",
+    "flavor": "Your crystal ball shows the truth. It also shows a great deal of static, and once, for a whole week, somebody else's bath."
+  },
+  "hr": {
+    "name": "Potioneer", "faction": "employees",
+    "ability": "Each night, leave an antidote on one doorstep: that player cannot be turned into a toad tonight. Not the same player two nights in a row. Yourself once per game. Once per game you may brew the Un-toading Tonic instead: it turns a toad back into a wizard, and it is the last potion you ever brew.",
+    "goal": "Find every member of the Coven and banish them through the Door.",
+    "flavor": "You can cure anything. The side effects are a separate conversation, and you would prefer to have it later."
+  },
+  "it": {
+    "name": "Cat Keeper", "faction": "employees",
+    "ability": "Each night, send your cat to follow one player. You learn who they visited that night, if anyone.",
+    "goal": "Find every member of the Coven and banish them through the Door.",
+    "flavor": "Your cat sees everything in this village. It tells you about a third of it, and only when it wants feeding."
+  },
+  "spy": {
+    "name": "Hexer", "faction": "spies",
+    "ability": "Each night, vote with the Coven: Toad someone, Jinx someone (two hidden votes against them), or Crack the Hourglass.",
+    "goal": "Reach as many living Coven members as everyone else combined.",
+    "flavor": "You joined the Coven for the power. So far it has mostly been meetings in a damp cellar, and somebody keeps bringing a casserole."
+  },
+  "blackmailer": {
+    "name": "Spellbinder", "faction": "spies",
+    "ability": "Vote on Coven business like any Hexer. Also, each night, put the Babble Hex on one player: tomorrow they may only speak in magic words.",
+    "goal": "Reach as many living Coven members as everyone else combined.",
+    "flavor": "You have never lost an argument. It is very hard to argue back in gibberish."
+  },
+  "seeker": {
+    "name": "Imp", "faction": "neutral",
+    "ability": "No night power. You are an imp in a stolen robe, and you win alone if the village banishes you: the Door leads straight home. The game goes on without you.",
+    "goal": "Get banished by day. Not turned into a toad at night: toads cannot work a door handle.",
+    "flavor": "You were summoned by mistake nine years ago, and nobody has offered to send you back. Fine. You will make them."
+  }
+}

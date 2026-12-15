@@ -207,6 +207,41 @@ body[data-pack="mafia-classic"] .cine.spywin { background: #120403; animation: c
 body[data-pack="mafia-classic"] .cine.spywin .title { color: var(--red); text-shadow: 0 2px 30px rgba(0,0,0,.9); }
 body[data-pack="mafia-classic"] .cine.empwin .title { color: var(--amber); }
 body[data-pack="mafia-classic"] .phone .rolecard { background: linear-gradient(160deg, var(--panel2), var(--panel)); }
+/* ---- Wizard World: an overly serious fantasy-epic look in indigo, gold and potion green. Colours come from the pack's theme in pack.json. ---- */
+body[data-pack="wizard-world"] { font-family: Cochin, "Palatino Linotype", Palatino, Georgia, serif; }
+body[data-pack="wizard-world"] :is(h1, h2, h3, .brand, .big, .timer, .title, .kicker, .stamp, .nm, .pack b, button) { font-family: Luminari, "Trattatello", "Cochin", "Palatino Linotype", Georgia, fantasy; }
+body[data-pack="wizard-world"] .brand .ch { color: var(--amber); letter-spacing: .06em; }
+body[data-pack="wizard-world"] .brand .mf { color: var(--green); }
+body[data-pack="wizard-world"].night { background: radial-gradient(ellipse at top, #231a4d 0%, #05040e 70%); }
+body[data-pack="wizard-world"][data-scene]::after { background: linear-gradient(180deg, rgba(13,10,28,.66), rgba(13,10,28,.86)); }
+body[data-pack="wizard-world"][data-scene] .tv .panel { background: rgba(26,21,51,.88); }
+body[data-pack="wizard-world"] .tv .panel { border-color: #4a3f80; box-shadow: inset 0 0 0 1px rgba(242,193,78,.12); }
+body[data-pack="wizard-world"] .tv .narr { font-style: italic; }
+body[data-pack="wizard-world"] .tv .code b { color: var(--amber); }
+body[data-pack="wizard-world"] button.primary { background: #6d3fd6; letter-spacing: .04em; }
+body[data-pack="wizard-world"] .avatar { color: #0d0a1c; box-shadow: 0 0 0 2px rgba(242,193,78,.55); }
+body[data-pack="wizard-world"] .tag.employees, body[data-pack="wizard-world"] .tag.neutral, body[data-pack="wizard-world"] .tag.sworn { color: #0d0a1c; }
+body[data-pack="wizard-world"] .cine { background: radial-gradient(ellipse at center, rgba(26,21,51,.96), rgba(5,4,14,.98)); }
+body[data-pack="wizard-world"] .cine.night { background: radial-gradient(ellipse at 50% 0%, #2c2060 0%, #04030b 70%); }
+body[data-pack="wizard-world"] .cine.night .title { text-shadow: 0 0 40px rgba(242,193,78,.4); }
+body[data-pack="wizard-world"] .cine.morning { background: linear-gradient(180deg, #f6d58a 0%, #a983d8 18%, #1d1740 55%, #0d0a1c 100%); }
+body[data-pack="wizard-world"] .cine .shade { background: radial-gradient(ellipse at center, rgba(5,4,14,.4), rgba(5,4,14,.9)); }
+body[data-pack="wizard-world"] .cine.morning .shade { background: linear-gradient(180deg, rgba(150,110,200,.12), rgba(5,4,14,.82) 60%); }
+body[data-pack="wizard-world"] .cine.spywin .shade, body[data-pack="wizard-world"] .cine.empwin .shade { background: linear-gradient(180deg, rgba(5,4,14,.1) 30%, rgba(5,4,14,.92) 75%); }
+body[data-pack="wizard-world"] .cine .kicker { letter-spacing: .42em; }
+body[data-pack="wizard-world"] .cine .kicker::before, body[data-pack="wizard-world"] .cine .kicker::after { content: "\2014"; margin: 0 .6em; opacity: .6; }
+body[data-pack="wizard-world"] .cine .printer { display: none; }
+body[data-pack="wizard-world"] .cine.has-art .slide { background: rgba(26,21,51,.86); }
+body[data-pack="wizard-world"] .cine.has-art .victim { background: rgba(39,32,72,.92); }
+body[data-pack="wizard-world"] .cine .victim:has(.avatar) .stamp { background: rgba(13,10,28,.84); }
+body[data-pack="wizard-world"] .cine.has-art .cine-body::before { background: radial-gradient(ellipse at center, rgba(5,4,14,.78), rgba(5,4,14,0) 70%); }
+body[data-pack="wizard-world"] .cine.spywin { background: #0a0618; animation: cineIn 1.2s ease-out both; }
+body[data-pack="wizard-world"] .cine.spywin .title { color: var(--spy); text-shadow: 0 2px 30px rgba(0,0,0,.9); }
+body[data-pack="wizard-world"] .cine.empwin .title { color: var(--amber); }
+body[data-pack="wizard-world"] .phone .rolecard { background: linear-gradient(160deg, var(--panel2), var(--panel)); }
+body[data-pack="wizard-world"] .intro :is(.t, .mf, .pk, h3, .k) { font-family: Luminari, "Trattatello", "Cochin", "Palatino Linotype", Georgia, fantasy; }
+body[data-pack="wizard-world"] .intro-shot { filter: sepia(.18) contrast(1.05); }
+body[data-pack="wizard-world"] .intro-cast .c { background: rgba(26,21,51,.92); border-color: rgba(242,193,78,.6); }
 
 /* ---- Deep Space: a cold, serious ship's-console look. Colours come from the pack's theme in pack.json. ---- */
 body[data-pack="deep-space"] { font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; }

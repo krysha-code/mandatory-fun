@@ -51,6 +51,8 @@ export interface PlayerView {
   canVote: boolean;
   hrLastTarget: string | null;
   hrSelfUsed: boolean;
+  /** Pack rule (rules.protectorRevive): the removed players this protector may bring back tonight; empty when not theirs to use. */
+  reviveTargets: string[];
   offboardAllowed: boolean;
 }
 
@@ -143,6 +145,10 @@ export function playerView(s: GameState, id: string): PlayerView | null {
     canVote: (s.phase === 'vote' || s.phase === 'tiebreak') && (p.alive || !p.severanceVoteUsed),
     hrLastTarget: p.hrLastTarget,
     hrSelfUsed: p.hrSelfUsed,
+    reviveTargets:
+      p.role === 'hr' && p.alive && s.phase === 'night' && s.settings.rules.protectorRevive && !p.hrReviveUsed
+        ? s.players.filter((o) => !o.alive && o.out?.how === 'offboarded').map((o) => o.id)
+        : [],
     offboardAllowed: !(s.day === 1 && s.settings.rules.noOffboardOnNightOne),
   };
 }
