@@ -1,0 +1,372 @@
+{
+  "_note": "Wizard World narration: the village chronicler of Grumblewick, a pompous and weary old wizard who treats every small disaster as the stuff of legend. Spoken lines are pre-recorded with ElevenLabs (npm run voice -- --pack wizard-world). [bracketed] audio tags steer delivery and are hidden on screen. Everything here is original: Grumblewick, its people and its spells belong to this game and borrow no names, places, spells or lines from any existing wizard story. Short how-to-play lines (howToJoin, roles, nightHow, discussHow, voteHow...) are spoken after the story lines so a new player can play by ear. `cast` lines are recorded once per character with {name} filled in (clip cast-<kind>-<portrait>), and `reveal` once per role (clip reveal-<role>): the narrator calls players by their character's name, never by the name they typed.",
+  "intro": [
+    "[grand, plummy, slow] Welcome... to Grumblewick. A village of wizards. [pause] Not good wizards, you understand. [dry] But there are a great many of us, and we are very confident.",
+    "[warm, theatrical] Come in, come in. Wipe your boots. Mind the cauldron. [beat] Some of you are honest villagers. Some of you belong to the Coven. [darkly] By morning, some of you will be toads.",
+    "[hushed, storyteller] Every village has its secrets. Ours has a secret Coven, a talking gargoyle, and a pond that is rather fuller than it used to be. [pause] Do sit down.",
+    "[pompous, pleased] Ah. Fresh faces. How lovely. [beat] In Grumblewick we value three things. Wisdom. Courage. [pause] And not being turned into a toad. [dry] We are mostly managing the third.",
+    "[low, conspiratorial] They say magic always has a price. [pause] In this village, the price is usually your neighbour. [beat] Welcome to Grumblewick."
+  ],
+  "night": [
+    "[whispering, ominous] Night falls on Grumblewick. The candles gutter. The owls go quiet. [beat] And somewhere, in a very damp cellar... somebody is rolling up their sleeves.",
+    "[slow, grave] The village sleeps. The Coven does not. [pause] The Coven had a nap this afternoon, specifically so it could do this.",
+    "[hushed] To bed, all of you. Bolt the door. Hang up your hat. [beat] And if you hear chanting under the floorboards... it is probably nothing.",
+    "[gentle, sinister lullaby] Sleep now. Dream of warm stew and dry socks. [pause] For one of you, it is the last dream you will have with eyebrows.",
+    "[low, ominous] Night again. The tavern is dark. The library is locked. [beat] And yet, somehow, there is a green light on in the cellar.",
+    "[whispering] Close your eyes, good people. [pause] Not you. You know who you are. You have hexing to do.",
+    "[weary] The moon rises over the crooked chimneys. Somewhere, a broom leans against the wrong front door. [beat] Nobody parks a broom quietly for a good reason.",
+    "[hushed, dry] It is night. Honest wizards are asleep. [pause] So that is... what, four of you? Five, at a push."
+  ],
+  "orientation": [
+    "[warm, grandfatherly] The first night. Nobody is turned into anything on the first night. [beat] It is tradition. Also, the Coven has not finished unpacking.",
+    "[solemn] Tonight, the Coven only watches. [pause] It is terribly bad manners to hex somebody before you have learned their name.",
+    "[low, patient] Night one. The Coven keeps its wands in its pockets. [beat] They are only looking. Choosing. Like picking a pumpkin.",
+    "[dry] The first night is safe. Call it a courtesy. [beat] Tomorrow night, the courtesy runs out, and the pond gets busier."
+  ],
+  "offboarded": [
+    "[heavy, theatrical grief] A tragedy. This morning, one of our own was found on their own pillow... [pause] small, green, and extremely cross.",
+    "[somber] The village bell tolls this morning. [beat] One of us has gone to a wetter place. [dry] The pond. I mean the pond.",
+    "[slow, pained] I bring terrible news. In the night, somebody went to bed a wizard... [pause] and woke up an amphibian. [sighs] The hat no longer fits.",
+    "[mournful, then practical] We have lost a dear friend. Well. Not lost. We know exactly where they are. [beat] They are in a bucket.",
+    "[grave] The milkmaid found them at dawn, sitting on the doorstep. [pause] She said good morning. They said... ribbit.",
+    "[whispering, devastated] Oh, calamity. Another empty chair at the Moot. [beat] And one more lily pad taken at the pond.",
+    "[solemn] Grave news with the morning porridge. Somebody's robe was found in a heap on the floor. [pause] Something was moving in the sleeve.",
+    "[heavy sigh] The Coven has struck. One of our neighbours is now four inches tall and eats flies. [beat] Do try not to step on them.",
+    "[quiet, reverent] A moment of silence, please, for our dear friend. [long pause] That will do. They can still hear us. They are just over there, on a rock.",
+    "[somber, then dry] They found a pointed hat by the pond this morning. Just a hat. [beat] Then the hat hopped."
+  ],
+  "saved": [
+    "[astonished, delighted] A miracle! Last night the Coven hexed one of you... and the Potioneer's antidote got there first. [beat] No toad. Just a mild rash and a craving for flies.",
+    "[relieved, dramatic] Somebody should be sitting on a lily pad this morning. [pause] Instead, they are having breakfast. The Potioneer has been busy, and the Coven is livid.",
+    "[awed] The Coven cast its hex last night. [beat] It bounced. [pause] Somebody had left a little bottle on the right doorstep. Nobody is a toad. The Coven is sulking.",
+    "[dramatic relief] Last night should have ended with a splash. [beat] Instead, one antidote, one very lucky wizard, and a faint smell of cabbage. [dry] Potions always smell of cabbage."
+  ],
+  "quiet": [
+    "[suspicious, slow] Nobody was turned into a toad last night. [long pause] I do not like it. In Grumblewick, a quiet night is merely a loud night running late.",
+    "[uneasy] Everyone is still a wizard this morning. [beat] Either the Coven is getting soft, or the Coven is getting clever. [darkly] Pray for soft.",
+    "[dry] A peaceful night. The birds sing. The cauldrons bubble. [pause] Enjoy it. It will not happen again.",
+    "[suspicious] Everybody woke up with the correct number of legs. Every single one. [pause] Somebody count again. I do not trust it.",
+    "[uneasy, slow] The night passed without a single croak. [pause] The Coven did not rest. The Coven was busy with something else. [darkly] Think about that.",
+    "[relieved, then wary] No new toads. Splendid. [beat] Now check your pockets. A quiet night always costs somebody something."
+  ],
+  "firstMorning": [
+    "[warm, then ominous] Good morning, Grumblewick. Look around the hall. Count the hats. Remember them. [pause] This is the last morning everybody here has thumbs. [beat] Somebody in this room already knows who is next.",
+    "[storyteller, slow] The first morning. The porridge is hot, the fog is thick, and everybody is still the proper shape. [beat] Last night the Coven walked these crooked lanes and took a good, long look at each of you. [darkly] Tonight... they choose.",
+    "[grave, intimate] Let me tell you how this tale goes. Every night, somebody becomes a toad. Every day, you get one chance to stop it. [pause] Today is the first chance. [beat] Do not waste it on the wrong wizard.",
+    "[hushed, drawing in] You all slept well? Good. [beat] Because while you slept, some of your neighbours were down in a cellar, making plans. They are sitting beside you now, smiling. [pause] Find them, before the sun goes down."
+  ],
+  "outage": [
+    "[urgent, flustered] Bad news. Somebody has cracked the great hourglass, and the sand is simply pouring out. [beat] You have sixty seconds to talk. Do hurry.",
+    "[hurried] No time for speeches today. The hourglass is leaking all over the floor. [beat] One minute. Talk fast, and mind the sand.",
+    "[dry, rushed] Somebody has tampered with time itself. [pause] Which is against at least four village bylaws. Sixty seconds, everyone. Go."
+  ],
+  "silenced": [
+    "[grave] Also... one of you has been struck by the Babble Hex. [beat] Today, they may speak only in magic words. Listen closely. It may even mean something.",
+    "[hushed] One more thing. Somebody here had a visitor in the night, and now their tongue is tied in a knot. [beat] Until sundown, magic words only.",
+    "[dry, grave] Also. One of you is under the Babble Hex. [pause] Today, every word out of their mouth is gibberish. [beat] More so than usual."
+  ],
+  "revived": [
+    "[astonished] And... what is this? A splash, a puff of green smoke, and somebody has climbed out of the pond on two legs. [beat] The Potioneer has brewed the Un-toading Tonic. Welcome back...",
+    "[delighted, grand] One more thing. Somebody is a toad no longer! [beat] The Un-toading Tonic. Terribly rare. Tastes of feet. [pause] Back among the wizards...",
+    "[awed] Also. A miracle of modern potion-making. [beat] One of our toads has been un-toaded. They may still catch the odd fly. Do be kind. [pause] Welcome back..."
+  ],
+  "discussion": [
+    "[commanding] The Moot is open. Speak freely. [beat] But remember, everything you say will be remembered, exaggerated, and used against you by your friends.",
+    "[slow, probing] The Moot is open. Look around the hall. Somebody here wished you good morning... [pause] and was hexing in a cellar last night.",
+    "[leaning in] The Moot is open. Ask yourselves. Who smells of swamp? [beat] Who has suddenly got a much nicer cauldron?",
+    "[grave] The Moot is open. Somebody in this hall has been very quiet. [pause] In my experience, the quiet ones are either guilty... or asleep under the hat.",
+    "[theatrical] The Moot is open. Accuse boldly. Defend loudly. Wave your arms. [beat] It is the only way wizards have ever settled anything.",
+    "[dry] The Moot is open. Who here would sell out the village for a slightly better wand? [pause] Do not answer. Your face already has."
+  ],
+  "vote": [
+    "[solemn] It is time. Cast your vote. It is secret... [pause] as secret as anything ever is in a village with a talking gargoyle.",
+    "[grave, slow] Vote now. Choose with wisdom. [beat] Or, failing that, choose whoever looked at you oddly.",
+    "[hushed] The time for talking is over. Point the wand. [pause] Quietly. On your phone. Like a coward.",
+    "[solemn] Enough talk. Somebody must go through the Door. [beat] Pick a name. And may your familiar forgive you.",
+    "[commanding] Vote. No whispering. No winking. No telepathy. [pause] I felt that. I said no telepathy.",
+    "[slow, heavy] Now we decide. One name each. [beat] Choose carefully. Wizards hold grudges for centuries."
+  ],
+  "tie": [
+    "[dramatic] A tie! The village is divided. Each of the accused gets twenty seconds to plead. [beat] Then we vote again.",
+    "[relishing it] A wand-off! The votes are split down the middle. [beat] The accused each get twenty seconds to explain themselves. Then the village votes again.",
+    "[grave] The Moot cannot agree. [pause] So. Each of the accused gets twenty seconds. Weep, beg, blame your apprentice. [beat] Then we vote again."
+  ],
+  "secondTie": [
+    "[weary sigh] Another tie. The Door stays shut today. [beat] Go home. Feed your cats. We try again tomorrow.",
+    "[exasperated] Tied. Again. [pause] Nine hundred years of wizardry, and we cannot count to a majority. Nobody is banished today.",
+    "[dry] Still a tie. [beat] You could not agree on soup. Nobody goes anywhere. We settle it tomorrow."
+  ],
+  "tooFew": [
+    "[disappointed, slow] Not enough votes. The Door stays shut. [pause] I have seen more courage in a bowl of porridge.",
+    "[flat] That is not a vote. That is a shrug in a pointed hat. [beat] Nobody goes anywhere.",
+    "[weary] One wand pointed. One. [beat] In my day, we could banish a man before breakfast. Nobody leaves the village."
+  ],
+  "fired": [
+    "[final, heavy] The village has spoken. Fetch your hat. The Door is open. [beat] You will be going through it.",
+    "[cold, slow] It is decided. One of you is no longer welcome in Grumblewick. [pause] Leave your wand. And the good cauldron. [beat] Especially the cauldron.",
+    "[sorrowful, grand] And so we say farewell. Not with a hex... [beat] but with a firm shove through a magic door to somewhere else. [darkly] Nobody knows where. Nobody has written back.",
+    "[grave] The vote is in. Somebody is leaving the village tonight. [pause] Do not write. Do not send an owl. [beat] The owl is not coming back for you either.",
+    "[final] The Moot has decided. Take your cloak. Take your hat. [beat] Leave the library books.",
+    "[cold] You are finished in this village. [pause] The baker will not sell you bread. The tavern will not pour you ale. [beat] Even the gargoyle has stopped talking to you.",
+    "[sorrowful] It breaks my heart. Truly. [beat] The Door is glowing. It is rude to keep a door waiting.",
+    "[grand, booming] Out! Out of this hall, out of this village, out of this realm! [pause] You may keep the hat."
+  ],
+  "leak": [
+    "[scandalized whisper] Ah. But somebody has been talking. [beat] The gargoyle on the roof heard one of your votes... and that gargoyle cannot keep a secret.",
+    "[dry, pleased] In this village there are no secrets. Only things the gargoyle has not shouted yet. [pause] He has just shouted one.",
+    "[theatrical] And now... a betrayal! One secret vote has slipped out into the square. [beat] Look at it. Look at what you did.",
+    "[delighted whisper] One more thing. The walls in this hall are thin, and the gargoyle's ears are enormous. [beat] He heard a vote.",
+    "[dry] A vote is a private matter. Between a wizard, their conscience... [pause] and, as of now, everybody.",
+    "[grave, amused] Secrets do not last in Grumblewick. [beat] This one lasted about nine seconds."
+  ],
+  "seeker": [
+    "[stunned, then amused] Wait. They are smiling. [beat] You fools! That was the Imp! That Door leads straight to its own front room. [pause] It has been trying to get home for nine years.",
+    "[baffled, then outraged] Why are they cackling? [beat] Oh no. That was the Imp. You have just given it a free trip home, and it took the good spoons.",
+    "[dry, defeated] They are waving from the other side of the Door. They look delighted. [beat] That was the Imp, my friends. Enjoy the shame."
+  ],
+  "spyWin": [
+    "[triumphant, dark] It is done. The Coven owns this village now. The tavern, the library, the Tuesday market... [beat] all of it. [softly] There will be a great many more meetings in the cellar.",
+    "[soft, menacing] And so it ends. Quietly. [beat] Grumblewick is under new management... and the pond has never been so full.",
+    "[darkly pleased] You searched everywhere for the Coven. Everywhere... except the next chair. [pause] It is our village now.",
+    "[slow, satisfied] Nothing personal. It was only witchcraft. [beat] It was a little personal."
+  ],
+  "employeeWin": [
+    "[proud, emotional] The village has won! The Coven is finished. The lanes are safe, the cauldrons are bubbling... [beat] and somebody really ought to do something about all those toads.",
+    "[joyful, booming] It is over! The last of the Coven is through the Door! [beat] Light the bonfire. Wake the bard. Tonight, even the troll dances.",
+    "[proud, tearful] Grumblewick stands. The Coven falls. [pause] Your grandmothers are watching from their rocking chairs... and for once, they approve.",
+    "[triumphant] Justice! Slow, loud, and dreadfully organised... but justice! [beat] The village is yours again."
+  ],
+  "replay": [
+    "[amused, plummy] Back again? [beat] Good. Nobody in Grumblewick leaves after one bowl of stew. [darkly] Same faces. New secrets.",
+    "[slow, theatrical] So. You wish to go again. [pause] Very well. I shall cast a small forgetting spell. Everybody forgets what they saw. [beat] I am rather good at that one.",
+    "[warm, then sinister] Sit back down. The night is young, the fire is lit... [beat] and somebody new has joined the Coven. [pause] Perhaps it is you this time.",
+    "[grand] Again! The village demands an encore! [beat] New loyalties. New lies. [dry] Same dreadful hats."
+  ],
+  "lastRound": [
+    "[grave, slow] One last time. After this, we bank the fire and everybody stretches their legs. [beat] So make it count. Settle your grudges tonight.",
+    "[weary, fond] Last round, my friends. Even the Coven must go home eventually. [pause] Their cats worry.",
+    "[theatrical] The final round of the night. [beat] Whatever grudges you have been saving... [darkly] now is the time to spend them."
+  ],
+  "howToJoin": [
+    "[warm, instructing] Now. Take out your phone. Point the camera at the little square on the screen, type your name, and enter the village. [beat] We need six of you, at least. Twelve, at most.",
+    "[plummy, patient] Everybody, phones out. Scan the magic square on the screen, give us a name, and come in. [dry] A real name, a wizard name... we are not fussy."
+  ],
+  "lobbyReady": [
+    "[pleased] Good. That is enough wizards for a game. [beat] Whoever is running the screen: press Start when the village is ready.",
+    "[warm] We have enough for a Moot. [beat] Keeper of the big screen, press Start whenever you like. The rest of you... straighten your hats."
+  ],
+  "roles": [
+    "[low, conspiratorial] Everybody. Look at your phone. Tap the card, and see who you really are. [beat] Keep it to yourself. In this village, a secret is worth more than gold.",
+    "[hushed] Your phone has just told you a secret. Tap the card to read it. [pause] That is who you are tonight. Show nobody. Not even your cat."
+  ],
+  "nightHow": [
+    "[instructing, calm] Now, everybody has a little job on the phone. Do it quietly. [beat] Everybody taps, so nobody knows who is up to no good.",
+    "[calm] Every phone has a job tonight. Some of you have real magic to do. The rest get a question from the cauldron. [beat] Tap your answer, then put the phone down."
+  ],
+  "nightGo": [
+    "[brisk, low] Phones out. Do your spellwork.",
+    "[hushed] Eyes on your phone. Make your choice.",
+    "[low] You know what to do. Phones. Quietly."
+  ],
+  "nightNudge": [
+    "[impatient] Some of you are still thinking. [beat] Check your phone. The night does not last forever.",
+    "[dry] We are waiting on somebody. Look at your phone, please. Even the Coven has a bedtime."
+  ],
+  "ghostHow": [
+    "[gentle, wry] To the recently departed: toad or exile, you may keep talking... and you keep one Last Word, a single vote. Spend it wisely.",
+    "[soft] And if you are out, do not go anywhere. Toads and exiles still talk in this hall, and you get one Last Word, one final vote. [beat] Just one."
+  ],
+  "discussHow": [
+    "[instructing] Here is how it works. Talk. Accuse. Defend yourself. [beat] Somebody in this hall is Coven, and it is your job to sniff them out. When the clock runs out, you vote.",
+    "[commanding] Now you talk. Out loud, to each other. Who is lying? Who is too quiet? [beat] To put a claim on the record, take the Wizard's Oath, from your phone. When the clock hits zero, we vote."
+  ],
+  "discussGo": [
+    "[brisk] You know how it goes. Talk it out. Then we vote.",
+    "[low] The sand is running. Start talking.",
+    "[dry] Go on. Accuse somebody. It is good for the circulation."
+  ],
+  "discussWarn": [
+    "[firm] Thirty seconds. Finish your accusations.",
+    "[brisk] Half a minute left. Make up your minds."
+  ],
+  "voteHow": [
+    "[instructing] On your phone, pick the one who should go through the Door. [beat] The most votes goes. You may change your mind until the clock runs out.",
+    "[calm] Look at your phone. Tap the one you trust the least. [beat] Whoever gets the most votes is banished."
+  ],
+  "tieRevote": [
+    "[firm] Enough talk. Everybody vote again, on your phone. Only the accused are on the ballot.",
+    "[brisk] Time. Phones out, vote again. Pick one of the accused."
+  ],
+  "floorGo": [
+    "[commanding] The floor is yours. Twenty seconds. Plead.",
+    "[dry] You have twenty seconds. Make it good."
+  ],
+  "leakAbstain": [
+    "[flat, disappointed] ...nobody. They abstained. [dry] How very brave."
+  ],
+  "again": [
+    "[warm, inviting] One more? [beat] Whoever has the big screen: press Play again. Same village, new secrets.",
+    "[plummy] Nobody leaves after one bowl. Press Play again on the screen, and I shall deal you all a new life."
+  ],
+  "capReached": [
+    "[fond, weary] That is enough for one sitting. Stretch your legs, fill your goblets. [beat] Back to the lobby when you are ready for more."
+  ],
+  "credits": [
+    "[warm, sly] And now... what the Hedge Wizards told the cauldron, while the rest of you were busy.",
+    "[dry] Some of you had no magic to do at night. [beat] The cauldron asked questions. The cauldron remembers."
+  ],
+  "sideSpies": [
+    "[grave] They were... with the Coven."
+  ],
+  "sideEmployees": [
+    "[sorrowful] They were with the village. [beat] One of the good ones."
+  ],
+  "sideNeutral": [
+    "[puzzled] They were... with nobody. A wildcard."
+  ],
+  "stories": [
+    {
+      "id": "moon",
+      "title": "The Night the Moon Went Missing",
+      "chapters": [
+        {
+          "title": "A Hole in the Sky",
+          "lines": [
+            "[low, grave, storyteller] It was a foggy night in Grumblewick when somebody stole the moon. [pause] Simply unhooked it. Gone.",
+            "[darkly] No broken spell. No ladder. [beat] Whoever took it knew the old words... and has a seat in this very hall.",
+            "[slow, suspicious] So look around. Your neighbours. Your friends. [pause] Some of them belong to the Coven.",
+            "[grand] Tonight... we find out who."
+          ]
+        },
+        {
+          "title": "A Glow in the Cellar",
+          "lines": [
+            "[hushed, indignant] Chapter two. This morning, there was a pale, silvery glow coming up through the tavern floor. [pause] And a smell of cheese.",
+            "[suspicious] Somebody in this hall is keeping the moon in a cellar. [beat] Same faces. New liars.",
+            "[grand] Find them."
+          ]
+        },
+        {
+          "title": "The Tide Comes to Tea",
+          "lines": [
+            "[grave] Chapter three. Without the moon, the tides have become confused. [pause] This morning, the sea arrived in the village square. We are nowhere near the sea.",
+            "[dry] Somebody here has wet boots and no excuse. [beat] And moonlight under their fingernails.",
+            "[low] Sniff them out."
+          ]
+        },
+        {
+          "title": "Moonrise",
+          "lines": [
+            "[solemn, slow] The last chapter. The owls are bumping into things. The wolves have nothing to howl at. [pause] Either the moon goes back up tonight... or the Coven keeps it for a lamp.",
+            "[grave] One last time, look at your neighbours. [beat] Somebody here chose a nicer cellar over the entire sky.",
+            "[grand, booming] Finish it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stew",
+      "title": "The Great Stew-Off",
+      "chapters": [
+        {
+          "title": "The Golden Ladle",
+          "lines": [
+            "[grand, slow] On Saturday, Grumblewick holds the Great Stew-Off. [pause] Forty cauldrons. One golden ladle. Nine hundred years of bitterness.",
+            "[darkly] The Coven wants that ladle. And they have already put people in the kitchens.",
+            "[suspicious] Here are this year's cooks. [pause] Smile at them. Just do not taste anything they hand you.",
+            "[grand] Let us see who makes it to Saturday."
+          ]
+        },
+        {
+          "title": "The Stew Fights Back",
+          "lines": [
+            "[hushed, scandalized] Chapter two. This morning, the judges' stew climbed out of its pot and bit the Mayor. [pause] Somebody had been at the seasoning.",
+            "[suspicious] The cooks are the same. The loyalties are not. [beat] Check their sleeves for nutmeg.",
+            "[grand] On with the Stew-Off."
+          ]
+        },
+        {
+          "title": "The Missing Ladle",
+          "lines": [
+            "[grave] Chapter three. In the night, the golden ladle vanished from its velvet cushion. [pause] In its place, somebody left a wooden spoon. [darkly] An insult.",
+            "[low] Whoever did it is in this hall. Looking very calm. Smelling faintly of gravy.",
+            "[grand] Find the ladle."
+          ]
+        },
+        {
+          "title": "Judgement Day",
+          "lines": [
+            "[solemn, slow] The last chapter. It is Saturday. The cauldrons are bubbling. [pause] Tonight, somebody lifts the golden ladle... and somebody is ladled through the Door.",
+            "[grave] One last look at the cooks. [beat] The Coven is among them, wearing a very clean apron.",
+            "[grand, booming] Stir the pot... one last time."
+          ]
+        }
+      ]
+    }
+  ],
+  "storyAfterSpies": [
+    "[dry] Last time, the Coven went home cackling. [beat] They are still cackling. It is becoming tiresome.",
+    "[grave] The Coven won the last round. [pause] They sent a thank-you toad.",
+    "[low] Last time, the village trusted the wrong wizards. [beat] The pond is very crowded now."
+  ],
+  "storyAfterEmployees": [
+    "[amused] Last time, the village shoved the Coven through the Door. [beat] The Coven did not care for it.",
+    "[dry] The village won the last round. [pause] The Coven is calling it... a rehearsal.",
+    "[low] Last time, the Coven got caught. [beat] They have been practising their innocent faces ever since."
+  ],
+  "reveal": {
+    "employee": "[sorrowful] They were a Hedge Wizard. An honest neighbour.",
+    "auditor": "[pained] They were the Seer. [beat] They really ought to have seen that coming.",
+    "hr": "[pained] They were the Potioneer. [beat] No more antidotes.",
+    "it": "[aghast] They were the Cat Keeper. [pause] The cat is furious.",
+    "spy": "[grave] They were a Hexer. Coven.",
+    "blackmailer": "[grave] They were the Spellbinder. Coven... and the clever one.",
+    "seeker": "[dry] They were the Imp."
+  },
+  "cast": {
+    "killed": "[grave, slow] {name}... was turned into a toad.",
+    "out": "[final, heavy] {name}. [beat] Banished.",
+    "leakFrom": "[gossiping, relishing it] {name} voted for...",
+    "name": "[announcing, firm] {name}."
+  },
+  "survey": [
+    "The cauldron wants to know: what is the correct length for a beard?",
+    "How many cats is too many?",
+    "Somebody borrowed your broom without asking. What happens to them?",
+    "Every wizard needs an impressive title. Pick yours.",
+    "What goes in the cauldron first?",
+    "How long do you stir a potion?",
+    "Your apprentice has set fire to the library. Again. You say:",
+    "Where is the best place to hide a spellbook?",
+    "What is your wand actually made of?",
+    "What do you bring to a Moot?",
+    "The Constable asks what you saw last night. You say:",
+    "You may keep one familiar. Which?"
+  ],
+  "surveyAnswers": [
+    ["To the belt", "To the knees", "Tucked in the socks", "Mine is glued on"],
+    ["Three", "Nine", "Thirteen", "No such number"],
+    ["A stern letter", "Warts", "Toad", "It was me"],
+    ["The Adequate", "The Damp", "Lord of Soup", "The Mostly Harmless"],
+    ["Water", "An onion", "Yesterday's potion", "Whatever is nearest"],
+    ["Seven times", "Until it glows", "Until it stirs back", "I never stir"],
+    ["Which shelf?", "Good", "Not again", "I have no apprentice"],
+    ["Under the bed", "In the stew", "Inside another book", "What spellbook?"],
+    ["Ancient oak", "A chair leg", "Mostly glue", "It is a breadstick"],
+    ["A hat", "Snacks", "An alibi", "A bigger hat"],
+    ["Nothing", "Less than nothing", "I was a bat all night", "Who is asking?"],
+    ["A cat", "A smug toad", "A very small dragon", "A rock named Gary"]
+  ],
+  "buzzwords": [
+    "abracadoodle",
+    "zim",
+    "zam",
+    "fizzlewump",
+    "hocus",
+    "kazoo",
+    "bibbledy",
+    "alakaboom",
+    "shazoodle",
+    "poof"
+  ]
+}
