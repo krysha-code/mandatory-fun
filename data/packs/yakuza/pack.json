@@ -17,6 +17,23 @@
   "botNames": ["Boss Kurogane", "Madame Shizuka", "Silent Jiro", "Inspector Hayashi", "Old Man Genzo", "Yuki Silverhand", "Fujio the Mountain", "Kenji the Stray", "Aiko the Ledger", "Tetsu the Driver", "Ren the Needle", "Mama Reiko"],
   "spokenNames": { "Boss Kurogane": "Boss Kuro-gah-neh", "Madame Shizuka": "Madame Shee-zoo-kah", "Inspector Hayashi": "Inspector Hah-yah-shee", "Old Man Genzo": "Old Man Ghen-zoh", "Fujio the Mountain": "Foo-jee-oh the Mountain", "Aiko the Ledger": "Eye-koh the Ledger", "Mama Reiko": "Mama Ray-koh" },
   "intro": { "shots": [{ "art": "intro-street", "fx": "rain", "move": "push" }, { "art": "intro-table", "fx": "fog", "move": "pan" }] },
+  "credits": {
+    "art": "intro-table",
+    "kicker": "THE DISTRICT REMEMBERS",
+    "title": "What Was Said in the Dark",
+    "sub": "They held no power in the night. So the night asked them questions. These are their answers.",
+    "asked": "Night {day} · The question",
+    "castTitle": "Tonight, at the council",
+    "fine": [
+      "Every answer was given freely, and in the dark.",
+      "No oath was broken in the recording of these words.",
+      "Nekomachi is not a real place. The debts are.",
+      "The rain did not stop."
+    ],
+    "end": "The End",
+    "skip": "Skip credits",
+    "again": "Roll the credits"
+  },
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",

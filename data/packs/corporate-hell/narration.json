@@ -222,6 +222,10 @@
     "[bright] Shall we run it back? [beat] Whoever has the big screen: press Play again. Same team, new roles.",
     "[cheerful] Great session, everyone! Press Play again on the screen, and I'll reassign all of you immediately."
   ],
+  "credits": [
+    "[bright] And now, your survey results! [beat] Anonymous, of course. Mostly.",
+    "[cheerful] Some of you had no job at night. [beat] Leadership read your answers anyway."
+  ],
   "capReached": [
     "[warm] That's enough synergy for one sitting. Stretch, hydrate, refill. [beat] Head back to the lobby when you're ready for more."
   ],

@@ -234,6 +234,10 @@
   "sideNeutral": [
     "[quiet] They served no one. A wanderer."
   ],
+  "credits": [
+    "[low, reflective] The night is over. But before the lanterns go out... hear what the people of this district said, when no one was listening.",
+    "[grave, quiet] Every story has its witnesses. [beat] These are the words of the ones who held no power at all."
+  ],
   "stories": [
     {
       "id": "succession",

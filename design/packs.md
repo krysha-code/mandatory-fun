@@ -84,9 +84,10 @@ is the **super serious and dramatic** pack (Wizard World is the funny one).
 | `saveRevealsProtector` | Debt of Honor | When the Bodyguard saves someone from the Strike, the saved player gets a private note naming the Bodyguard (not when the Bodyguard guarded themselves). One trusted bond for the District; it also tells a Clan member who was "saved" who the Bodyguard is, which cannot happen because the Clan never strikes its own. |
 | `outageHidesLeak` | Blackout | On a day the Clan cut short with a Blackout, no ballot can leak. The Clan can vote freely that day, at the price of not striking the night before. A hidden vote counts as a quiet vote for the leak chance, so the next vote is more likely to leak. |
 
-Bot simulator, 4,000 games per player count, Dec 15, 2026: the two switches move the Clan's win rate by
-less than one point at every player count (for example 9 players 52.8% to 53.4%, 12 players 57.9% to
-57.3%). The bots do not act on the private bond, so its real worth to the District needs people.
+Bot simulator with the fixed bots and retuned presets (PR 14), 5,000 games per player count, Dec 15,
+2026: the two switches move the Clan's win rate by one point or less at every player count (6 to 12
+players: 40.8, 47.0, 45.7, 45.5, 54.1, 51.1, 42.1 percent against a base of 40.9, 46.2, 46.0, 45.7,
+54.5, 51.7, 41.1). The bots do not act on the private bond, so its real worth to the District needs people.
 
 ## Corporate Hell music
 
@@ -143,6 +144,7 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
 | `intro` | The animated story intro's establishing `shots`: each has `art` (a file name), `fx` (`rain`, `dust`, `fog` or `scan`) and `move` (`push` or `pan`). The stories told over it are `stories` in `narration.json`. See `design/intro.md`. |
 | `rules` | Optional. The pack's own rule switches, laid over `rules` in `data/balance.json` for its games. See "Pack rules". |
+| `credits` | Optional. The pack's words and art for the end-of-game credits: `art`, `kicker`, `title`, `sub`, `asked`, `castTitle`, `fine` (list), `end`, `skip`, `again`. Left out, the credits use plain defaults. See `design/credits.md`. |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
 
