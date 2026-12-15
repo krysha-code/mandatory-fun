@@ -19,6 +19,8 @@ export interface Pack {
    * `art:<slot>` for art slots with more than one version. The director deals from these.
    */
   variants: Record<string, number>;
+  /** How many chapters each intro story has (narration.json `stories`); empty for a pack without stories. */
+  storyChapters: number[];
 }
 
 /** Art slots the director may rotate when pack.json lists several versions for them. */
@@ -27,12 +29,18 @@ export const SCENE_SLOTS = ['night', 'morning', 'day', 'votedOut'] as const;
 /** Counts the versions of every narrator beat and rotating scene in a pack. */
 export function countVariants(narration: Record<string, unknown>, art: Record<string, string | string[]> = {}): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const [k, list] of Object.entries(narration)) if (!k.startsWith('_') && Array.isArray(list)) out[k] = list.length;
+  for (const [k, list] of Object.entries(narration)) if (!k.startsWith('_') && k !== 'stories' && Array.isArray(list)) out[k] = list.length;
   for (const slot of SCENE_SLOTS) {
     const v = art[slot];
     if (Array.isArray(v)) out[`art:${slot}`] = v.length;
   }
   return out;
+}
+
+/** The number of chapters in each of a pack's intro stories, in file order. */
+export function countChapters(narration: Record<string, unknown>): number[] {
+  const stories = Array.isArray(narration.stories) ? (narration.stories as { chapters?: unknown[] }[]) : [];
+  return stories.map((s) => (Array.isArray(s?.chapters) ? s.chapters.length : 0));
 }
 
 export interface PackSet {
@@ -47,7 +55,9 @@ export function loadPacks(root: string): PackSet {
   const packs = new Map<string, Pack>();
   for (const id of index.packs) {
     const pack = JSON.parse(readFileSync(join(dir, id, 'pack.json'), 'utf8')) as Pack;
-    pack.variants = countVariants(JSON.parse(readFileSync(join(dir, id, 'narration.json'), 'utf8')), pack.art);
+    const narration = JSON.parse(readFileSync(join(dir, id, 'narration.json'), 'utf8')) as Record<string, unknown>;
+    pack.variants = countVariants(narration, pack.art);
+    pack.storyChapters = countChapters(narration);
     packs.set(id, pack);
   }
   if (!packs.has(index.default)) throw new Error(`Default pack "${index.default}" is not listed in data/packs/index.json`);

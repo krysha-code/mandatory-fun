@@ -40,7 +40,8 @@ In `narration.json`:
 | --- | --- |
 | Lobby, first click | `intro`, `howToJoin` |
 | Lobby reaches the minimum | `lobbyReady` |
-| Night one | (`replay` or `lastRound`), `orientation`, then `roles` + `nightHow` in a first game, else `nightGo` |
+| Game start (Start or Play again) | The story intro: this game's chapter of the run's story, with `storyAfterSpies` / `storyAfterEmployees` from chapter two on (`design/intro.md`) |
+| Night one | (`replay` or `lastRound`, only when intros are switched off), `orientation`, then `roles` + `nightHow` in a first game, else `nightGo` |
 | Later nights | `night`, `nightGo` |
 | Night, 15 seconds left and someone has not acted | `nightNudge` |
 | Morning with a death | `offboarded` (suspense card), `cast.killed` (victim revealed), side or role, `ghostHow` on the game's first elimination, then `outage`, `silenced` + `cast.name` |

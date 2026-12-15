@@ -234,6 +234,96 @@
   "sideNeutral": [
     "[puzzled] They were... with nobody. A wildcard."
   ],
+  "stories": [
+    {
+      "id": "sauce",
+      "title": "The Secret of the Sauce",
+      "chapters": [
+        {
+          "title": "The Recipe Is Gone",
+          "lines": [
+            "[low, grave, storyteller] It was raining the night Mamma Peppina's sauce recipe disappeared. [pause] Forty years in a locked tin. Gone.",
+            "[darkly] No broken window. No forced lock. [beat] Whoever took it had a key... and a seat at this table.",
+            "[slow, suspicious] So look around. Your neighbors. Your friends. [pause] Some of them are working for the Family.",
+            "[grand] Tonight... we find out who."
+          ]
+        },
+        {
+          "title": "A Jar Across the River",
+          "lines": [
+            "[hushed, disgusted] Chapter two. This morning, a jar of that very sauce turned up in a restaurant across the river. [pause] With a label on it.",
+            "[suspicious] Somebody at this table is selling Sunday dinner by the jar. [beat] Same faces. New liars.",
+            "[grand] Find them."
+          ]
+        },
+        {
+          "title": "A Note in Oregano",
+          "lines": [
+            "[grave] Chapter three. Tonight, a note came under the door. Written in oregano. [pause] It said: stop looking.",
+            "[dry] This neighborhood does not take advice from a seasoning. [beat] Somebody here wrote it. Their hands still smell like a pizzeria.",
+            "[low] Sniff them out."
+          ]
+        },
+        {
+          "title": "Sunday",
+          "lines": [
+            "[solemn, slow] The last chapter. Tomorrow is Sunday. [pause] Either the recipe comes home tonight... or the whole neighborhood eats from a jar.",
+            "[grave] One last time, look at your neighbors. [beat] Somebody here chose money over meatballs.",
+            "[grand, operatic] Finish it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wedding",
+      "title": "The Wedding of the Century",
+      "chapters": [
+        {
+          "title": "The Wedding Party",
+          "lines": [
+            "[grand, slow] Saturday, the butcher's daughter marries the baker's son. [pause] Four hundred guests. Nine courses. One problem.",
+            "[darkly] The Family wants a piece of that wedding. The cake, the gifts, the bakery. [beat] And they already have people inside.",
+            "[suspicious] Here is the wedding party. [pause] Smile at them. Just do not turn your back.",
+            "[grand] Let us see who makes it to Saturday."
+          ]
+        },
+        {
+          "title": "The Top Tier",
+          "lines": [
+            "[hushed, scandalized] Chapter two. The wedding cake arrived this morning. Seven tiers. [pause] Somebody had already eaten the top one.",
+            "[suspicious] The wedding party is the same. The loyalties are not. [beat] Check their teeth for frosting.",
+            "[grand] On with the wedding."
+          ]
+        },
+        {
+          "title": "The Seating Chart",
+          "lines": [
+            "[grave] Chapter three. In the night, somebody rewrote the seating chart. [pause] The bride's mother now sits beside the kitchen door. [darkly] This means war.",
+            "[low] Whoever did it is in this room. Holding a pen. Looking very calm.",
+            "[grand] Find the pen."
+          ]
+        },
+        {
+          "title": "The Big Day",
+          "lines": [
+            "[solemn, slow] The last chapter. The church bells are ringing. [pause] Tonight, somebody walks down the aisle... and somebody gets walked out the back.",
+            "[grave] One last look at the wedding party. [beat] The Family is among them, in a very nice suit.",
+            "[grand, operatic] Speak now... or forever hold your peace."
+          ]
+        }
+      ]
+    }
+  ],
+  "storyAfterSpies": [
+    "[dry] Last time, the Family walked away laughing. [beat] They are still laughing.",
+    "[grave] The Family won the last round. [pause] They sent flowers. Nobody liked the card.",
+    "[low] Last time, the neighborhood trusted the wrong people. [beat] It was expensive."
+  ],
+  "storyAfterEmployees": [
+    "[amused] Last time, the neighborhood ran the Family out of the room. [beat] The Family did not enjoy it.",
+    "[dry] The neighborhood won the last round. [pause] The Family is calling it... a misunderstanding.",
+    "[low] Last time, the Family got caught. [beat] They have been practicing their innocent faces ever since."
+  ],
   "reveal": {
     "employee": "[sorrowful] They were a Paesano. An honest neighbor.",
     "auditor": "[pained] They were the Detective. [beat] That one hurts.",

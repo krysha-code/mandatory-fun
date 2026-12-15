@@ -17,6 +17,9 @@ and between new games.
   leave, the host can switch pack, and the table resets. `0` removes the cap.
 - The narrator opens a replay with a `replay` line and the final game of a run with a `lastRound`
   line, before the usual first-night line.
+- Since Dec 12, 2026 every game opens with the animated story intro, and a replay continues the
+  run's story with its next chapter (`design/intro.md`). The `replay` and `lastRound` lines are
+  only spoken when intros are switched off.
 
 ## Tonight's standings
 

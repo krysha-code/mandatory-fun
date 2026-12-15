@@ -278,14 +278,17 @@ function render(): void {
     return;
   }
   const g = st.game;
-  document.body.classList.toggle('night', g?.phase === 'night');
+  document.body.classList.toggle('night', g?.phase === 'night' && !st.intro);
   const phaseKey = g ? `ph${g.phase[0].toUpperCase()}${g.phase.slice(1)}` : '';
   const myName = st.lobby.find((p) => p.id === st!.you)?.name ?? stored()?.name ?? '';
   const myChar = characterOf(myName, idx(st.you ?? ''));
-  const top = `<div class="row"><span class="grow"><b>${esc(myName)}</b>${myChar && myChar !== myName ? ` <span class="tag">${esc(myChar)}</span>` : ''} <span class="muted">room ${esc(st.code)}</span></span>${g ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
+  const top = `<div class="row"><span class="grow"><b>${esc(myName)}</b>${myChar && myChar !== myName ? ` <span class="tag">${esc(myChar)}</span>` : ''} <span class="muted">room ${esc(st.code)}</span></span>${g && !st.intro ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
   let body = '';
   if (!g || !st.me) {
     body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${g && g.phase !== 'ended' ? 'A game is under way. You are in for the next one: watch the TV until then, and keep this page open.' : g ? 'You are in for the next game. Keep this page open.' : `${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.`}</p></div>${g ? '' : castPicker()}`;
+  } else if (st.intro) {
+    // The TV is telling the opening story. The role card waits, so every eye is on the big screen.
+    body = `<div class="panel intro-wait"><span class="tv">📺</span><h3>${esc(ui('phoneIntroTitle'))}</h3><p class="muted">${esc(ui('phoneIntro'))}</p></div>`;
   } else {
     body = roleCard();
     // Night one: the narrator tells everyone to read their role, so the phone points at the card too.

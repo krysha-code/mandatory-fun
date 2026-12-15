@@ -21,6 +21,10 @@ export interface ServerState {
   picks: Record<string, number>;
   /** Replays played in a row in this lobby, and how many are allowed (0 = no limit). */
   replay: { streak: number; max: number };
+  /** True while the TV plays the story intro of a game that has been dealt; nobody acts until it ends. */
+  intro?: boolean;
+  /** The intro story the current game opened with: index into the pack's `stories`, chapter from 0, and who won the game before. */
+  story?: { pack: string; story: number; chapter: number; after: 'spies' | 'employees' | null } | null;
   minPlayers: number;
   maxPlayers: number;
   game: PublicView | null;
@@ -43,7 +47,23 @@ export type Narration = Record<string, string[]> & {
   cast: Record<string, string>;
   /** What the narrator says when an eliminated player's role is revealed, per role: clip `reveal-<role>`. */
   reveal: Record<string, string>;
+  /** Intro stories: one is told per run of games, a chapter per game. Clip `story-<id>-<chapter>-<line>`. */
+  stories?: Story[];
 };
+
+/** A serial story the narrator tells in the animated intro, one chapter per game of a run. Design: design/intro.md. */
+export interface Story {
+  id: string;
+  title: string;
+  chapters: { title: string; lines: string[] }[];
+}
+
+/** One shot of a pack's intro animation: a piece of art, the effect drawn over it, and how the camera moves. */
+export interface IntroShot {
+  art: string;
+  fx?: 'rain' | 'dust' | 'fog' | 'scan';
+  move?: 'push' | 'pan';
+}
 
 /** A theme pack as the browser sees it: pack.json plus its roles and narration. Schema: design/packs.md. */
 export interface Pack {
@@ -52,7 +72,9 @@ export interface Pack {
   tagline: string;
   loading: string;
   /** Looping or one-shot music per scene; empty for a pack without a soundtrack. */
-  music: Partial<Record<'lobby' | 'night' | 'day' | 'spiesWin' | 'employeesWin', string>>;
+  music: Partial<Record<'lobby' | 'night' | 'day' | 'spiesWin' | 'employeesWin' | 'intro', string>>;
+  /** The animated intro's establishing shots, shown in turn before the cast and the title. */
+  intro?: { shots: IntroShot[] };
   /** CSS variable overrides, e.g. {"--red": "#c8362b"}. */
   theme: Record<string, string>;
   factions: Record<string, string>;

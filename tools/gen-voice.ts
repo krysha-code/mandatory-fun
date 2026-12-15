@@ -24,16 +24,21 @@ export interface Cast {
 /**
  * Lists every spoken clip as [clip id, raw line with audio tags].
  * Besides the plain lists, narration.json may hold two maps recorded once per entry:
+ * `stories` (the intro stories, see design/intro.md) gives clip `story-<id>-<chapter>-<line>`,
  * `cast` (kind -> line with {name}) gives clip `cast-<kind>-<portrait>` for every character, and
  * `reveal` (role -> line) gives clip `reveal-<role>`.
  */
 export function spokenLines(narr: Record<string, unknown>, cast?: Cast): [string, string][] {
   const out: [string, string][] = [];
   for (const [k, list] of Object.entries(narr)) {
-    if (k.startsWith('_') || UNSPOKEN.has(k) || !Array.isArray(list)) continue;
+    if (k.startsWith('_') || k === 'stories' || UNSPOKEN.has(k) || !Array.isArray(list)) continue;
     (list as string[]).forEach((text, i) => {
       if (!text.includes('{')) out.push([`${k}-${i}`, text]);
     });
+  }
+  // Intro stories: clip `story-<story id>-<chapter>-<line>`, chapters and lines counted from 0.
+  for (const story of (narr.stories ?? []) as { id: string; chapters: { lines: string[] }[] }[]) {
+    story.chapters.forEach((ch, c) => ch.lines.forEach((text, l) => out.push([`story-${story.id}-${c}-${l}`, text])));
   }
   for (const [role, text] of Object.entries((narr.reveal ?? {}) as Record<string, string>)) out.push([`reveal-${role}`, text]);
   if (cast) {

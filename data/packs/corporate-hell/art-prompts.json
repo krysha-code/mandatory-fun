@@ -257,6 +257,16 @@
       "id": "scene-fired-2",
       "kind": "scene",
       "prompt": "A dejected office worker seen from behind in silhouette being driven away from the resort entrance at dusk on the back of a tiny golf cart, hugging a cardboard box with a desk plant and a stapler, a burly security guard in sunglasses at the wheel, colleagues' silhouettes on the steps waving cheerfully and one already carrying the worker's office chair away."
+    },
+    {
+      "id": "intro-arrival",
+      "kind": "scene",
+      "prompt": "Opening shot of a film, with no people in view: a winding mountain road at night leading up to the luxury Blackridge resort lodge glowing on the hill under a huge blood-red moon, a sleek black corporate shuttle coach with glowing tail lights and headlights driving up the road towards the lodge, away from the viewer, dark pine forest on both sides, low fog across the road, in the foreground a security camera on a pole with a small red light watching the coach. Plenty of dark sky in the upper third of the picture. Ominous yet glossy and funny."
+    },
+    {
+      "id": "intro-badges",
+      "kind": "scene",
+      "prompt": "Interior with no people at all: the resort's welcome desk at night, a long polished registration table with twelve blank name-badge lanyards laid out in a perfect row, each next to a small gift bag and a tiny cactus; one lanyard has been neatly cut in half with a pair of scissors left beside it; behind the desk a wall of dark glass showing the blood-red moon over the pines, a ceiling security camera dome with a red light, a paper shredder in the corner quietly overflowing with shredded paper. Moody neon red and blue accent lighting, suspenseful and funny. The badges are blank."
     }
   ]
 }
