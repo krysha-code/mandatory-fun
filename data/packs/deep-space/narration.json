@@ -222,6 +222,10 @@
     "[calm, inviting] Another watch? [beat] Whoever has the main screen: press Play again. Same crew. New Echoes.",
     "[measured] I can reset the log, if the crew is willing. Press Play again on the main screen."
   ],
+  "credits": [
+    "[quiet, measured] For the record. These are the crew evaluations I collected each night. [beat] I have not altered them.",
+    "[soft, grave] Some of you had no station at night. [pause] I asked you questions instead. This is what you told me."
+  ],
   "capReached": [
     "[soft, steady] That is enough for one voyage. Stand down, crew. Rest. [beat] Return to the lobby when you are ready to go out again."
   ],

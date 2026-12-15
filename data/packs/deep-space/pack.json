@@ -13,6 +13,23 @@
   "botNames": ["Captain Okoro", "Pilot Reyes", "Engineer Volkov", "Navigator Tanaka", "Botanist Hale", "Chaplain Moreau", "Quartermaster Dunn", "Geologist Singh", "Cadet Finch", "Surveyor Abara", "Archivist Soto", "Unit K-7"],
   "spokenNames": {"Unit K-7": "Unit Kay Seven"},
   "intro": {"shots": [{"art": "intro-ship", "fx": "dust", "move": "push"}, {"art": "intro-table", "fx": "scan", "move": "pan"}]},
+  "credits": {
+    "art": "intro-table",
+    "kicker": "RECOVERED FROM THE SHIP'S LOG",
+    "title": "Crew Evaluations",
+    "sub": "Some of the crew had no station at night. Vesper asked them routine questions instead. These are their answers, unaltered.",
+    "asked": "Night cycle {day} · Vesper asked",
+    "castTitle": "Crew aboard",
+    "fine": [
+      "Evaluation responses are recorded as given. Vesper does not interpret them.",
+      "No answer on this record has been verified as human.",
+      "Survey vessel Perihelion. Twelve aboard at departure.",
+      "End of recovered log."
+    ],
+    "end": "Log closed",
+    "skip": "Skip credits",
+    "again": "Roll the credits"
+  },
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",

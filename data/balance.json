@@ -1,5 +1,5 @@
 {
-  "_note": "Presets tuned Dec 10, 2026 with `npm run sim` (crude bots). Retune after real playtests. Change here, not in code.",
+  "_note": "Presets retuned Dec 15, 2026 with `npm run sim` (crude bots), after fixing a bot bug that made Auditor bots accuse everyone they audited; the Dec 10 presets were tuned on those faulty bots. Hidden side now wins 41% to 55% of bot games at every player count. Retune after real playtests. Change here, not in code.",
   "minPlayers": 6,
   "maxPlayers": 12,
   "presets": {
@@ -7,23 +7,23 @@
       "spy": 0,
       "blackmailer": 1,
       "auditor": 1,
-      "hr": 1,
-      "it": 0,
-      "seeker": 0,
-      "employee": 3
-    },
-    "7": {
-      "spy": 0,
-      "blackmailer": 1,
-      "auditor": 1,
-      "hr": 1,
+      "hr": 0,
       "it": 0,
       "seeker": 1,
       "employee": 3
     },
-    "8": {
+    "7": {
       "spy": 2,
       "blackmailer": 0,
+      "auditor": 1,
+      "hr": 1,
+      "it": 1,
+      "seeker": 0,
+      "employee": 2
+    },
+    "8": {
+      "spy": 1,
+      "blackmailer": 1,
       "auditor": 1,
       "hr": 1,
       "it": 1,
@@ -35,31 +35,31 @@
       "blackmailer": 1,
       "auditor": 1,
       "hr": 1,
+      "it": 0,
+      "seeker": 1,
+      "employee": 4
+    },
+    "10": {
+      "spy": 3,
+      "blackmailer": 0,
+      "auditor": 1,
+      "hr": 1,
       "it": 1,
       "seeker": 0,
       "employee": 4
     },
-    "10": {
-      "spy": 1,
+    "11": {
+      "spy": 2,
       "blackmailer": 1,
       "auditor": 1,
       "hr": 1,
       "it": 1,
-      "seeker": 1,
-      "employee": 4
-    },
-    "11": {
-      "spy": 1,
-      "blackmailer": 1,
-      "auditor": 1,
-      "hr": 1,
-      "it": 0,
-      "seeker": 1,
-      "employee": 6
+      "seeker": 0,
+      "employee": 5
     },
     "12": {
-      "spy": 3,
-      "blackmailer": 0,
+      "spy": 2,
+      "blackmailer": 1,
       "auditor": 1,
       "hr": 1,
       "it": 1,
@@ -102,5 +102,12 @@
     "_note": "The animated story intro the TV plays when a game starts (design/intro.md). enabled: false starts every game straight at night one. maxSeconds is only an upper limit: the TV tells the server when the story has been told, and the host can skip it.",
     "enabled": true,
     "maxSeconds": 75
+  },
+  "credits": {
+    "_note": "The end-of-game credits on the TV (design/credits.md): after the verdict, a film-style crawl shows how the players with no night power answered their joke questions. enabled: false goes straight to the end screen. perPlayer and maxAnswers limit how many answers are shown; maxSeconds is the longest the credits may run (they scroll faster rather than go over). Requested by Kris, Dec 15, 2026.",
+    "enabled": true,
+    "maxSeconds": 55,
+    "perPlayer": 2,
+    "maxAnswers": 12
   }
 }

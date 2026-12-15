@@ -111,22 +111,24 @@ Two switches in the pack's `rules` (see "Pack rules"). Both are off in every oth
   Xenobiologist says so, so a single Human reading is strong evidence, not proof.
 
 Why these two: they pull in opposite directions and both create things to argue about (a Medic vouching
-for someone, a Xenobiologist who cannot fully trust one clear reading). Perfect Copy only exists at
-player counts that deal a Prime Echo (6, 7, 9, 10, 11).
+for someone, a Xenobiologist who cannot fully trust one clear reading). Perfect Copy only exists in games
+that deal a Prime Echo and at least one other Echo (8, 9, 11 and 12 players with the Dec 15 presets). A
+Prime Echo dealt alone (6 players) has no disguise: sims put a lone disguised Prime Echo 14 points up.
 
-Balance, `npm run sim -- 6000 faction --pack deep-space` against the base game (Echo win rate):
+Balance, `npm run sim -- 5000 faction --pack deep-space` against the base game, Echo win rate, with the
+fixed bots and retuned presets of Dec 15, 2026 (noise about 1.5 points):
 
 | Players | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Base rules | 45.0% | 37.5% | 59.2% | 53.3% | 46.6% | 42.5% | 57.1% |
-| Deep Space | 42.1% | 35.3% | 57.5% | 51.0% | 44.3% | 39.8% | 55.7% |
+| Base rules | 40.9% | 46.2% | 46.0% | 45.7% | 54.5% | 51.7% | 41.1% |
+| Decontamination only | 40.9% | 44.1% | 44.1% | 44.1% | 52.7% | 50.3% | 39.6% |
+| Perfect Copy only | 40.9% | 46.2% | 54.3% | 53.0% | 54.5% | 57.1% | 46.1% |
+| Deep Space (both) | 40.9% | 44.1% | 52.5% | 51.3% | 52.7% | 55.8% | 44.5% |
 
-With the shipped bots the pack moves every count by under 3 points, toward the crew. Note that the
-shipped bots treat every bioscan result as an accusation (`/SPY|PERJURY/` in `src/sim/bots.ts` also
-matches "NOT A SPY"), so they cannot see Perfect Copy at all. With that reading corrected in a local
-run, the base game is far more crew-favoured (23% to 40%), Perfect Copy gives the Echoes back 5 to 11
-points at the counts that have a Prime Echo, and Decontamination costs them 1 to 2.5. The bot fix and a
-retune of `data/balance.json` are left for their own change, since they affect every pack.
+Decontamination costs the Echoes about 2 points wherever there is a Medic. Perfect Copy gives them 5 to 8
+where it applies. Together every count stays inside the 40 to 55% gate except 11 players, which sits on
+its upper edge. If playtests find the Echoes too strong at 8, 9 or 11, switch Perfect Copy off in
+`data/packs/deep-space/pack.json` `rules`.
 
 ## Corporate Hell music
 
@@ -183,6 +185,7 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
 | `rules` | Optional rule switches for this pack only (see "Pack rules"). Deep Space uses it for its two abilities. |
 | `intro` | The animated story intro's establishing `shots`: each has `art` (a file name), `fx` (`rain`, `dust`, `fog` or `scan`) and `move` (`push` or `pan`). The stories told over it are `stories` in `narration.json`. See `design/intro.md`. |
+| `credits` | Optional. The pack's words and art for the end-of-game credits: `art`, `kicker`, `title`, `sub`, `asked`, `castTitle`, `fine` (list), `end`, `skip`, `again`. Left out, the credits use plain defaults. See `design/credits.md`. |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
 

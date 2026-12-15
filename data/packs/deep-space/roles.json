@@ -9,7 +9,7 @@
   "auditor": {
     "name": "Xenobiologist",
     "faction": "employees",
-    "ability": "Each night, run a bioscan on one crew member. You learn Echo, Human, or False Entry (their Log Entry is a lie). Be warned: the Prime Echo is a perfect copy, and its first scan reads Human.",
+    "ability": "Each night, run a bioscan on one crew member. You learn Echo, Human, or False Entry (their Log Entry is a lie). Be warned: when more than one Echo is aboard, the Prime Echo is a perfect copy, and its first scan reads Human.",
     "goal": "Find every Echo and confine it to cryo.",
     "flavor": "You were the one who wanted to open the sample. You have not said that out loud yet."
   },
@@ -37,7 +37,7 @@
   "blackmailer": {
     "name": "Prime Echo",
     "faction": "spies",
-    "ability": "Decide with the Echoes like any other. Also, each night, jam one crew member: tomorrow they may only speak ten words. And you are a perfect copy: the first bioscan of you reads Human.",
+    "ability": "Decide with the Echoes like any other. Also, each night, jam one crew member: tomorrow they may only speak ten words. And when you are not the only Echo aboard, you are a perfect copy: the first bioscan of you reads Human.",
     "goal": "Reach as many living Echoes as everyone else combined.",
     "flavor": "You were the first one out of the cylinder. The others are copies of people. You are a copy that learned."
   },

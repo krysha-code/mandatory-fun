@@ -90,3 +90,15 @@ test('without the switch, the silencer reads true on the first scan (base rules 
   night(s, E1, HR, PRIME);
   assert.match(lastNote(s, AUD), /Audit of P1: SPY/);
 });
+
+test('Perfect Copy needs a second hidden-side player: a lone silencer reads true the first time', () => {
+  const s = rig({ silencerFirstAuditClear: true });
+  s.players[0].role = 'employee';
+  for (const id of [PRIME]) act(s, id, { type: 'spy', action: 'frame', target: E1 });
+  act(s, PRIME, { type: 'silence', target: E1 });
+  act(s, HR, { type: 'protect', target: HR });
+  act(s, AUD, { type: 'audit', target: PRIME });
+  for (const p of s.players.filter((x) => x.role === 'employee')) act(s, p.id, { type: 'survey', answer: 'fine' });
+  advance(s);
+  assert.match(lastNote(s, AUD), /Audit of P1: SPY/);
+});
