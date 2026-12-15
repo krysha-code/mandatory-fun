@@ -89,6 +89,9 @@
     "minVotesToEliminate": 2,
     "frameExtraVotes": 1,
     "surveyLeaksPerVote": 1,
+    "_leakNote": "A vote no longer leaks every time (Kris, Dec 12, 2026: every round was too much). surveyLeakChance is the chance that a vote leaks, by how many votes in a row had no leak: 30% right after a leak, 60% after one quiet vote, certain after two. surveyLeakFirstChance is the first vote of a game. About half of all votes leak, never more than two quiet votes in a row, and no vote is ever known to be safe. Sims: win rates move by under 2 points against leaking every vote.",
+    "surveyLeakChance": [0.3, 0.6, 1],
+    "surveyLeakFirstChance": 0.6,
     "defaultReveal": "faction"
   },
   "replay": {

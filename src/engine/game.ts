@@ -3,7 +3,7 @@
  * Pure game logic: no timers, no networking. The server calls submit() and advance().
  * All randomness goes through the seeded RNG in state, so a seed replays a game exactly.
  */
-import { nextInt, pick, shuffle } from './rng.ts';
+import { nextFloat, nextInt, pick, shuffle } from './rng.ts';
 import { fill, mergeText, type EngineText } from './text.ts';
 import {
   ALL_ROLES,
@@ -423,12 +423,6 @@ function tally(s: GameState, candidates: string[] | null): VoteResult {
   for (const f of s.dayEffects.framed) {
     if (totals[f] && (!candidates || candidates.includes(f))) totals[f] += s.settings.rules.frameExtraVotes;
   }
-  const leaksPool = ballots.filter((b) => b.target !== null);
-  const leaks: Ballot[] = [];
-  const pool = leaksPool.length ? leaksPool.slice() : ballots.slice();
-  for (let i = 0; i < s.settings.rules.surveyLeaksPerVote && pool.length; i++) {
-    leaks.push(pool.splice(nextInt(s, pool.length), 1)[0]);
-  }
   const max = Math.max(0, ...Object.values(totals));
   const top = Object.keys(totals).filter((id) => totals[id] === max);
   return {
@@ -437,11 +431,39 @@ function tally(s: GameState, candidates: string[] | null): VoteResult {
     abstains,
     tiedIds: max > 0 && top.length > 1 ? top : [],
     eliminated: max >= s.settings.rules.minVotesToEliminate && top.length === 1 ? top[0] : null,
-    leaks,
+    leaks: [],
     revealed: null,
     seekerWin: false,
     noElimination: max < s.settings.rules.minVotesToEliminate ? 'too_few_votes' : null,
   };
+}
+
+/**
+ * Chance (0 to 1) that the vote being resolved leaks a ballot. It depends on how many finished
+ * votes in a row had no leak (`rules.surveyLeakChance`, last entry repeats), so a leak is never
+ * certain and never ruled out until the list says so. The first vote of a game may have its own
+ * chance (`rules.surveyLeakFirstChance`). With no list, every vote leaks. Design: design/v2-rules.md.
+ */
+export function leakChance(s: GameState): number {
+  const { surveyLeakChance: chances, surveyLeakFirstChance: first } = s.settings.rules;
+  if (!s.voteHistory.length && first !== undefined) return first;
+  if (!chances?.length) return 1;
+  let quiet = 0;
+  for (let i = s.voteHistory.length - 1; i >= 0 && !s.voteHistory[i].leaks.length; i--) quiet++;
+  return chances[Math.min(quiet, chances.length - 1)];
+}
+
+/** Picks the ballots that go public for this voting turn, if the leak happens at all. Abstentions leak only when nobody voted. */
+function drawLeaks(s: GameState): Ballot[] {
+  const ballots = Object.values(s.ballots);
+  const cast = ballots.filter((b) => b.target !== null);
+  const pool = cast.length ? cast : ballots.slice();
+  const leaks: Ballot[] = [];
+  if (nextFloat(s) >= leakChance(s)) return leaks;
+  for (let i = 0; i < s.settings.rules.surveyLeaksPerVote && pool.length; i++) {
+    leaks.push(pool.splice(nextInt(s, pool.length), 1)[0]);
+  }
+  return leaks;
 }
 
 function applyElimination(s: GameState, r: VoteResult): void {
@@ -499,6 +521,7 @@ export function advance(s: GameState): void {
         log(s, fill(s.text.logTie, { names: r.tiedIds.map((id) => getPlayer(s, id)!.name).join(' and ') }));
         return;
       }
+      r.leaks = drawLeaks(s);
       applyElimination(s, r);
       s.lastVote = r;
       s.voteHistory.push(r);
@@ -513,6 +536,7 @@ export function advance(s: GameState): void {
         r.eliminated = null;
         r.noElimination = 'second_tie';
       }
+      r.leaks = drawLeaks(s);
       applyElimination(s, r);
       s.lastVote = r;
       s.voteHistory.push(r);
