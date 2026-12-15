@@ -1,5 +1,6 @@
 /** Spoken guidance: the narrator paces the story scenes, and every character has their own name clips. */
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import type { WebSocket } from 'ws';
@@ -10,7 +11,7 @@ import { loadPacks } from '../src/server/packs.ts';
 import { RoomManager } from '../src/server/rooms.ts';
 import { spokenLines } from '../tools/gen-voice.ts';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const packs = loadPacks(ROOT);
 const balance = balanceJson as unknown as BalanceData;
 const read = (rel: string) => JSON.parse(readFileSync(`${ROOT}${rel}`, 'utf8'));
