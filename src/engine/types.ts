@@ -103,6 +103,20 @@ export interface NightSubmissions {
   survey: Record<string, string>;
 }
 
+/**
+ * One answer a player without a night power gave to the joke survey, kept for the end-of-game credits
+ * (design/credits.md). Survey answers never affect the rules.
+ */
+export interface SurveyAnswer {
+  /** Player id. */
+  id: string;
+  /** The night it was asked on. */
+  day: number;
+  /** Which question the phone showed: an index into the pack's `survey` list, or null if unknown. */
+  q: number | null;
+  answer: string;
+}
+
 export interface Ballot {
   voter: string;
   /** Player id, or null for Abstain. */
@@ -161,6 +175,8 @@ export interface GameState {
   lastVote: VoteResult | null;
   /** Every finished vote, for the end-of-game recap and awards. */
   voteHistory: VoteResult[];
+  /** Every survey answer a player actually tapped, for the end-of-game credits. */
+  surveyLog: SurveyAnswer[];
   notes: Record<string, PrivateNote[]>;
   log: LogEntry[];
   winner: Winner | null;
@@ -175,7 +191,7 @@ export type Intent =
   | { type: 'audit'; target: string }
   | { type: 'protect'; target: string }
   | { type: 'logs'; target: string }
-  | { type: 'survey'; answer: string }
+  | { type: 'survey'; answer: string; /** Index of the question the phone showed, for the credits. */ q?: number }
   | { type: 'swear'; role: Role }
   | { type: 'vote'; target: string | null };
 

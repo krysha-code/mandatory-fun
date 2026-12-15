@@ -222,6 +222,10 @@
     "[warm, inviting] One more? [beat] Whoever has the big screen: press Play again. Same table, new secrets.",
     "[gravelly] Nobody leaves after one helping. Press Play again on the screen, and I will deal you all a new life."
   ],
+  "credits": [
+    "[warm, sly] And now... what the paesani told Nonna, while the rest of you were busy.",
+    "[dry] Some of you did nothing all night. [beat] Nonna kept notes."
+  ],
   "capReached": [
     "[fond, weary] That is enough for one sitting. Stretch your legs, fill your glasses. [beat] Back to the lobby when you are ready for more."
   ],

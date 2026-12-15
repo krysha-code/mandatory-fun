@@ -25,6 +25,17 @@ import {
   type VoteResult,
 } from './types.ts';
 
+/** The end-of-game credits on the TV (design/credits.md). */
+export interface CreditsConfig {
+  enabled: boolean;
+  /** Longest the credits may run; they scroll faster rather than go over. */
+  maxSeconds: number;
+  /** Most answers shown per player. */
+  perPlayer: number;
+  /** Most answers shown in all. */
+  maxAnswers: number;
+}
+
 export interface BalanceData {
   minPlayers: number;
   maxPlayers: number;
@@ -35,6 +46,8 @@ export interface BalanceData {
   replay?: { maxInARow: number };
   /** Room-level settings for the animated story intro; the rules engine does not use them. Design: design/intro.md. */
   intro?: { enabled: boolean; maxSeconds: number };
+  /** Room-level settings for the end-of-game credits; the rules engine does not use them. Design: design/credits.md. */
+  credits?: CreditsConfig;
 }
 
 export interface NewGameOptions {
@@ -49,6 +62,9 @@ export interface NewGameOptions {
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (error: string): Result<never> => ({ ok: false, error });
+
+/** Roles with a night action of their own; everyone else answers the survey. */
+const POWER_ROLES: ReadonlySet<Role> = new Set<Role>(['spy', 'blackmailer', 'auditor', 'hr', 'it']);
 
 function emptyNight(): NightSubmissions {
   return { spy: {}, silence: {}, audit: {}, protect: {}, logs: {}, survey: {} };
@@ -103,6 +119,7 @@ export function createGame(roster: { id: string; name: string }[], opts: NewGame
     morning: null,
     lastVote: null,
     voteHistory: [],
+    surveyLog: [],
     notes: {},
     log: [],
     winner: null,
@@ -267,7 +284,15 @@ export function submit(s: GameState, playerId: string, intent: Intent): Result {
       return ok(undefined);
     }
     case 'survey': {
-      s.night.survey[p.id] = String(intent.answer).slice(0, 40);
+      const answer = String(intent.answer).slice(0, 40);
+      s.night.survey[p.id] = answer;
+      // Kept for the end-of-game credits, for roles that really have nothing else to do at night.
+      // A changed answer replaces the earlier one for that night.
+      if (!POWER_ROLES.has(p.role)) {
+        const q = Number.isInteger(intent.q) && intent.q! >= 0 && intent.q! < 1000 ? intent.q! : null;
+        s.surveyLog = s.surveyLog.filter((a) => a.id !== p.id || a.day !== s.day);
+        s.surveyLog.push({ id: p.id, day: s.day, q, answer });
+      }
       return ok(undefined);
     }
   }

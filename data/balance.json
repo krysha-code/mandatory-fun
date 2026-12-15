@@ -102,5 +102,12 @@
     "_note": "The animated story intro the TV plays when a game starts (design/intro.md). enabled: false starts every game straight at night one. maxSeconds is only an upper limit: the TV tells the server when the story has been told, and the host can skip it.",
     "enabled": true,
     "maxSeconds": 75
+  },
+  "credits": {
+    "_note": "The end-of-game credits on the TV (design/credits.md): after the verdict, a film-style crawl shows how the players with no night power answered their joke questions. enabled: false goes straight to the end screen. perPlayer and maxAnswers limit how many answers are shown; maxSeconds is the longest the credits may run (they scroll faster rather than go over). Requested by Kris, Dec 15, 2026.",
+    "enabled": true,
+    "maxSeconds": 55,
+    "perPlayer": 2,
+    "maxAnswers": 12
   }
 }

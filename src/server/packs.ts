@@ -21,6 +21,8 @@ export interface Pack {
   variants: Record<string, number>;
   /** How many chapters each intro story has (narration.json `stories`); empty for a pack without stories. */
   storyChapters: number[];
+  /** The answers on offer for each survey question (narration.json `surveyAnswers`); test bots pick from them. */
+  surveyAnswers: string[][];
 }
 
 /** Art slots the director may rotate when pack.json lists several versions for them. */
@@ -58,6 +60,7 @@ export function loadPacks(root: string): PackSet {
     const narration = JSON.parse(readFileSync(join(dir, id, 'narration.json'), 'utf8')) as Record<string, unknown>;
     pack.variants = countVariants(narration, pack.art);
     pack.storyChapters = countChapters(narration);
+    pack.surveyAnswers = Array.isArray(narration.surveyAnswers) ? (narration.surveyAnswers as string[][]) : [];
     packs.set(id, pack);
   }
   if (!packs.has(index.default)) throw new Error(`Default pack "${index.default}" is not listed in data/packs/index.json`);

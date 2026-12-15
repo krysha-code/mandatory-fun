@@ -20,6 +20,7 @@ import {
 } from '../engine/game.ts';
 import { pick } from '../engine/rng.ts';
 import { ROLE_FACTION, type GameState, type Intent, type RevealMode } from '../engine/types.ts';
+import { creditsFor } from '../engine/credits.ts';
 import { createDirector, draw, type Director } from './director.ts';
 import { playerView, publicView } from '../engine/views.ts';
 import type { Pack, PackSet } from './packs.ts';
@@ -524,6 +525,15 @@ export class RoomManager {
           submit(g, p.id, copy ? { type: 'spy', ...copy } : { type: 'spy', action, target: pick(g, nonSpies)?.id ?? null });
         }
       }
+      // Test bots answer the survey for real, so a host trying the game alone still gets credits.
+      const survey = this.packOf(room).surveyAnswers ?? [];
+      if (survey.length) {
+        for (const b of bots) {
+          if (!nightTasks(g, b.id).includes('survey')) continue;
+          const q = randomInt(survey.length);
+          if (survey[q]?.length) submit(g, b.id, { type: 'survey', q, answer: survey[q][randomInt(survey[q].length)] });
+        }
+      }
       autofillNight(g, new Set(bots.map((b) => b.id)));
     }
     if (g.phase === 'vote' || g.phase === 'tiebreak') {
@@ -612,7 +622,7 @@ export class RoomManager {
       else want.push(v?.noElimination === 'second_tie' ? 'secondTie' : 'tooFew');
       if (v?.leaks.length) want.push('leak');
       if (v?.eliminated && firstOut) want.push('ghostHow');
-    } else if (g.phase === 'ended') want.push(g.winner === 'spies' ? 'spyWin' : 'employeeWin', 'again', 'capReached');
+    } else if (g.phase === 'ended') want.push(g.winner === 'spies' ? 'spyWin' : 'employeeWin', 'credits', 'again', 'capReached');
     const variants = this.packOf(room).variants;
     for (const beat of want) {
       if (beat in room.picks || !variants[beat]) continue;
@@ -639,6 +649,7 @@ export class RoomManager {
       minPlayers: this.balance.minPlayers,
       maxPlayers: this.balance.maxPlayers,
       game: g ? publicView(g) : null,
+      credits: g ? creditsFor(g, this.balance.credits) : null,
     };
     const hostMsg = JSON.stringify({ t: 'state', role: 'host', ...base });
     for (const h of room.hosts) if (h.readyState === 1) h.send(hostMsg);
