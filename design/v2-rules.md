@@ -49,6 +49,7 @@ Employees: every Spy is out. Spies: living Spies are at least as many as everyon
 Checked after each night and each vote.
 
 ## Balance status
-Bot simulator results (crude bots, Dec 10, 2026): 6, 9, 10, 11 players in the 40 to 55% Spy-win range;
-7 players about 36% (Employees favored); 8 and 12 players about 55 to 59% (Spies favored).
-Retune with real playtests.
+Bot simulator results (crude bots, Dec 15, 2026, 5,000 games per player count): Spies win about
+41% at 6 players, 46% at 7, 8 and 9, 55% at 10, 52% at 11 and 41% at 12, all inside the 40 to 55% range.
+The Dec 10 presets were tuned on bots whose Auditor accused everyone it audited; with that fixed they
+gave Spies only 23 to 40%, so the presets were retuned. Retune again with real playtests.
