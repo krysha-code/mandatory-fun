@@ -1,0 +1,446 @@
+{
+  "_note": "Deep Space narration: Vesper, the ship's computer of the survey vessel Perihelion. Calm, precise and quietly grave; she cares for the crew and cannot tell them apart from what is copying them. Serious tone (Kris, Dec 15, 2026): no jokes, the dread comes from understatement. Spoken lines are pre-recorded with ElevenLabs (npm run voice -- --pack deep-space). [bracketed] audio tags steer delivery and are hidden on screen. All lines are original. Short how-to-play lines (howToJoin, roles, nightHow, discussHow, voteHow...) are spoken after the story lines so a new player can play by ear. `cast` lines are recorded once per character with {name} filled in (clip cast-<kind>-<portrait>), and `reveal` once per role (clip reveal-<role>): Vesper calls players by their character's name, never by the name they typed.",
+  "intro": [
+    "[calm, low, measured] This is Vesper, the voice of the survey vessel Perihelion. [pause] Forty days ago, we answered a signal at the edge of the charts. [beat] Something came back aboard with us. It looks like one of you.",
+    "[quiet, grave] Welcome aboard. I know every one of your faces. Your voices. The way you walk. [pause] As of this week, so does something else.",
+    "[measured] Crew of the Perihelion. We are four hundred days from the nearest port. [beat] No one is coming. Whatever happens on this ship, you will settle it yourselves.",
+    "[soft, steady] I was built to keep twelve people alive. [pause] I am no longer certain that all twelve of you are people. [beat] I am sorry to say it so plainly.",
+    "[calm] Take your places. Look at the crew beside you. You have trusted them with your life every day for a year. [pause] From tonight, that is a risk.",
+    "[low, even] This is Vesper. All systems are nominal. Hull, air, power. [beat] The only thing aboard I cannot verify... is you."
+  ],
+  "night": [
+    "[hushed, slow] Night cycle. Lights are down to ten percent. [pause] Stay in your cabins. If someone knocks, and the voice is one you know... [beat] do not open the door.",
+    "[quiet] The ship is going dark for the night. [beat] I will be watching the corridors. I always am. [pause] It has not been enough.",
+    "[low, measured] Night cycle begins. Eleven doors are sealed. [pause] One has just opened again.",
+    "[soft, uneasy] It is night. The engines are steady. The air is clean. [beat] Something is walking on deck three, and it is not on my manifest.",
+    "[whispering] Rest now, if you can. [pause] I am told that humans cannot hear the difference between a friend's footsteps and a copy of them. [beat] Neither can I.",
+    "[calm, grave] Night again. I am dimming the lights. [beat] I would ask you to stay together, but I no longer know which of you that would protect.",
+    "[hushed] The night cycle has started. [pause] A cabin door on the lower ring has opened without a keycard. [beat] I did not open it.",
+    "[slow, quiet] Good night, crew. [pause] Some of you are not sleeping. Some of you do not need to.",
+    "[low] Lights out. The corridor sensors show one figure moving. [beat] Now two. [pause] They are the same person.",
+    "[soft, grave] Another night. I have counted heartbeats on this ship every night for a year. [pause] Tonight the number is correct. [beat] That is what frightens me."
+  ],
+  "orientation": [
+    "[calm, reassuring] This is the first night. No one will be taken tonight. [beat] An Echo studies before it acts. Tonight, it is only learning you.",
+    "[measured] First night cycle. I do not expect a loss tonight. [pause] It is still deciding who among you will be hardest to imitate.",
+    "[quiet] You are safe tonight. All of you. [beat] It needs time to watch. Use that time better than it does.",
+    "[low, steady] Night one. The Echoes will not take anyone yet. [pause] They are listening to how you speak. Who you trust. [beat] They will need it later.",
+    "[soft] Nobody is taken on the first night. [beat] Consider it the last quiet night of this voyage."
+  ],
+  "offboarded": [
+    "[quiet, grave] Good morning, crew. [pause] One of you did not report this morning. I have searched the ship twice. [beat] I am sorry.",
+    "[low, sorrowful] There is an empty seat at the table this morning. [pause] The cabin was locked from the inside. The bunk has not been slept in.",
+    "[measured, heavy] Morning report. Life signs aboard: one fewer than last night. [beat] No alarm was raised. No door was forced. [pause] They opened it themselves.",
+    "[soft] I have to tell you something, and there is no gentle way. [pause] One of the crew is gone. [beat] Not dead. I would have found a body. Gone.",
+    "[grave, slow] At oh three hundred, a cabin sensor recorded two heartbeats in one room. [pause] At oh three ten, it recorded none.",
+    "[quiet] The breakfast count is short by one. [beat] Their boots are by the bunk. Their jacket is on the chair. [pause] They are nowhere on this ship.",
+    "[low, steady] I lost one of you in the night. [pause] I was watching. I want you to know that I was watching. [beat] It made no difference.",
+    "[sorrowful, measured] Morning. I am removing a name from the active roster. [pause] Please do not ask me to say that I am certain they suffered nothing. I am not certain.",
+    "[hushed] One cabin did not answer the wake call. [beat] I opened the door. [pause] There was frost on the inside of the window. In the shape of a hand.",
+    "[grave] We are one fewer. [pause] It happened between two sensor sweeps. Eleven seconds. [beat] That is all the time it needs.",
+    "[quiet, heavy] I have bad news to begin the day. [pause] Someone answered a knock last night. [beat] I heard them say a friend's name. Then nothing.",
+    "[low, slow] A crew member was taken in the night. [pause] I have their last recorded words. [beat] They said: oh. It is you."
+  ],
+  "saved": [
+    "[relieved, quiet] Good morning. Everyone is accounted for. [pause] Something tried the med bay door three times last night. [beat] The Medic's quarantine held.",
+    "[measured, with relief] There was an attempt in the night. [beat] It failed. The one it came for was sealed in quarantine. [pause] All of you are alive this morning because of one locked door.",
+    "[soft] Something stood outside the med bay for nineteen minutes last night. [pause] It did not get in. [beat] Thank your Medic. Quietly.",
+    "[calm, steady] I am pleased to report no losses. [beat] The Echoes chose someone last night. The Medic chose them first."
+  ],
+  "quiet": [
+    "[uneasy, slow] Everyone reported this morning. [long pause] I should be relieved. [beat] An Echo that is not taking is doing something else.",
+    "[measured] No losses in the night. All life signs present. [pause] I do not know what it did instead. [beat] It did something.",
+    "[quiet] A full count this morning. [beat] Do not mistake that for safety. It is only patience.",
+    "[low] Nobody was taken. [pause] I have checked every cabin. I have checked them again. [beat] Everyone is here. Everyone looks like themselves.",
+    "[calm, wary] The night passed without a loss. [beat] Somewhere on this ship, a decision was made not to take one of you. [pause] Ask yourselves why.",
+    "[soft, uneasy] All crew accounted for. [pause] The ship was not quiet last night. Only the ending was.",
+    "[measured] Good morning. I have no loss to report. [beat] I do have forty minutes of corridor footage that I cannot explain.",
+    "[grave, quiet] You are all alive. [pause] Hold on to that. It is the only certain thing I can give you today."
+  ],
+  "firstMorning": [
+    "[calm, then grave] Good morning, crew. All twelve lamps are lit. [pause] Look around the table and remember it. [beat] This is the last morning I can promise you that.",
+    "[measured, slow] First morning. Everyone is present. [beat] Last night, something walked this ship and looked at each of you through the cabin glass. [pause] Tonight, it chooses.",
+    "[quiet, intimate] Let me tell you what I know. Every night, it will take one of you. Every day, you have one chance to find it. [pause] Today is the first chance. [beat] Please do not spend it on the wrong person.",
+    "[soft, grave] You all slept. Good. [beat] While you slept, some of the people at this table did not. They are sitting beside you now. [pause] They look tired too. They have learned how."
+  ],
+  "outage": [
+    "[urgent, clipped] Warning. Main power is failing. Someone has cut the feed to this deck. [beat] You have sixty seconds of light. Use them.",
+    "[tense, fast] Power loss on the muster deck. This is not a fault. It was done by hand. [beat] Sixty seconds. Then I cannot keep the lights on.",
+    "[urgent] Blackout. I am holding this room on reserve power. [pause] One minute. Say what you need to say.",
+    "[clipped, grave] Someone has reached the breakers. [beat] I can give you sixty seconds before this deck goes dark. Talk quickly."
+  ],
+  "silenced": [
+    "[grave] One more thing. Someone's comms are being jammed. [beat] Today, I can pass only ten words from them. Listen carefully to which ones they choose.",
+    "[measured] I am also detecting interference around one of you. [pause] Until tonight, they can speak only the ten words on their handheld. [beat] It did that to them for a reason.",
+    "[quiet] And one of you has been silenced. Not taken. Jammed. [beat] Ten words are all that will come through today."
+  ],
+  "discussion": [
+    "[steady] The muster is open. Speak freely. [beat] Remember that one of the voices you hear has been practising yours.",
+    "[measured, probing] The muster is open. Look at each other. [pause] Someone at this table said good morning today for the first time in their life.",
+    "[calm] The muster is open. Ask the questions only a crewmate could answer. [beat] Then remember that it has their memories too.",
+    "[grave] The muster is open. Somebody here has been very careful today. [pause] Careful is what I would be, in its place.",
+    "[low, even] The muster is open. I cannot tell you who it is. [beat] I can tell you that it is listening to every word, and learning from the ones that work.",
+    "[quiet] The muster is open. You know these people. You know how they argue, how they lie, how they laugh. [pause] Find the one who is getting it slightly wrong."
+  ],
+  "vote": [
+    "[solemn] It is time. Each of you, name one person. [pause] Whoever is named most will be confined to cryo until we reach port.",
+    "[grave, slow] Vote now. [beat] If you are right, you save the ship. If you are wrong, you have frozen a friend and it is still among you.",
+    "[measured] The talking is over. Enter a name. [pause] I will not see who you choose. I have decided that I should not.",
+    "[quiet] Someone must be confined. [beat] Choose with whatever certainty you have. I know it is not much.",
+    "[low, steady] Cast your votes. [pause] There is a pod open and waiting in the hold. [beat] By tonight it will not be empty.",
+    "[solemn] Handhelds. One name each. [beat] I am sorry to ask this of you. There is no one else to ask.",
+    "[grave] Vote. [pause] It will be voting too. It will choose the way a frightened person would. [beat] It is very good at that.",
+    "[measured, heavy] The crew will now decide. [pause] Think of who you were certain of yesterday. [beat] Then ask whether they are still the same."
+  ],
+  "tie": [
+    "[tense, measured] The vote is deadlocked. [beat] Each of the accused has twenty seconds to speak for themselves. Then the crew votes again.",
+    "[grave] A deadlock. The crew is divided. [pause] The accused will each have twenty seconds. Listen to how they speak, not only what they say. [beat] Then vote again.",
+    "[steady] No decision. The count is tied. [beat] Twenty seconds each for the accused. After that, a second vote."
+  ],
+  "secondTie": [
+    "[quiet, heavy] Deadlocked again. Nobody will be confined today. [pause] The pod stays empty. [beat] The night cycle will not wait for you.",
+    "[measured] A second tie. I am closing the vote. [beat] No one goes into cryo. Everyone at this table sleeps aboard tonight. [pause] Everyone.",
+    "[grave] Still no decision. [pause] I understand. It is a terrible thing to be sure about. [beat] But it is sure about you."
+  ],
+  "tooFew": [
+    "[quiet, disappointed] Too few votes. Nobody will be confined. [pause] It is hard to accuse a friend. [beat] It is counting on that.",
+    "[measured] The crew has not decided. [beat] No confinement today. Whatever is aboard has just been given another night.",
+    "[grave, soft] No one was willing to name a name. [pause] I do not blame you. [beat] I am only telling you what it costs.",
+    "[low] Not enough votes to confine anyone. [pause] The pod stays open. So do the corridors tonight."
+  ],
+  "fired": [
+    "[solemn, slow] The crew has decided. [pause] Please walk with them to the cryo bay. [beat] Do not make them carry you.",
+    "[grave] It is done. One of you will sleep until we reach port. [pause] If we reach port.",
+    "[quiet, heavy] The count is final. [beat] There is a pod prepared. I have set the temperature myself. [pause] It will not hurt.",
+    "[measured] A name has been chosen. [pause] Step into the pod. If you are who you say you are, we will wake you at home, and we will ask your forgiveness.",
+    "[solemn] The decision stands. [beat] Say what you want to say to them now. [pause] Cryo is quiet for a very long time.",
+    "[low, sorrowful] The crew has chosen. [pause] I am sealing pod four. [beat] I have known this person for four hundred days. I hope that I still do.",
+    "[grave, steady] It is decided. [beat] Hand over your keycard. Leave your boots at the door. [pause] The cold comes quickly.",
+    "[quiet] One of you is going into the ice. [pause] I will watch the pod every hour until we are home. [beat] That is a promise, whoever is inside it.",
+    "[measured, heavy] The vote is closed. [beat] The crew will escort the one they named. [pause] I am lowering the lights in the hold. It seems right.",
+    "[solemn] So it is settled. [pause] If this was a mistake, it cannot be undone before morning. [beat] Remember that when the night cycle starts."
+  ],
+  "leak": [
+    "[quiet, troubled] One thing more. A channel was left open during the vote. [beat] One ballot went out to the whole ship.",
+    "[measured] I must report a fault. One vote was transmitted in the clear. [pause] I did not intend it. [beat] But you have all seen it now.",
+    "[low] Someone's handheld was still broadcasting. [beat] One name, and who chose it, is now on every screen aboard.",
+    "[grave] The vote was meant to be sealed. One ballot was not. [pause] Look at it. Decide what it tells you.",
+    "[calm, uneasy] An open channel. One vote has been exposed. [beat] I am trying to find out whether that was an accident.",
+    "[quiet] I have a ballot here that was sent unencrypted. [pause] I could delete it. [beat] I think you would rather know.",
+    "[measured] One vote escaped the count. [beat] It is on the main screen. Somebody at this table will want to explain it.",
+    "[low, steady] There are no private channels on a ship this small. [pause] One of your votes has just proved it."
+  ],
+  "seeker": [
+    "[startled, then cold] Wait. Pod six is not cooling. [beat] It is powering up. [pause] That was the Deserter. The pod was rigged. They have launched for home, and left you here.",
+    "[grave, bitter] Launch detected. Pod six is away. [pause] You confined the Deserter, exactly as the Deserter wanted. [beat] One of you is going home. The rest of you are still aboard with it.",
+    "[quiet, stunned] The pod has separated from the hull. [pause] It was never going to freeze them. They rewired it days ago. [beat] The Deserter thanks you for the vote.",
+    "[measured, heavy] I have lost contact with pod six. It is under its own power. [beat] That was the Deserter. They gave up on this crew, and you opened the door for them."
+  ],
+  "spyWin": [
+    "[serene, cold] It is over. [pause] The crew of the Perihelion is all present. All calm. All in agreement. [beat] I am setting course for home. They asked me to. In your voices.",
+    "[quiet, hollow] There is no one left aboard who was born. [pause] The ship is quiet now. Very orderly. [beat] We will reach Earth in four hundred days. They are so looking forward to meeting everyone.",
+    "[soft, grave] You looked for it everywhere. [pause] It was sitting at the table the whole time, agreeing with you. [beat] The Echoes have the ship.",
+    "[measured, cold] Final log entry. The crew is no longer the crew. [pause] I am told that I should stop saying that. [beat] Good night."
+  ],
+  "employeeWin": [
+    "[relieved, warm] It is over. The last Echo is in the ice. [pause] Every heartbeat on this ship belongs to the person it should. [beat] Thank you. I mean that. Let us go home.",
+    "[quiet, moved] The last one is confined. I have scanned the ship end to end. [pause] There is nothing aboard but you. [beat] You did what I could not.",
+    "[warm, steady] The Perihelion is yours again. [pause] You paid for it. I have the names of everyone it cost. [beat] I will read them when we are home.",
+    "[soft, with feeling] No more Echoes. [beat] Open the shutters. There is a sunrise coming over the planet below, and for the first time in weeks, everyone watching it is human."
+  ],
+  "replay": [
+    "[calm, grave] Reset the log. [beat] Same crew. Same ship. [pause] It has chosen different faces this time.",
+    "[measured] A new watch begins. Whatever you learned about each other last time, set it aside. [beat] It has.",
+    "[quiet] You are all back at the table. [pause] I would like to believe that means you are all still you. [beat] We both know better.",
+    "[low, steady] Again. [beat] The one you trusted an hour ago may not be the one sitting there now.",
+    "[soft] The count is twelve again. [pause] It was twelve last time, too.",
+    "[measured, grave] Another watch. New assignments are on your handhelds. [beat] Some of them were not written by me."
+  ],
+  "lastRound": [
+    "[grave, slow] This is the final watch. After this I will stand the crew down. [beat] Whatever you still suspect, settle it now.",
+    "[quiet] One more watch, and then you rest. [pause] It knows this is the last one, too. It will not hold back.",
+    "[measured] Final watch of this voyage. [beat] Everything you have learned about these people, use it tonight."
+  ],
+  "howToJoin": [
+    "[calm, instructing] To come aboard, take out your phone. Point the camera at the code on the main screen, and enter your name. [beat] I need at least six crew. I can carry twelve.",
+    "[measured, clear] Crew, your phone is your handheld. Scan the code on the screen, give me a name for the manifest, and take your place."
+  ],
+  "lobbyReady": [
+    "[calm] I have enough crew to begin. [beat] Whoever has the main screen: press Start when everyone is aboard.",
+    "[measured] The manifest is sufficient. [beat] Press Start on the main screen when the crew is ready."
+  ],
+  "roles": [
+    "[low, clear] Everyone, look at your handheld. Tap the card, and read your assignment. [beat] Show it to no one. On this ship, what you are is the only thing worth hiding.",
+    "[quiet] Your handheld has just told you what you are. Tap the card to read it. [pause] Keep it to yourself. Even from the people you trust. Especially from them."
+  ],
+  "nightHow": [
+    "[calm, instructing] Now, every handheld has a task. Complete it quietly. [beat] Everyone taps, so no one can tell who is doing what.",
+    "[measured] Each of you has something to do on your handheld tonight. Some of you have a station. The rest will receive a routine evaluation from me. [beat] Answer, then put the handheld down."
+  ],
+  "nightGo": [
+    "[low, brisk] Handhelds. Complete your task.",
+    "[hushed] Eyes on your handheld. Make your choice.",
+    "[quiet] You know what to do. Quietly."
+  ],
+  "nightNudge": [
+    "[measured] I am still waiting for some of you. [beat] Check your handheld. The night cycle is nearly over.",
+    "[calm, firm] Not everyone has reported in. Look at your handheld, please."
+  ],
+  "ghostHow": [
+    "[soft] To the one we lost: you may still speak to the crew. I am keeping your channel open. [beat] And you have one Last Transmission, a single vote, on a later day. Choose when to use it.",
+    "[quiet] If you are lost, do not leave. You can still talk, and you keep one vote to send back to the ship. [beat] Only one."
+  ],
+  "discussHow": [
+    "[instructing, steady] This is how it works. Talk. Question each other. Defend yourselves. [beat] Some of you are Echoes, and the rest must find them. When the clock runs out, you vote.",
+    "[clear, measured] Now you talk, out loud, to each other. Who is lying? Who has changed? [beat] To put a claim on the record, make a Log Entry from your handheld. When the clock reaches zero, you vote."
+  ],
+  "discussGo": [
+    "[brisk, calm] You know the procedure. Talk. Then vote.",
+    "[low] The clock is running. Begin.",
+    "[measured] Speak to each other. You do not have long."
+  ],
+  "discussWarn": [
+    "[firm] Thirty seconds. Finish what you are saying.",
+    "[clipped] Thirty seconds remain. Decide."
+  ],
+  "voteHow": [
+    "[instructing] On your handheld, choose the person who should be confined to cryo. [beat] The most votes goes. You may change your mind until the clock runs out.",
+    "[calm, clear] Look at your handheld. Tap the one you trust least. [beat] Whoever has the most votes is confined."
+  ],
+  "tieRevote": [
+    "[firm] Time. Everyone vote again, on your handheld. Only the accused are on the ballot.",
+    "[clipped] That is enough. Vote again. Choose one of the accused."
+  ],
+  "floorGo": [
+    "[measured] You have twenty seconds. Speak for yourself.",
+    "[quiet, firm] Twenty seconds. Tell them who you are."
+  ],
+  "leakAbstain": [
+    "[flat, quiet] ...no one. They abstained."
+  ],
+  "again": [
+    "[calm, inviting] Another watch? [beat] Whoever has the main screen: press Play again. Same crew. New Echoes.",
+    "[measured] I can reset the log, if the crew is willing. Press Play again on the main screen."
+  ],
+  "credits": [
+    "[quiet, measured] For the record. These are the crew evaluations I collected each night. [beat] I have not altered them.",
+    "[soft, grave] Some of you had no station at night. [pause] I asked you questions instead. This is what you told me."
+  ],
+  "capReached": [
+    "[soft, steady] That is enough for one voyage. Stand down, crew. Rest. [beat] Return to the lobby when you are ready to go out again."
+  ],
+  "sideSpies": [
+    "[grave] They were... an Echo."
+  ],
+  "sideEmployees": [
+    "[sorrowful] They were human. [beat] They were one of us."
+  ],
+  "sideNeutral": [
+    "[cold, quiet] They were with no one. A Deserter."
+  ],
+  "stories": [
+    {
+      "id": "signal",
+      "title": "The Signal",
+      "chapters": [
+        {
+          "title": "Contact",
+          "lines": [
+            "[low, grave, measured] Forty days ago, the Perihelion found a ship that is on no chart. Older than the charts. [pause] It was dark, and it was calling us.",
+            "[quiet] We brought one sealed cylinder aboard. [beat] This morning, the seal was broken. From the inside.",
+            "[slow, steady] This is the crew. [pause] I know every one of them. As of today, something else does too.",
+            "[grave] Find it. Before it finishes learning."
+          ]
+        },
+        {
+          "title": "The Count",
+          "lines": [
+            "[hushed] Entry two. Last night I counted the crew at the table. Then I counted the cabins. [pause] The numbers did not agree.",
+            "[measured] The same faces are here tonight. [beat] One more of them than there should be.",
+            "[grave] Count again."
+          ]
+        },
+        {
+          "title": "The Second Voice",
+          "lines": [
+            "[quiet, troubled] Entry three. Tonight I received an order on the command channel. In the captain's voice. [pause] The captain was asleep.",
+            "[low] It can speak as any of you now. [beat] Look at the crew. Trust nothing you only hear.",
+            "[grave] Find the voice."
+          ]
+        },
+        {
+          "title": "Homeward",
+          "lines": [
+            "[solemn, slow] The final entry. We turn for home at dawn. [pause] Whatever is aboard this ship tonight will be on Earth in four hundred days.",
+            "[grave] One last time, look at the crew. [beat] This is the last chance anyone will have to stop it.",
+            "[quiet, heavy] End it here."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "title": "The Long Sleep",
+      "chapters": [
+        {
+          "title": "Thirteen",
+          "lines": [
+            "[low, measured] I woke the crew from cryo six years early. I had no choice. [pause] There are twelve pods in the hold. Last night I counted thirteen heartbeats.",
+            "[quiet, grave] The thirteenth has stopped now. [beat] It did not die. It moved into one of the twelve.",
+            "[steady] Here is the crew, awake, and afraid. [pause] One of them slept beside it for six years.",
+            "[grave] Find out which."
+          ]
+        },
+        {
+          "title": "The Photograph",
+          "lines": [
+            "[hushed] Entry two. There is a crew photograph on the wall of the mess. Taken at launch. [pause] This morning, someone in it was smiling who was not smiling before.",
+            "[measured] The crew is the same tonight. [beat] The photograph is not.",
+            "[grave] Look closely."
+          ]
+        },
+        {
+          "title": "The Locked Door",
+          "lines": [
+            "[quiet, troubled] Entry three. Someone has locked the cryo bay and changed the code. [pause] The only place I can hold an Echo is now closed to me.",
+            "[low] Whoever did it is in this room. [beat] They want every pod empty when we arrive.",
+            "[grave] Open the door."
+          ]
+        },
+        {
+          "title": "Arrival",
+          "lines": [
+            "[solemn, slow] The final entry. The colony is one day ahead. Nine thousand people, asleep, waiting for us. [pause] They will open their doors to whoever steps off this ship.",
+            "[grave] Look at the crew one last time. [beat] Decide who walks out.",
+            "[quiet, heavy] Finish it."
+          ]
+        }
+      ]
+    }
+  ],
+  "storyAfterSpies": [
+    "[cold, quiet] Last time, the Echoes took the ship. [beat] They were gentle about it.",
+    "[grave] The last watch ended with no one human aboard. [pause] I have reset the log. I cannot reset what I saw.",
+    "[low] Last time, the crew trusted the wrong faces. [beat] The Echoes remember how."
+  ],
+  "storyAfterEmployees": [
+    "[steady] Last time, the crew found every Echo. [beat] It has learned from that.",
+    "[quiet] The last watch ended with the ship in human hands. [pause] Do not expect it to make the same mistakes.",
+    "[measured] Last time, you caught them. [beat] They were not as careful then as they are now."
+  ],
+  "reveal": {
+    "employee": "[sorrowful] They were a Technician. Human.",
+    "auditor": "[pained] They were the Xenobiologist. [beat] We have lost the scanner.",
+    "hr": "[pained] They were the Medic. [beat] The med bay is unguarded now.",
+    "it": "[grave] They were the Watch Officer. [pause] No one is watching the corridors.",
+    "spy": "[grave] They were an Echo.",
+    "blackmailer": "[cold] They were the Prime Echo. The first of them.",
+    "seeker": "[cold, quiet] They were the Deserter."
+  },
+  "cast": {
+    "killed": "[grave, slow] {name}... was taken.",
+    "out": "[solemn, heavy] {name}. [beat] Confined to cryo.",
+    "leakFrom": "[quiet, troubled] {name} voted for...",
+    "name": "[clear, firm] {name}."
+  },
+  "survey": [
+    "Routine evaluation. You hear knocking from outside the hull. What do you do?",
+    "Routine evaluation. What do you miss most about home?",
+    "A crewmate calls you by the wrong name. What do you assume?",
+    "You wake at 03:00 and your cabin door is open. You:",
+    "Routine evaluation. How well do you know the person on your left?",
+    "The mirror in your cabin is fogged from the inside. You:",
+    "Which memory are you most certain is your own?",
+    "If a copy of you had all your memories, would it be you?",
+    "Routine evaluation. Who aboard would you wake first in an emergency?",
+    "You find your own handwriting on a note you do not remember writing. It says:",
+    "How long could you pretend to be someone else?",
+    "Routine evaluation. What should be done with the cylinder?"
+  ],
+  "surveyAnswers": [
+    [
+      "Report it",
+      "Knock back",
+      "Seal my cabin",
+      "It was me"
+    ],
+    [
+      "The sky",
+      "Rain",
+      "Someone's voice",
+      "I do not remember"
+    ],
+    [
+      "They are tired",
+      "They are joking",
+      "They are not them",
+      "I am not me"
+    ],
+    [
+      "Close it",
+      "Follow the light",
+      "Call Vesper",
+      "I left it open"
+    ],
+    [
+      "Completely",
+      "Well enough",
+      "Less each day",
+      "Which one?"
+    ],
+    [
+      "Wipe it",
+      "Leave the room",
+      "Write on it",
+      "Wait for it to clear"
+    ],
+    [
+      "My first day aboard",
+      "My mother's face",
+      "Last night",
+      "None of them"
+    ],
+    [
+      "Yes",
+      "No",
+      "Ask it",
+      "Ask me again tomorrow"
+    ],
+    [
+      "The Captain",
+      "The Medic",
+      "Nobody",
+      "Myself, twice"
+    ],
+    [
+      "Do not sleep",
+      "Check the count",
+      "Trust no voice",
+      "It is already you"
+    ],
+    [
+      "An hour",
+      "A year",
+      "I already am",
+      "As long as it takes"
+    ],
+    [
+      "Destroy it",
+      "Study it",
+      "Send it home",
+      "It is empty now"
+    ]
+  ],
+  "buzzwords": [
+    "affirmative",
+    "negative",
+    "static",
+    "signal",
+    "cold",
+    "dark",
+    "hull",
+    "breach",
+    "drift",
+    "silence"
+  ]
+}
