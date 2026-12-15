@@ -1,0 +1,51 @@
+{
+  "employee": {
+    "name": "Technician",
+    "faction": "employees",
+    "ability": "No night station. Talk, vote, and make a Log Entry if it helps.",
+    "goal": "Find every Echo and confine it to cryo.",
+    "flavor": "You signed on for a two-year survey. You fix what breaks. Nothing in the manual covers this."
+  },
+  "auditor": {
+    "name": "Xenobiologist",
+    "faction": "employees",
+    "ability": "Each night, run a bioscan on one crew member. You learn Echo, Human, or False Entry (their Log Entry is a lie). Be warned: when more than one Echo is aboard, the Prime Echo is a perfect copy, and its first scan reads Human.",
+    "goal": "Find every Echo and confine it to cryo.",
+    "flavor": "You were the one who wanted to open the sample. You have not said that out loud yet."
+  },
+  "hr": {
+    "name": "Medic",
+    "faction": "employees",
+    "ability": "Each night, seal one crew member in quarantine: they cannot be Taken, and if the Echoes Marked them you remove the trace and learn they are human. Not the same person two nights in a row. Yourself once per game.",
+    "goal": "Find every Echo and confine it to cryo.",
+    "flavor": "The med bay has one door and it locks from the inside. Tonight that is the only medicine you have."
+  },
+  "it": {
+    "name": "Watch Officer",
+    "faction": "employees",
+    "ability": "Each night, watch one cabin door on the corridor sensors. You learn who that crew member visited that night, if anyone.",
+    "goal": "Find every Echo and confine it to cryo.",
+    "flavor": "The sensors do not sleep and neither do you. Somebody walked the ship last night. You intend to know who."
+  },
+  "spy": {
+    "name": "Echo",
+    "faction": "spies",
+    "ability": "Each night, decide with the other Echoes: Take someone, Mark someone, or cause a Blackout.",
+    "goal": "Reach as many living Echoes as everyone else combined.",
+    "flavor": "You remember their childhood. You remember their mother's voice. None of it happened to you."
+  },
+  "blackmailer": {
+    "name": "Prime Echo",
+    "faction": "spies",
+    "ability": "Decide with the Echoes like any other. Also, each night, jam one crew member: tomorrow they may only speak ten words. And when you are not the only Echo aboard, you are a perfect copy: the first bioscan of you reads Human.",
+    "goal": "Reach as many living Echoes as everyone else combined.",
+    "flavor": "You were the first one out of the cylinder. The others are copies of people. You are a copy that learned."
+  },
+  "seeker": {
+    "name": "Deserter",
+    "faction": "neutral",
+    "ability": "No night station. You win alone if the crew votes you into cryo: your pod is rigged to launch for home. The game goes on without you.",
+    "goal": "Get confined to cryo by day. Not Taken at night: nothing that is taken goes home.",
+    "flavor": "You stopped believing this crew would make it some days ago. You rewired pod six. Now you need them to put you in it."
+  }
+}

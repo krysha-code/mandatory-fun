@@ -1,0 +1,279 @@
+{
+ "_note": "Prompts for tools/gen-art.ts (npm run art -- --pack deep-space). Portrait order matches `portraits` in pack.json. Serious tone (Kris, Dec 15, 2026): a tense deep-space thriller, drawn in the game's cartoon style. Every character, ship and design is original, not the look of any existing game, film or show. The Echoes are never shown in a true form: only as doubles, reflections and a pale violet light.",
+ "references": [
+  "design/handoff/selected_cartoon/01_lobby.png",
+  "design/handoff/selected_cartoon/03_morning.png"
+ ],
+ "portrait_style": "Use the reference images ONLY as a guide to the drawing technique of the character portraits in them (thick clean dark outlines, glossy cel shading, bold simplified shapes). Ignore their corporate subject matter, their jokes and their colours, and do not reproduce any UI, screens, phones, or text. Draw ONE new, original character portrait for a SERIOUS, tense deep-space science-fiction thriller party game, like a frame from a dramatic adult animated film: realistic adult proportions with only mild stylisation, a grave and believable expression, no comedy, no exaggeration for laughs. Head-and-shoulders bust, centered, facing camera, filling most of the frame, lit from one side by cold teal light with a thin warm amber rim light from the other side, transparent background, no text, no lettering, no logos, no frame. The character is an original design, not a likeness of any actor or of any existing game, film or television character.",
+ "scene_style": "Use the reference images ONLY as a guide to the drawing technique (thick clean dark outlines, glossy cel shading, bold simplified shapes). Ignore their corporate subject matter, their jokes and their colours, and do not reproduce any UI, screens, phones or dashboards. Paint ONE new full-bleed wide illustration for a SERIOUS, tense deep-space science-fiction thriller party game, like a key frame from a dramatic adult animated film: cinematic composition, strong atmospheric lighting, a mood of isolation, quiet dread and mistrust. No comedy and no gags. Setting: the deep-space survey vessel Perihelion, an original design: a long, functional, lived-in research ship with ribbed pale-grey corridors, exposed conduits, octagonal doorways, amber work lights and cold teal instrument light, far from any star. Palette: near-black space blue, cold steel teal, small warm amber lights, and one unnatural colour, a pale violet glow, used only for the presence of the alien 'Echoes'. The Echoes are never shown as creatures: they appear only as a person's double, a reflection that does not match, a silhouette, or the pale violet light. People have realistic adult proportions with mild stylisation and wear practical crew clothing. All characters and designs are original, not likenesses of any actor and not the look of any existing game, film or show. Tense but never gory: no blood, no wounds, no bodies, no weapons. No text, no lettering, no readable signs or screens, no logos, no watermarks, no borders.",
+ "items": [
+  {
+   "id": "portrait-captain-okoro",
+   "kind": "portrait",
+   "prompt": "Captain Okoro, a broad-shouldered Black woman in her fifties, the ship's commander, with close-cropped grey hair, a thin old scar through one eyebrow, tired watchful eyes and a set jaw, wearing a dark navy flight jacket with a high collar and a small silver mission patch."
+  },
+  {
+   "id": "portrait-pilot-reyes",
+   "kind": "portrait",
+   "prompt": "Pilot Reyes, a lean Latino man in his thirties, the ship's pilot, with dark stubble, a headset pushed back on messy black hair, sharp restless eyes and a toothpick in the corner of his mouth, wearing a worn olive flight suit with the sleeves rolled up."
+  },
+  {
+   "id": "portrait-engineer-volkov",
+   "kind": "portrait",
+   "prompt": "Engineer Volkov, a big heavy-set man in his sixties with a grey beard, a shaved head and grease-blackened hands, the ship's chief engineer, wearing a faded orange thermal vest over grey coveralls, a small welding lamp clipped to his collar, looking at the viewer with a heavy, distrustful stare."
+  },
+  {
+   "id": "portrait-navigator-tanaka",
+   "kind": "portrait",
+   "prompt": "Navigator Tanaka, a composed Japanese woman in her forties, the ship's navigator, with a sleek black bob with one streak of white, thin rectangular glasses reflecting pale star charts, wearing a charcoal uniform sweater with a silver collar tab, lips pressed thin."
+  },
+  {
+   "id": "portrait-botanist-hale",
+   "kind": "portrait",
+   "prompt": "Botanist Hale, a gentle, slightly stooped white man in his fifties with a soft sandy beard, round wire glasses and soil under his fingernails, the ship's botanist, wearing a green canvas work apron over a cream sweater and carefully holding a small seedling in a glass cylinder, worry in his eyes."
+  },
+  {
+   "id": "portrait-chaplain-moreau",
+   "kind": "portrait",
+   "prompt": "Chaplain Moreau, a tall gaunt Black man in his sixties with a white close-cropped beard, deep-set calm eyes and hollow cheeks, the ship's chaplain and counsellor, wearing a plain black high-necked tunic with a small silver star-shaped pin, hands folded."
+  },
+  {
+   "id": "portrait-quartermaster-dunn",
+   "kind": "portrait",
+   "prompt": "Quartermaster Dunn, a wiry, sharp-faced red-haired woman in her forties with a tight braid, freckles and a suspicious sideways look, the ship's quartermaster, wearing a grey utility vest full of pockets with a ring of keycards on her belt and a tablet held against her chest."
+  },
+  {
+   "id": "portrait-geologist-singh",
+   "kind": "portrait",
+   "prompt": "Geologist Singh, a sturdy Sikh man in his forties with a neat black beard and a dark teal turban, the ship's geologist, wearing a dust-streaked amber field jacket, a rock hammer in a loop on his chest strap, holding a small faintly glowing pale-violet mineral sample in tweezers and staring at it."
+  },
+  {
+   "id": "portrait-cadet-finch",
+   "kind": "portrait",
+   "prompt": "Cadet Finch, a pale, anxious young white woman of about twenty with short messy blonde hair, wide eyes and dark circles under them, the youngest member of the crew, wearing a crisp new teal cadet jumpsuit that is slightly too big, clutching the strap of her kit bag."
+  },
+  {
+   "id": "portrait-surveyor-abara",
+   "kind": "portrait",
+   "prompt": "Surveyor Abara, a tall athletic Nigerian woman in her thirties with long braids tied back, a confident level gaze and a faded burn mark on one cheek, the ship's surveyor, wearing the white-and-orange inner collar ring of a hard vacuum suit with the helmet under her arm."
+  },
+  {
+   "id": "portrait-archivist-soto",
+   "kind": "portrait",
+   "prompt": "Archivist Soto, a small, precise elderly Latina woman in her seventies with silver hair in a tight bun, heavy-lidded knowing eyes and a faint unreadable smile, the ship's archivist, wearing a long dark plum cardigan over a uniform shirt and holding an old paper notebook and a pencil."
+  },
+  {
+   "id": "portrait-unit-k7",
+   "kind": "portrait",
+   "prompt": "Unit K-7, a maintenance android, clearly a machine and not a person: a smooth matte white ceramic head with no mouth and no nose, a single horizontal band of soft amber light where eyes would be, exposed dark cable neck, scuffed white shoulder plates with a stencilled black stripe, head tilted very slightly as if listening."
+  },
+  {
+   "id": "splash-title",
+   "kind": "scene",
+   "prompt": "Key art, composed like the poster of a serious science-fiction thriller: twelve crew members of a deep-space ship stand shoulder to shoulder in a dim corridor facing the viewer, lit from above by cold teal light. The five characters in the LAST five reference images must appear in the front row, clearly recognisable (same faces, hair and outfits): Captain Okoro, a Black woman in her fifties with close-cropped grey hair and a navy flight jacket, at the centre with arms folded; beside her the big bald grey-bearded engineer in an orange vest, the dark-haired pilot with a headset, the anxious young blonde cadet in a teal jumpsuit, and the white faceless maintenance android with an amber light band. Seven more crew stand half in shadow behind them. Nobody looks at anybody else. On the polished floor in front of them their reflections are upside down, and one single reflection, off-centre, is looking straight up at the viewer with a faint pale-violet light in its eyes. Deep black space through a long window behind them. Plenty of darkness at the top and bottom of the picture.",
+   "refs": [
+    "public/packs/deep-space/art/portrait-captain-okoro.webp",
+    "public/packs/deep-space/art/portrait-engineer-volkov.webp",
+    "public/packs/deep-space/art/portrait-pilot-reyes.webp",
+    "public/packs/deep-space/art/portrait-cadet-finch.webp",
+    "public/packs/deep-space/art/portrait-unit-k7.webp"
+   ]
+  },
+  {
+   "id": "bg-lobby",
+   "kind": "scene",
+   "prompt": "The crew muster deck of the survey vessel Perihelion before departure: a wide, low common room with a long window onto a huge dim blue-grey planet and its thin rings, a round table with twelve chairs and steaming mugs, kit bags on the floor, a wall of twelve empty suit lockers standing open, soft amber overhead lights, a few crew members seen from behind looking out of the window. Calm, quiet, the last ordinary evening before something goes wrong. Leave calm darker space in the middle of the image."
+  },
+  {
+   "id": "bg-night-corridor",
+   "kind": "scene",
+   "prompt": "The ship at night: a long ribbed corridor on the sleep cycle, lights dimmed to deep blue, a row of closed octagonal cabin doors each with a tiny green status light, except one at the far end whose light has turned pale violet and whose door stands open a hand's width, a thin line of violet light falling across the floor. A lone figure seen from behind, small, standing very still halfway down the corridor. Deep shadow, cold and silent."
+  },
+  {
+   "id": "bg-night-engine",
+   "kind": "scene",
+   "prompt": "The ship at night: the engine hall, a tall dark chamber with a slowly turning reactor ring glowing dull amber, catwalks and cables disappearing into shadow, breath-like vapour drifting from coolant pipes. On a high catwalk two silhouetted crew members face each other motionless, exactly the same height and posture, like one person and a mirror. Far below, a dropped hand lamp rolls slowly on the deck throwing a moving cone of light. Oppressive and still."
+  },
+  {
+   "id": "bg-night-observation",
+   "kind": "scene",
+   "prompt": "The ship at night: the observation blister, a wide curved window onto absolute black space with a few hard stars, and reflected faintly in the glass the dark room behind: empty seats and one standing figure. The reflection of the figure has its head turned toward the viewer although the figure itself faces the window. Far out in the dark, a tiny pale-violet point of light that is not a star. Cold teal and black, very quiet."
+  },
+  {
+   "id": "bg-morning-mess",
+   "kind": "scene",
+   "prompt": "Morning aboard the ship: the mess hall as the day-cycle lamps come up amber, a long table laid for twelve with trays and steaming mugs, crew members standing rather than sitting, arms folded, keeping their distance from one another, all looking at one place at the table where a tray sits untouched and a chair is pushed neatly in. A jacket still hangs on the back of that chair. Warm amber light against the black windows, heavy silence."
+  },
+  {
+   "id": "bg-morning-bridge",
+   "kind": "scene",
+   "prompt": "Morning aboard the ship: the bridge, a compact dim room of consoles and one wide forward window onto the dark, day-cycle lights rising amber, three crew members gathered around a status board made of twelve small round lamps where eleven glow green and one has gone dark, a headset left lying on an empty seat, a mug still steaming beside it. Faces lit from below by the consoles, tense and still."
+  },
+  {
+   "id": "bg-morning-cabins",
+   "kind": "scene",
+   "prompt": "Morning aboard the ship: the crew quarters corridor with every octagonal cabin door open and crew members standing in their doorways in sleep clothes, silent, looking toward one cabin at the end whose door stands open on an empty, perfectly tidy bunk with the blanket folded and a pair of boots placed side by side. On the inside of that cabin's small window, a handprint in fading pale-violet frost. Amber day-cycle light, long shadows."
+  },
+  {
+   "id": "bg-muster",
+   "kind": "scene",
+   "prompt": "The muster: the whole crew seated around the round table in the dim common room under one low ring lamp that makes a hard pool of light, hands flat on the table where everyone can see them, leaning back from each other, eyes moving from face to face, one person standing and pointing across the table, another with head bowed, the faceless white android standing motionless against the wall. Black space in the long window behind. Tense, accusatory, like a tribunal."
+  },
+  {
+   "id": "bg-muster-bridge",
+   "kind": "scene",
+   "prompt": "The muster held on the bridge: the crew standing in a rough circle between the consoles, lit from below by cold teal instrument light, the captain's empty seat in the middle of the circle, two crew members face to face in a heated argument while the others watch with folded arms, one person near the door with a hand resting on the lock panel. The wide window shows only darkness. Claustrophobic and tense."
+  },
+  {
+   "id": "bg-muster-cargo",
+   "kind": "scene",
+   "prompt": "The muster held in the cargo hold: the crew gathered among strapped-down sample crates under a single hanging work lamp that swings slightly, long shadows moving on the walls, people sitting on crates far apart from one another, one standing alone in the light as if on trial. Along the back wall, a row of upright frosted cryo-pods glowing faintly blue, one of them open and waiting. Cold, grim, dramatic."
+  },
+  {
+   "id": "scene-taken-1",
+   "kind": "scene",
+   "prompt": "A cabin on the ship in the morning with nobody in it: a narrow bunk with the blanket folded with unnatural precision, a pair of boots side by side, a mug of coffee gone cold with a skin on it, a personal photograph on the shelf turned face down, and on the small dark window a single handprint in pale-violet frost, slowly fading. Still, sad and deeply wrong. No person visible."
+  },
+  {
+   "id": "scene-taken-2",
+   "kind": "scene",
+   "prompt": "An empty stretch of ship corridor in the morning: an environment suit helmet lying on its side on the deck, its inner lamp still on and flickering, a dropped hand lamp throwing light along the floor, and on the wall the long shadow of a standing person, although nobody is there to cast it. A faint pale-violet tint at the far end of the corridor. No person visible."
+  },
+  {
+   "id": "scene-taken-3",
+   "kind": "scene",
+   "prompt": "The ship's hydroponics bay in the morning: rows of green plants under grow lamps, and in one row every plant has turned to face the same empty spot on the walkway, where a pair of work gloves and a watering wand lie neatly placed. The mist from the irrigation hangs in the air with a faint pale-violet shimmer in it. Quiet and uncanny. No person visible."
+  },
+  {
+   "id": "scene-taken-4",
+   "kind": "scene",
+   "prompt": "The observation window in the morning seen from inside the dark room: an empty seat with a blanket and an open book left on it, a mug on the armrest, and in the black glass the faint reflection of someone sitting in that seat, looking out, although the seat is empty. One small pale-violet point of light far out among the stars. Mournful and still."
+  },
+  {
+   "id": "scene-cryo",
+   "kind": "scene",
+   "prompt": "Confined to cryo: in the cold blue cryo bay, a crew member stands inside an upright glass cryo-pod as the frosted lid closes, one palm pressed against the inside of the glass, expression unreadable, while the rest of the crew stand in a silent half-circle outside, some unable to look, the captain with her hand on the control lever. Frost creeping across the glass, breath visible in the air, a row of dark empty pods beside it. Solemn, heavy, no triumph."
+  },
+  {
+   "id": "scene-cryo-2",
+   "kind": "scene",
+   "prompt": "Confined to cryo: a close, low view along a row of upright cryo-pods in the dim hold, the nearest one newly sealed and glowing pale blue with a frosted figure barely visible inside as a dark shape, a small green status lamp blinking on its base, and reflected in its glass the crew walking away down the hold with their backs turned, one of them glancing back. Cold blue and amber, quiet and uneasy."
+  },
+  {
+   "id": "splash-echoes-win",
+   "kind": "scene",
+   "prompt": "The Echoes win: the bridge of the ship, every crew member standing perfectly still at their station in identical upright posture, all turned toward the viewer with the same small calm smile, a faint pale-violet light in every pair of eyes, the faceless android's light band also turned violet. Through the forward window, very far away, a small blue-white world with a single moon: the ship is on course for home. Symmetrical, serene and terrifying, violet and black."
+  },
+  {
+   "id": "splash-crew-win",
+   "kind": "scene",
+   "prompt": "The crew wins: the bridge in warm light as a real sunrise breaks over the curve of a planet in the forward window, flooding the room with gold; the surviving crew, exhausted, slumped in seats and leaning on consoles and on each other, one with a hand over the eyes, one laughing weakly, the captain standing with a hand on someone's shoulder. Behind them, through an open doorway, a row of sealed cryo-pods in which a pale-violet glow is dimming to nothing. Relief, grief and warmth."
+  },
+  {
+   "id": "intro-ship",
+   "kind": "scene",
+   "prompt": "Opening shot of a film, with no people at all: absolute deep space, the long pale-grey survey vessel Perihelion seen small from the side, a slender functional ship with a rotating habitat ring, a long instrument boom and a cluster of amber running lights, drifting slowly toward a vast dark derelict shape that blots out the stars, an ancient hull the size of a mountain with no lights at all except one tiny pulsing pale-violet point. Plenty of black starry space in the upper third of the picture. Vast, silent, ominous."
+  },
+  {
+   "id": "intro-table",
+   "kind": "scene",
+   "prompt": "Interior with no people at all: the ship's dim common room, the round table seen from one side with twelve empty chairs, mugs still steaming and meal trays abandoned in a hurry, one chair pushed back and fallen, a ring lamp hanging low over the table casting a hard pool of amber light, and in the centre of the table a sealed sample cylinder of thick glass standing upright with something pale violet glowing softly inside it, its light reaching a little way across the table. Black space in the window, deep shadow at the edges of the room. Suspenseful and still."
+  },
+  {
+   "id": "death-captain-okoro",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-captain-okoro.webp"
+   ],
+   "prompt": "The star of this picture is Captain Okoro, a broad-shouldered Black woman in her fifties, the ship's commander, with close-cropped grey hair, a thin old scar through one eyebrow, tired watchful eyes and a set jaw, wearing a dark navy flight jacket with a high collar and a small silver mission patch. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The bridge at night. She stands alone at the forward window with one hand on the back of her command seat, half turned, having just noticed something."
+  },
+  {
+   "id": "death-pilot-reyes",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-pilot-reyes.webp"
+   ],
+   "prompt": "The star of this picture is Pilot Reyes, a lean Latino man in his thirties, the ship's pilot, with dark stubble, a headset pushed back on messy black hair, sharp restless eyes and a toothpick in the corner of his mouth, wearing a worn olive flight suit with the sleeves rolled up. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The cockpit at night. He sits alone in the pilot's seat lit by instruments, headset on, looking up sharply into the dark canopy glass above the controls."
+  },
+  {
+   "id": "death-engineer-volkov",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-engineer-volkov.webp"
+   ],
+   "prompt": "The star of this picture is Engineer Volkov, a big heavy-set man in his sixties with a grey beard, a shaved head and grease-blackened hands, the ship's chief engineer, wearing a faded orange thermal vest over grey coveralls, a small welding lamp clipped to his collar, looking at the viewer with a heavy, distrustful stare. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The engine hall at night. He stands alone on a catwalk holding a work lamp, frozen in the middle of wiping his hands on a rag, staring at a polished steel coolant tank beside him."
+  },
+  {
+   "id": "death-navigator-tanaka",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-navigator-tanaka.webp"
+   ],
+   "prompt": "The star of this picture is Navigator Tanaka, a composed Japanese woman in her forties, the ship's navigator, with a sleek black bob with one streak of white, thin rectangular glasses reflecting pale star charts, wearing a charcoal uniform sweater with a silver collar tab, lips pressed thin. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The chart room at night. She sits alone at a glass star-chart table, one hand lifted from the glass, looking down at the dark surface of the table."
+  },
+  {
+   "id": "death-botanist-hale",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-botanist-hale.webp"
+   ],
+   "prompt": "The star of this picture is Botanist Hale, a gentle, slightly stooped white man in his fifties with a soft sandy beard, round wire glasses and soil under his fingernails, the ship's botanist, wearing a green canvas work apron over a cream sweater and carefully holding a small seedling in a glass cylinder, worry in his eyes. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The hydroponics bay at night. He kneels alone among the plant rows holding his seedling, looking up at the dark glass wall of the growing tank in front of him."
+  },
+  {
+   "id": "death-chaplain-moreau",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-chaplain-moreau.webp"
+   ],
+   "prompt": "The star of this picture is Chaplain Moreau, a tall gaunt Black man in his sixties with a white close-cropped beard, deep-set calm eyes and hollow cheeks, the ship's chaplain and counsellor, wearing a plain black high-necked tunic with a small silver star-shaped pin, hands folded. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The small quiet room at night. He sits alone on a bench with hands folded, eyes raised to a dark round window in front of him."
+  },
+  {
+   "id": "death-quartermaster-dunn",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-quartermaster-dunn.webp"
+   ],
+   "prompt": "The star of this picture is Quartermaster Dunn, a wiry, sharp-faced red-haired woman in her forties with a tight braid, freckles and a suspicious sideways look, the ship's quartermaster, wearing a grey utility vest full of pockets with a ring of keycards on her belt and a tablet held against her chest. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The stores at night. She stands alone between tall shelves of sealed supply cases, keycards in hand, turned to look at the mirrored door of a storage locker."
+  },
+  {
+   "id": "death-geologist-singh",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-geologist-singh.webp"
+   ],
+   "prompt": "The star of this picture is Geologist Singh, a sturdy Sikh man in his forties with a neat black beard and a dark teal turban, the ship's geologist, wearing a dust-streaked amber field jacket, a rock hammer in a loop on his chest strap, holding a small faintly glowing pale-violet mineral sample in tweezers and staring at it. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The sample lab at night. He stands alone at a bench of rock samples, tweezers in hand, looking up from the glowing mineral into the dark glass of the sample cabinet."
+  },
+  {
+   "id": "death-cadet-finch",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-cadet-finch.webp"
+   ],
+   "prompt": "The star of this picture is Cadet Finch, a pale, anxious young white woman of about twenty with short messy blonde hair, wide eyes and dark circles under them, the youngest member of the crew, wearing a crisp new teal cadet jumpsuit that is slightly too big, clutching the strap of her kit bag. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: Her small cabin at night. She sits alone on the edge of the bunk hugging her kit bag, staring at the small dark window beside the bed."
+  },
+  {
+   "id": "death-surveyor-abara",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-surveyor-abara.webp"
+   ],
+   "prompt": "The star of this picture is Surveyor Abara, a tall athletic Nigerian woman in her thirties with long braids tied back, a confident level gaze and a faded burn mark on one cheek, the ship's surveyor, wearing the white-and-orange inner collar ring of a hard vacuum suit with the helmet under her arm. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The suit room at night. She stands alone among the hanging vacuum suits, helmet in her hands, looking down into the dark curved visor of the helmet."
+  },
+  {
+   "id": "death-archivist-soto",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-archivist-soto.webp"
+   ],
+   "prompt": "The star of this picture is Archivist Soto, a small, precise elderly Latina woman in her seventies with silver hair in a tight bun, heavy-lidded knowing eyes and a faint unreadable smile, the ship's archivist, wearing a long dark plum cardigan over a uniform shirt and holding an old paper notebook and a pencil. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: The archive at night. She sits alone at a desk among shelves of data cases with her notebook open, pencil stopped, looking up at a dark blank display panel on the wall."
+  },
+  {
+   "id": "death-unit-k7",
+   "kind": "scene",
+   "refs": [
+    "public/packs/deep-space/art/portrait-unit-k7.webp"
+   ],
+   "prompt": "The star of this picture is Unit K-7, a maintenance android, clearly a machine and not a person: a smooth matte white ceramic head with no mouth and no nose, a single horizontal band of soft amber light where eyes would be, exposed dark cable neck, scuffed white shoulder plates with a stencilled black stripe, head tilted very slightly as if listening. This is the last moment before this character is TAKEN by the Echo: the character is alone, alive and unharmed, and has just seen their own reflection in a dark reflective surface, and the reflection is wrong: it is the same person, but it is looking straight at them with a small calm smile and a faint pale-violet light in its eyes, and it is not copying their pose. The real character's face shows the first second of understanding. Soft pale-violet light is beginning to fall on the character from the reflection. The character must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the middle or front third of the picture. No monster, no violence. Setting: A maintenance bay at night. The android stands alone at its charging alcove, one hand raised toward a sheet of polished metal on the wall, its head tilted."
+  }
+ ]
+}
