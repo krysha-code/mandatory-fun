@@ -1,0 +1,122 @@
+{
+ "args": [
+  "--port",
+  "3111",
+  "--players",
+  "8",
+  "--pack",
+  "deep-space",
+  "--games",
+  "1",
+  "--out",
+  "/tmp/aa/uat"
+ ],
+ "findings": [],
+ "audio": {
+  "samples": 3301,
+  "tracks": {
+   "mafia-classic/audio/music-lobby.mp3": 300,
+   "deep-space/audio/music-lobby.mp3": 33000,
+   "deep-space/audio/music-night.mp3": 11600,
+   "deep-space/audio/music-muster.mp3": 264400,
+   "deep-space/audio/music-echoes-win.mp3": 22100
+  },
+  "narratedMs": 277100,
+  "musicUnderNarratorMs": 277100,
+  "maxUnderNarrator": 0.03500000000000003,
+  "maxAlone": 0.30000000000000004,
+  "stackedMs": 0,
+  "loudUnderNarratorMs": 0,
+  "worst": []
+ },
+ "phaseLog": [
+  {
+   "k": "lobby",
+   "secs": 2
+  },
+  {
+   "k": "g1 night d1",
+   "secs": 32
+  },
+  {
+   "k": "g1 morning d1",
+   "secs": 22
+  },
+  {
+   "k": "g1 discussion d1",
+   "secs": 9
+  },
+  {
+   "k": "g1 vote d1",
+   "secs": 3
+  },
+  {
+   "k": "g1 results d1",
+   "secs": 39
+  },
+  {
+   "k": "g1 night d2",
+   "secs": 2
+  },
+  {
+   "k": "g1 morning d2",
+   "secs": 26
+  },
+  {
+   "k": "g1 discussion d2",
+   "secs": 9
+  },
+  {
+   "k": "g1 vote d2",
+   "secs": 3
+  },
+  {
+   "k": "g1 results d2",
+   "secs": 22
+  },
+  {
+   "k": "g1 night d3",
+   "secs": 2
+  },
+  {
+   "k": "g1 morning d3",
+   "secs": 21
+  },
+  {
+   "k": "g1 discussion d3",
+   "secs": 9
+  },
+  {
+   "k": "g1 vote d3",
+   "secs": 2
+  },
+  {
+   "k": "g1 results d3",
+   "secs": 40
+  },
+  {
+   "k": "g1 night d4",
+   "secs": 2
+  },
+  {
+   "k": "g1 morning d4",
+   "secs": 27
+  },
+  {
+   "k": "g1 discussion d4",
+   "secs": 9
+  },
+  {
+   "k": "g1 vote d4",
+   "secs": 2
+  },
+  {
+   "k": "g1 results d4",
+   "secs": 24
+  },
+  {
+   "k": "g1 ended d4",
+   "secs": 24
+  }
+ ]
+}

@@ -50,6 +50,84 @@ deliberate. One tuned ruleset means a new pack is a writing and art job, not a r
   sit-down tango (these three loop and duck under the narrator), and two short win themes.
 - **Look:** serif type (Didot / Bodoni headings on a Mac), gold on dark brown, italic titles.
 
+## Deep Space direction
+
+Requested by Kris, Dec 15, 2026: an Aliens / Space pack with full art, narration and music, its own
+abilities where they fit, and a **serious** tone (Wizards funny, Aliens serious, Yakuza the most dramatic).
+
+- **Premise:** the survey vessel Perihelion answered a signal at the edge of the charts and brought
+  one sealed cylinder aboard. The **Echoes** copy a person perfectly, memories included. The crew holds
+  a muster every day to confine one of their own to cryo.
+- **Tone:** a tense thriller played straight. No jokes; the dread comes from understatement. The
+  narrator is **Vesper**, the ship's computer, who cares for the crew and cannot tell them from the copies.
+- **Originality rule:** hidden aliens among a crew is a genre idea, and that is all this pack takes.
+  The ship, crew, Vesper, the Echoes, every line and every track are original. No look, name, level,
+  phrase or music from any existing game, film or show, and none of another space deduction game's
+  devices (no tasks, vents, emergency meetings or airlock ejections).
+- **The Echoes are never drawn as creatures:** only as a double, a reflection that does not match,
+  a silhouette, or a pale violet light. Violet is used for nothing else.
+- **Cast:** Captain Okoro, Pilot Reyes, Engineer Volkov, Navigator Tanaka, Botanist Hale, Chaplain
+  Moreau, Quartermaster Dunn, Geologist Singh, Cadet Finch, Surveyor Abara, Archivist Soto, Unit K-7
+  (a maintenance android; spoken as "Unit Kay Seven").
+- **Art:** the game's thick-outline cel-shaded style with realistic proportions and no caricature;
+  near-black blue, steel teal, small amber lights. A character's own "taken" scene shows the moment
+  they see a reflection that is not copying them. Nothing gory, no bodies, no weapons.
+- **Narrator:** ElevenLabs library voice "Lauren - Immersive, Gripping Narrator"
+  (`wcxHjmDxxWpJJnP7rNHh`), model `eleven_v4`, chosen by Kris from two auditions.
+- **Music:** five original instrumentals from ElevenLabs Music: a piano and cello departure theme,
+  a near-silent night drone, a ticking muster loop, and two endings.
+- **Look:** condensed sans headings in capitals, monospace kickers and timers, teal on near-black.
+
+| Rules concept (engine id) | Deep Space |
+| --- | --- |
+| Town side (`employees`) | The Crew |
+| Hidden side (`spies`) | The Echoes |
+| Plain townsperson (`employee`) | Technician |
+| Investigator (`auditor`) | Xenobiologist (bioscan: Echo, Human or False Entry) |
+| Protector (`hr`) | Medic (quarantine) |
+| Tracker (`it`) | Watch Officer (corridor sensors) |
+| Hidden-side member (`spy`) | Echo |
+| Silencer (`blackmailer`) | Prime Echo (jams comms: ten words only) |
+| Wants to be voted out (`seeker`) | Deserter (the cryo pod is rigged to launch for home) |
+| Night kill (`offboard`) | Take |
+| Frame (`frame`) | Mark (leaves an Echo trace) |
+| Short discussion (`outage`) | Blackout |
+| Voted out | Confined to cryo |
+| Public role claim | Log Entry / False Entry |
+| Leaked ballot | Open channel |
+| Ghost's one vote | Last Transmission |
+| Decoy night task | Routine crew evaluation |
+
+### Deep Space abilities
+
+Two switches in the pack's `rules` (see "Pack rules"). Both are off in every other pack.
+
+- **Decontamination** (`protectClearsFrame`): a player the Medic has in quarantine cannot be Marked that
+  night. The trace is removed, so it neither fools the Xenobiologist nor adds a hidden vote, and the Medic
+  gets a private note that someone Marked that player, which clears them. A reward for a good
+  protection even on a night with no Take.
+- **Perfect Copy** (`silencerFirstAuditClear`): the first bioscan of the Prime Echo in a game reads Human.
+  The Prime Echo gets a private note that the copy held and will not hold again. The role card of the
+  Xenobiologist says so, so a single Human reading is strong evidence, not proof.
+
+Why these two: they pull in opposite directions and both create things to argue about (a Medic vouching
+for someone, a Xenobiologist who cannot fully trust one clear reading). Perfect Copy only exists at
+player counts that deal a Prime Echo (6, 7, 9, 10, 11).
+
+Balance, `npm run sim -- 6000 faction --pack deep-space` against the base game (Echo win rate):
+
+| Players | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Base rules | 45.0% | 37.5% | 59.2% | 53.3% | 46.6% | 42.5% | 57.1% |
+| Deep Space | 42.1% | 35.3% | 57.5% | 51.0% | 44.3% | 39.8% | 55.7% |
+
+With the shipped bots the pack moves every count by under 3 points, toward the crew. Note that the
+shipped bots treat every bioscan result as an accusation (`/SPY|PERJURY/` in `src/sim/bots.ts` also
+matches "NOT A SPY"), so they cannot see Perfect Copy at all. With that reading corrected in a local
+run, the base game is far more crew-favoured (23% to 40%), Perfect Copy gives the Echoes back 5 to 11
+points at the counts that have a Prime Echo, and Decontamination costs them 1 to 2.5. The bot fix and a
+retune of `data/balance.json` are left for their own change, since they affect every pack.
+
 ## Corporate Hell music
 
 Five original instrumentals from ElevenLabs Music (prompts in `data/packs/corporate-hell/music-prompts.json`):
@@ -103,6 +181,7 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | `portraits`, `botNames` | 12 each, same order. Portrait files are `portrait-<name>.webp`. Bot names are at most 18 characters. |
 | `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. `characterDeaths` lists the portraits that have their own `death-<portrait>.webp` scene; the TV shows the victim's own scene and falls back to `deaths` for anyone not listed. |
 | | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
+| `rules` | Optional rule switches for this pack only (see "Pack rules"). Deep Space uses it for its two abilities. |
 | `intro` | The animated story intro's establishing `shots`: each has `art` (a file name), `fx` (`rain`, `dust`, `fog` or `scan`) and `move` (`push` or `pan`). The stories told over it are `stories` in `narration.json`. See `design/intro.md`. |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |

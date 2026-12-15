@@ -5,6 +5,7 @@
  */
 import { advance, autofillNight, getPlayer, isSpy, living, livingSpies, submit } from '../engine/game.ts';
 import { nextFloat, pick } from '../engine/rng.ts';
+import { fill } from '../engine/text.ts';
 import type { GameState, Player } from '../engine/types.ts';
 
 export interface BotParams {
@@ -99,6 +100,11 @@ function discussion(s: GameState, m: Memory, p: BotParams): void {
       if (n.kind === 'logs' && offboarded) {
         const victim = getPlayer(s, offboarded)!;
         if (n.text.includes(`targeted ${victim.name}`)) accused = alive.find((o) => n.text.includes(`Logs for ${o.name}:`));
+      }
+      // Pack ability (protectClearsFrame): a protector who cleared a frame vouches for that player in public.
+      if (n.kind === 'protect') {
+        const cleared = alive.find((o) => n.text === fill(s.text.noteCleared, { name: o.name }));
+        if (cleared) m.heat[cleared.id] = (m.heat[cleared.id] ?? 0) - 3;
       }
       if (accused) {
         if (!x.sworn) submit(s, x.id, { type: 'swear', role: x.role });

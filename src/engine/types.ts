@@ -59,6 +59,18 @@ export interface RulesConfig {
   /** Chance that the first vote of a game leaks. Absent: the first entry of surveyLeakChance. */
   surveyLeakFirstChance?: number;
   defaultReveal: RevealMode;
+  /**
+   * Pack ability (Deep Space, "Decontamination"): the protector's visit also removes a frame placed on that
+   * player the same night, so it neither fools the investigator nor adds a hidden vote, and the protector
+   * gets a private note saying so. Off unless a pack switches it on.
+   */
+  protectClearsFrame?: boolean;
+  /**
+   * Pack ability (Deep Space, "Perfect Copy"): the first time each game the silencer role (`blackmailer`) is
+   * investigated, the verdict reads clear, and the silencer gets a private note that the disguise was used.
+   * Later investigations read true. Off unless a pack switches it on.
+   */
+  silencerFirstAuditClear?: boolean;
 }
 
 export interface Settings {
@@ -77,6 +89,8 @@ export interface Player {
   severanceVoteUsed: boolean;
   hrSelfUsed: boolean;
   hrLastTarget: string | null;
+  /** Set once the silencer's one false-clear investigation has been spent (`rules.silencerFirstAuditClear`). */
+  disguiseUsed?: boolean;
   /** How the player left the game, if they did. */
   out: null | { how: 'offboarded' | 'voted'; day: number };
 }

@@ -347,6 +347,17 @@ function resolveNight(s: GameState): void {
     hr.hrLastTarget = t ?? null;
   }
 
+  // Pack ability: a protected player cannot be framed the same night, and their protector learns of the attempt.
+  if (s.settings.rules.protectClearsFrame) {
+    for (const f of s.framedTonight.filter((id) => protectedIds.has(id))) {
+      log(s, fill(s.text.logCleared, { name: nm(f) }), true);
+      for (const hr of living(s).filter((p) => p.role === 'hr')) {
+        if (s.night.protect[hr.id] === f) addNote(s, hr.id, 'protect', fill(s.text.noteCleared, { name: nm(f) }));
+      }
+    }
+    s.framedTonight = s.framedTonight.filter((id) => !protectedIds.has(id));
+  }
+
   // Offboarding happens first: the victim's own action fails.
   let offboarded: string | null = null;
   let protectedSave = false;
@@ -379,7 +390,13 @@ function resolveNight(s: GameState): void {
     const tp = t ? getPlayer(s, t) : undefined;
     if (!tp) continue;
     let verdict: string;
-    if (isSpy(tp) || s.framedTonight.includes(tp.id)) verdict = s.text.verdictSpy;
+    if (s.settings.rules.silencerFirstAuditClear && tp.role === 'blackmailer' && !tp.disguiseUsed && aud.alive) {
+      // Pack ability: the silencer's first investigation reads clear, once per game.
+      tp.disguiseUsed = true;
+      verdict = s.text.verdictClear;
+      if (tp.alive) addNote(s, tp.id, 'spy', s.text.noteDisguise);
+      log(s, fill(s.text.logDisguise, { name: tp.name }), true);
+    } else if (isSpy(tp) || s.framedTonight.includes(tp.id)) verdict = s.text.verdictSpy;
     else if (tp.sworn && tp.sworn !== tp.role) verdict = s.text.verdictPerjury;
     else verdict = s.text.verdictClear;
     addNote(s, aud.id, 'audit', fill(s.text.noteAudit, { name: tp.name, verdict }));

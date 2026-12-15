@@ -19,6 +19,12 @@ export interface EngineText {
   logSpyChoiceNoTarget: string;
   logProtected: string;
   noteSaved: string;
+  /** Protector's note when their visit removed a frame (`rules.protectClearsFrame`). */
+  noteCleared: string;
+  logCleared: string;
+  /** Silencer's note when their one false-clear investigation was spent (`rules.silencerFirstAuditClear`). */
+  noteDisguise: string;
+  logDisguise: string;
   logKilled: string;
   verdictSpy: string;
   verdictPerjury: string;
@@ -57,6 +63,10 @@ export const DEFAULT_TEXT: EngineText = {
   logSpyChoiceNoTarget: 'Spies chose {action}.',
   logProtected: 'HR protected {name} from Offboarding.',
   noteSaved: 'You saved {name} tonight. HR is calling it a culture win.',
+  noteCleared: 'Someone tried to frame {name} tonight. You cleared it: {name} is not a Spy.',
+  logCleared: 'The frame on {name} was cleared by their protector.',
+  noteDisguise: 'You were audited tonight and read as clean. That will not work twice.',
+  logDisguise: '{name} was audited and read as clean, once.',
   logKilled: '{name} was Offboarded.',
   verdictSpy: 'SPY',
   verdictPerjury: 'PERJURY (their Sworn Statement is false)',
