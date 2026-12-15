@@ -328,7 +328,7 @@ export class RoomManager {
     if (n < this.balance.minPlayers) return `Need at least ${this.balance.minPlayers} players (have ${n}).`;
     room.game = createGame(
       room.seats.map((s) => ({ id: s.id, name: s.name })),
-      { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal, text: this.packOf(room).engineText },
+      { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal, text: this.packOf(room).engineText, rules: this.packOf(room).rules },
     );
     room.gamesPlayed++;
     room.scored = false;
