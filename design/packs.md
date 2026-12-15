@@ -104,6 +104,7 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. `characterDeaths` lists the portraits that have their own `death-<portrait>.webp` scene; the TV shows the victim's own scene and falls back to `deaths` for anyone not listed. |
 | | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
 | `intro` | The animated story intro's establishing `shots`: each has `art` (a file name), `fx` (`rain`, `dust`, `fog` or `scan`) and `move` (`push` or `pan`). The stories told over it are `stories` in `narration.json`. See `design/intro.md`. |
+| `credits` | Optional. The pack's words and art for the end-of-game credits: `art`, `kicker`, `title`, `sub`, `asked`, `castTitle`, `fine` (list), `end`, `skip`, `again`. Left out, the credits use plain defaults. See `design/credits.md`. |
 | `ui` | Every themed word on the TV and phones. Both packs must have exactly the same keys. `{placeholders}` are filled in by the screens. |
 | `engineText` | Optional. Re-words the private notes, end-of-game log and awards the rules engine writes. Keys and defaults: `src/engine/text.ts`. |
 

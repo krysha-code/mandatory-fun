@@ -12,6 +12,23 @@
   "botNames": ["PowerPoint Pete", "Regina Budget", "Karen Q4", "Synergy Steve", "Crypto Craig", "HR Horrigan", "Beanie Brad", "Deliverable Diane", "Slack Samantha", "Reply-All Raj", "Intern Ivy", "Chairman Chuck"],
   "spokenNames": {"HR Horrigan": "H R Horrigan", "Karen Q4": "Karen Q Four"},
   "intro": { "shots": [{ "art": "intro-arrival", "fx": "fog", "move": "push" }, { "art": "intro-badges", "fx": "scan", "move": "pan" }] },
+  "credits": {
+    "art": "intro-badges",
+    "kicker": "EMPLOYEE ENGAGEMENT SURVEY",
+    "title": "The Results Are In",
+    "sub": "These employees had nothing to do at night, so Leadership sent them a survey. It was anonymous. It is not anonymous anymore.",
+    "asked": "Night {day} · the survey asked",
+    "castTitle": "Attendance record",
+    "fine": [
+      "Your feedback has been forwarded to nobody.",
+      "No action items were created as a result of this survey.",
+      "Participation was mandatory. So was the fun.",
+      "HR thanks you for your continued compliance."
+    ],
+    "end": "End of Meeting",
+    "skip": "Skip credits",
+    "again": "Roll the credits"
+  },
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",
