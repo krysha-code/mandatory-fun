@@ -15,6 +15,23 @@
   "portraits": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli"],
   "botNames": ["Big Sal", "Nonna Lucia", "Vinnie Watches", "Donna Bianca", "Father Fettuccine", "Gina Pistachio", "Frankie the Fish", "Rosa the Florist", "Accordion Aldo", "Officer O'Malley", "Tiny Tino", "Don Cannoli"],
   "intro": { "shots": [{ "art": "intro-street", "fx": "rain", "move": "push" }, { "art": "intro-table", "fx": "dust", "move": "pan" }] },
+  "credits": {
+    "art": "intro-table",
+    "kicker": "THE NEIGHBORHOOD REMEMBERS",
+    "title": "What the Paesani Told Nonna",
+    "sub": "They had no job at night. So Nonna sat them down at the kitchen table and asked them questions. These are their sworn answers.",
+    "asked": "Night {day} · Nonna asked",
+    "castTitle": "Tonight, at the table",
+    "fine": [
+      "No paesani were consulted in the making of any decision.",
+      "Nonna's rulings are final and cannot be appealed.",
+      "Any resemblance to actual wiseguys is a coincidence. You saw nothing.",
+      "The sauce was stirred the entire time."
+    ],
+    "end": "Fine",
+    "skip": "Skip credits",
+    "again": "Roll the credits"
+  },
   "art": {
     "title": "splash-title",
     "lobby": "bg-lobby",

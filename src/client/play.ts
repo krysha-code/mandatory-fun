@@ -172,7 +172,7 @@ function night(): string {
       return `<div class="panel"><h3>${esc(ui('logsTitle'))}</h3><p class="muted">${esc(ui('logsHelp'))}</p>${targets('logs', notSelf)}</div>`;
     case 'survey': {
       const n = variant('survey', narr.survey.length, `${st!.code}:${st!.gameNo}:${self}`, g.day - 1);
-      return `<div class="panel"><h3>${esc(ui('surveyTitle'))}</h3><p>${esc(narr.survey[n])}</p><div class="actions">${narr.surveyAnswers[n].map((a) => `<button data-survey="${esc(a)}">${esc(a)}</button>`).join('')}</div></div>`;
+      return `<div class="panel"><h3>${esc(ui('surveyTitle'))}</h3><p>${esc(narr.survey[n])}</p><div class="actions">${narr.surveyAnswers[n].map((a) => `<button data-survey="${esc(a)}" data-q="${n}">${esc(a)}</button>`).join('')}</div></div>`;
     }
   }
   return '';
@@ -334,7 +334,7 @@ function wire(): void {
       else act({ type: kind, target });
     };
   });
-  app.querySelectorAll<HTMLButtonElement>('[data-survey]').forEach((b) => (b.onclick = () => act({ type: 'survey', answer: b.dataset.survey })));
+  app.querySelectorAll<HTMLButtonElement>('[data-survey]').forEach((b) => (b.onclick = () => act({ type: 'survey', answer: b.dataset.survey, q: Number(b.dataset.q) })));
   app.querySelectorAll<HTMLButtonElement>('[data-swear]').forEach((b) => {
     b.onclick = () => {
       swearPick = b.dataset.swear as Role;

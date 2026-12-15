@@ -1,6 +1,7 @@
 /** Shared browser helpers for the TV and phone screens. */
 import type { PlayerView, PublicView } from '../engine/views.ts';
 import type { RevealMode, Role } from '../engine/types.ts';
+import type { CreditsCue } from '../engine/credits.ts';
 
 export interface ServerState {
   t: 'state';
@@ -28,6 +29,8 @@ export interface ServerState {
   minPlayers: number;
   maxPlayers: number;
   game: PublicView | null;
+  /** Once a game has ended: the survey answers the TV shows in the credits. Design: design/credits.md. */
+  credits?: CreditsCue | null;
   you?: string;
   me?: PlayerView | null;
 }
@@ -65,6 +68,29 @@ export interface IntroShot {
   move?: 'push' | 'pan';
 }
 
+/** A pack's own words for the end-of-game credits. Design: design/credits.md. */
+export interface PackCredits {
+  /** Art behind the credits, by name; defaults to the pack's title art. */
+  art: string;
+  /** Small line above the title. */
+  kicker: string;
+  title: string;
+  /** Line under the title. */
+  sub: string;
+  /** Above each question: "Night {day}". */
+  asked: string;
+  /** Heading of the cast list that follows the answers. */
+  castTitle: string;
+  /** Joke small print after the answers, one line each, in the manner of film credits. */
+  fine: string[];
+  /** The last card. */
+  end: string;
+  /** The button that leaves the credits early. */
+  skip: string;
+  /** The end-screen button that rolls them again. */
+  again: string;
+}
+
 /** A theme pack as the browser sees it: pack.json plus its roles and narration. Schema: design/packs.md. */
 export interface Pack {
   id: string;
@@ -72,9 +98,11 @@ export interface Pack {
   tagline: string;
   loading: string;
   /** Looping or one-shot music per scene; empty for a pack without a soundtrack. */
-  music: Partial<Record<'lobby' | 'night' | 'day' | 'spiesWin' | 'employeesWin' | 'intro', string>>;
+  music: Partial<Record<'lobby' | 'night' | 'day' | 'spiesWin' | 'employeesWin' | 'intro' | 'credits', string>>;
   /** The animated intro's establishing shots, shown in turn before the cast and the title. */
   intro?: { shots: IntroShot[] };
+  /** Words and art of the end-of-game credits; a pack without it gets plain defaults. Design: design/credits.md. */
+  credits?: Partial<PackCredits>;
   /** CSS variable overrides, e.g. {"--red": "#c8362b"}. */
   theme: Record<string, string>;
   factions: Record<string, string>;

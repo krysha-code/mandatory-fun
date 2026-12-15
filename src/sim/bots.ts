@@ -5,7 +5,8 @@
  */
 import { advance, autofillNight, getPlayer, isSpy, living, livingSpies, submit } from '../engine/game.ts';
 import { nextFloat, pick } from '../engine/rng.ts';
-import type { GameState, Player } from '../engine/types.ts';
+import { fill } from '../engine/text.ts';
+import type { GameState, Player, PrivateNote } from '../engine/types.ts';
 
 export interface BotParams {
   /** How readable Spies are to a human gut read (0 = not at all). */
@@ -91,6 +92,18 @@ function nightPhase(s: GameState, m: Memory, p: BotParams): void {
   advance(s);
 }
 
+/**
+ * Who an audit note incriminates, if anyone. A note accuses only when it carries the Spy or the
+ * perjury verdict. The clear verdict ("NOT A SPY" in the default text) contains the Spy verdict as
+ * a substring, so notes are compared whole against the engine's own wording, never pattern-matched.
+ */
+export function auditAccused(s: GameState, note: PrivateNote, candidates: Player[]): Player | undefined {
+  if (note.kind !== 'audit') return undefined;
+  return candidates.find((o) =>
+    [s.text.verdictSpy, s.text.verdictPerjury].some((verdict) => note.text === fill(s.text.noteAudit, { name: o.name, verdict })),
+  );
+}
+
 /** Day talk: real investigators share results; Spies may fake-claim. */
 function discussion(s: GameState, m: Memory, p: BotParams): void {
   const alive = living(s);
@@ -101,7 +114,7 @@ function discussion(s: GameState, m: Memory, p: BotParams): void {
     const notes = (s.notes[x.id] ?? []).filter((n) => n.day === s.day);
     for (const n of notes) {
       let accused: Player | undefined;
-      if (n.kind === 'audit' && /SPY|PERJURY/.test(n.text)) accused = alive.find((o) => n.text.includes(`of ${o.name}:`));
+      if (n.kind === 'audit') accused = auditAccused(s, n, alive);
       if (n.kind === 'logs' && offboarded) {
         const victim = getPlayer(s, offboarded)!;
         if (n.text.includes(`targeted ${victim.name}`)) accused = alive.find((o) => n.text.includes(`Logs for ${o.name}:`));

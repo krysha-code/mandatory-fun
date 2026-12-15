@@ -4,6 +4,7 @@ import { applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, fa
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
 import { closeIntro, introOpen, openIntro } from './intro.ts';
+import { closeCredits, creditsOpen, creditsWords, openCredits } from './credits.ts';
 import { audibleTracks, audioAllowed, audioBlocked, onAudioBlocked, cinematic, closeCinematic, confetti, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
 
 const app = document.getElementById('app')!;
@@ -19,6 +20,8 @@ let narr: Narration;
 let err = '';
 /** Set when the host picks a pack, so its narrator introduces it once it has loaded. */
 let announce = false;
+/** The game (room code and game number) whose credits have started rolling; its end screen keeps the credits music. */
+let creditsGame = '';
 /** The end-of-game story overlay is open. */
 let recapOpen = false;
 
@@ -243,6 +246,7 @@ function hostBar(): string {
     if (!capped) parts.push(`<button class="primary" data-do="again">${esc(ui('playAgain'))}${r.max ? ` <small>${esc(ui('gameOf', { n: r.streak + 2, max: r.max + 1 }))}</small>` : ''}</button>`);
     parts.push(`<button class="${capped ? 'primary' : 'ghost'}" data-do="rematch">${esc(ui('toLobby'))}</button>`);
     parts.push(`<button data-do="recap">${esc(ui('recapButton'))}</button>`);
+    if (st!.credits?.answers.length) parts.push(`<button class="ghost" data-do="credits">${esc(creditsWords(pack!.credits).again)}</button>`);
   } else {
     parts.push(`<button class="ghost" data-do="skip">${g.phase === 'discussion' ? 'Skip to vote' : 'Skip phase'}</button>`);
     parts.push(`<button class="ghost" data-do="end">${endArmed ? 'Press again to end this game for everyone' : 'End game'}</button>`);
@@ -460,6 +464,8 @@ function render(): void {
   const m = pack!.music;
   // The story intro plays over the pack's main theme, before the night music takes over.
   if (st.intro) music(m.intro ?? m.lobby);
+  // Once the credits have rolled, the end screen keeps their music instead of restarting the victory sting.
+  else if (scene.startsWith('ended') && creditsGame === salt()) music(m.credits ?? m.lobby);
   else if (scene.startsWith('ended')) music(g!.winner === 'spies' ? m.spiesWin : m.employeesWin, false);
   else music(scene === 'lobby' ? m.lobby : scene === 'night' ? m.night : m.day);
   if (!g) {
@@ -478,7 +484,7 @@ function render(): void {
       }
       // The host moving the game along cuts the narrator off; otherwise a sentence always finishes.
       if (what === 'start' || what === 'skip' || what === 'again' || what === 'rematch') hush();
-      if (what === 'again' || what === 'rematch') closeCinematic();
+      if (what === 'again' || what === 'rematch') (closeCinematic(), closeCredits());
       if (what === 'end') {
         // Ending a game is a two-press button, so a slip of the mouse cannot throw a game away.
         if (endTimer) clearTimeout(endTimer);
@@ -491,10 +497,12 @@ function render(): void {
         endArmed = false;
         hush();
         closeCinematic();
+        closeCredits();
         send({ t: 'rematch' });
         return;
       }
       if (what === 'recap') ((recapOpen = !recapOpen), render());
+      else if (what === 'credits') (hush(), closeCinematic(), void rollCredits(st!.game!));
       else if (what === 'bots') send({ t: 'bots', count: 1 });
       else if (what === 'mute') (setMuted(!isMuted()), render());
       else send({ t: what });
@@ -776,11 +784,63 @@ function presentIntro(): void {
     });
 }
 
+/**
+ * Rolls the end-of-game credits over the end screen: how the players with no night power answered
+ * their joke questions, then the cast and the small print. The credits only decorate: Play again and
+ * Back to the lobby are on them as buttons, Skip and Esc leave them, they end on their own clock, and
+ * anything that moves the room on takes them down. Resolves true when they rolled to the end or were
+ * skipped while this end screen is still up. Design: design/credits.md.
+ */
+function rollCredits(g: PublicView): Promise<boolean> {
+  const cue = st?.credits;
+  if (!cue?.answers.length || !pack || g.phase !== 'ended') return Promise.resolve(true);
+  const at = lastBeat;
+  const w = creditsWords(pack.credits);
+  const r = st!.replay;
+  const capped = r.max > 0 && r.streak >= r.max;
+  const cards = g.players
+    .map((p) => ({
+      avatar: avatar(p.name, idx(p.id)),
+      name: nameTag(p.name, idx(p.id)),
+      role: p.role ? roles[p.role].name : '',
+      faction: p.role ? roles[p.role].faction : '',
+      answers: cue.answers.filter((a) => a.id === p.id).map((a) => ({ day: a.day, question: a.q !== null ? narr.survey?.[a.q] ?? '' : '', answer: a.answer })),
+    }))
+    .filter((c) => c.answers.length);
+  closeCinematic();
+  creditsGame = salt();
+  return new Promise<boolean>((resolve) => {
+    openCredits({
+      art: artUrl(w.art || pack!.art.title),
+      words: w,
+      brand: pack!.name,
+      cards,
+      cast: g.players.map((p) => ({ name: esc(fullName(p.name, idx(p.id))), role: p.role ? roles[p.role].name : '', faction: p.role ? roles[p.role].faction : '' })),
+      maxSeconds: cue.maxSeconds,
+      actions: [
+        capped
+          ? { label: ui('toLobby'), primary: true, run: () => (hush(), send({ t: 'rematch' })) }
+          : { label: ui('playAgain'), primary: true, run: () => (hush(), send({ t: 'again' })) },
+      ],
+      onDone: () => {
+        render();
+        resolve(lastBeat === at);
+      },
+    });
+    // The music changes to the credits theme, and the narrator introduces them over the title card.
+    render();
+    const line = nl('credits');
+    if (line.text) void speak(line);
+  });
+}
+
 /** Plays the cinematic and narration for each new story beat. */
 function present(): void {
   const g = st?.game;
   // The server says when the intro is over; whatever happened on this screen, it comes down then.
   if (!st?.intro && introOpen()) closeIntro();
+  // The credits belong to the end screen; a new game or the lobby takes them down.
+  if (g?.phase !== 'ended' && creditsOpen()) closeCredits();
   if (!g || !pack) return;
   const a = pack.art;
   const beat = st!.intro ? `${st!.code}:${st!.gameNo}:intro` : `${st!.code}:${st!.gameNo}:${g.phase}:${g.day}:${g.tiebreakIds.join(',')}`;
@@ -938,7 +998,18 @@ function present(): void {
       // After the ending, the narrator points at the Play again button (or sends everyone to the lobby).
       const r = st!.replay;
       const capped = r.max > 0 && r.streak >= r.max;
-      void perform([l, thenClose(nl(capped ? 'capReached' : 'again'))]).then((done) => done && closeCinematic());
+      const at = lastBeat;
+      const call = nl(capped ? 'capReached' : 'again');
+      if (!st!.credits?.answers.length) {
+        void perform([l, thenClose(call)]).then((done) => done && closeCinematic());
+        break;
+      }
+      // The verdict, then the credits, then the narrator points at Play again on the end screen underneath.
+      void perform([{ ...l, pause: 1200 }])
+        .then((done) => (done ? rollCredits(g) : false))
+        .then((rolled) => {
+          if (rolled && lastBeat === at) void speak(call);
+        });
       break;
     }
   }

@@ -372,7 +372,8 @@ for (let game = 1; game <= GAMES; game++) {
   if (game < GAMES) {
     const t0 = Date.now();
     try {
-      await tv.locator('.again-call [data-do="again"]').click({ timeout: 45000 });
+      // While the credits roll (design/credits.md) they carry their own Play again button; after them it is the end screen's.
+      await tv.locator('#credits [data-credit="0"], .again-call [data-do="again"]').last().click({ timeout: 45000 });
       log(`Play again clicked ${((Date.now() - t0) / 1000).toFixed(1)}s after the ending started`);
     } catch (e) {
       flag('Play again not clickable on the TV', e.message.split('\n')[0]);
@@ -381,6 +382,17 @@ for (let game = 1; game <= GAMES; game++) {
     }
   } else {
     await sleep(22000);
+    // The credits roll over the end screen, offer a way out the whole time, and leave by themselves.
+    if (state.credits?.answers?.length) {
+      if (!(await tv.$('#credits'))) flag('no credits on the TV although the game has answers to show', `game ${game}`);
+      else {
+        await shot(`g${game}-credits`);
+        if (!(await tv.locator('#credits [data-credit="0"]').isVisible()) || !(await tv.locator('#credits [data-credit="skip"]').isVisible())) flag('credits without Play again / Skip buttons');
+        const gone = await tv.waitForFunction(() => !document.querySelector('.credits'), null, { timeout: (state.credits.maxSeconds + 15) * 1000 }).then(() => true, () => false);
+        if (!gone) flag('credits still covering the end screen after their time limit');
+        await sleep(1500);
+      }
+    }
     await shot(`g${game}-ended-panel`);
     await tvChecks('ended panel');
     const cineUp = await tv.evaluate(() => { const c = document.getElementById('cine'); return !!c && c.classList.contains('show'); });
