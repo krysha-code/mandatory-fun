@@ -1,0 +1,386 @@
+{
+  "_note": "Yakuza: Neon Oath narration. Tone set by Kris, Dec 15, 2026: this is the super serious and dramatic pack. The narrator is the grave voice of a tragic crime epic and never jokes; the drama is honor, debt, loyalty and rain. Spoken lines are pre-recorded with ElevenLabs (npm run voice -- --pack yakuza). [bracketed] audio tags steer delivery and are hidden on screen. All lines are original: no film or game quotes, characters or likenesses. Short how-to-play lines (howToJoin, roles, nightHow, discussHow, voteHow...) are spoken after the story lines so a new player can play by ear. `cast` lines are recorded once per character with {name} filled in (clip cast-<kind>-<portrait>), and `reveal` once per role (clip reveal-<role>): the narrator calls players by their character's name, never by the name they typed.",
+  "intro": [
+    "[low, grave, slow] Nekomachi. Twelve streets, one clan, and rain that never washes anything clean. [pause] Tonight, the Black Moon Clan walks among you... wearing the faces of your neighbors.",
+    "[solemn] In this district, a person is worth exactly what their word is worth. [pause] Some of you have already sold yours. [beat] The rest will spend the night finding out who.",
+    "[hushed, fateful] Sit. The tea is poured. The doors are closed. [pause] Not everyone who sits at this table tonight will rise from it.",
+    "[grave] There was a time this district belonged to the people who lived in it. [beat] That time is ending. [pause] Unless you end something else first.",
+    "[low, intimate] Every one of you owes a debt. To a family. To a street. To a promise made long ago. [pause] Tonight, the debts come due.",
+    "[slow, heavy] Look at the faces around you. Remember them as they are now. [beat] Before the oaths. Before the betrayals. [pause] Welcome to Nekomachi."
+  ],
+  "night": [
+    "[whispering, ominous] Night falls on Nekomachi. The lanterns gutter. The shutters come down. [beat] And the Black Moon Clan goes to work.",
+    "[slow, mournful] The rain returns. It always returns. [pause] Somewhere in the district, an order is given in a quiet voice... and cannot be taken back.",
+    "[grave] Go home. Bar the door. [beat] If you hear footsteps stop outside... do not ask who it is. You already know.",
+    "[hushed] The last train has gone. The neon hums over empty streets. [pause] Whatever happens now, happens with no witnesses.",
+    "[low, fateful] Sleep, if you can. [pause] One of you will be remembered tomorrow. [beat] The rest will only be suspected.",
+    "[ominous] Night again. A black car rolls through the district with its lights off. [beat] It knows the address.",
+    "[whispering] Close your eyes. [pause] Those who serve the Clan... open yours. There is a decision to make.",
+    "[slow, weary] The moon is hidden tonight. [beat] The old people say that is when the Clan settles its accounts.",
+    "[hushed, grave] It is night. The honest are afraid. The guilty are awake. [pause] And between them... only a paper door.",
+    "[mournful] The streets are empty. Even the cats have gone to ground. [beat] They have seen nights like this before."
+  ],
+  "orientation": [
+    "[low, patient] The first night. The Clan sheds no blood tonight. [beat] It watches. It weighs. It chooses.",
+    "[solemn] Tonight the Black Moon Clan only observes. [pause] A blade is not drawn until the hand is certain.",
+    "[grave] Night one. No one falls tonight. [beat] But somewhere, a name is being written down.",
+    "[quiet] Rest, this once. The Clan honors the first night. [pause] It is the last courtesy it will show you.",
+    "[slow] The first night is for watching. [beat] Tomorrow night... the watching ends."
+  ],
+  "offboarded": [
+    "[heavy, sorrowful] The rain stopped at dawn. [pause] So did one of our own.",
+    "[somber] The temple bell rings this morning. [beat] One of you did not live to hear it.",
+    "[slow, pained] They were found at first light. [pause] Shoes placed neatly at the door. As if they knew.",
+    "[grave] A lantern is dark in Nekomachi this morning. [beat] It will not be lit again.",
+    "[low, mournful] The Clan kept its promise in the night. [pause] One of us has paid for it.",
+    "[whispering, devastated] Another empty cushion at the table. [pause] Do not look away from it. [beat] Someone in this room put it there.",
+    "[solemn] There is bad news with the morning tea. [beat] One of you went out into the rain last night... and only the umbrella came back.",
+    "[grave, slow] The street sweeper found them. [pause] He has not spoken since.",
+    "[heavy] We have lost one of our own. [beat] They died as they lived. Asking the right questions... of the wrong people.",
+    "[sorrowful] Light the incense. Bow your heads. [pause] The Black Moon has taken another.",
+    "[quiet, reverent] A moment of silence. [long pause] Remember this feeling. [beat] You will need it when you vote.",
+    "[somber] The river carried a paper lantern out to sea this morning. [pause] Someone among us is gone."
+  ],
+  "saved": [
+    "[awed, low] The Clan came for one of you in the night. [pause] And found someone standing in the doorway who would not move.",
+    "[grave, proud] A life was owed last night. [beat] It was not collected. The Bodyguard stood their ground... and the Clan walked away with nothing.",
+    "[hushed] There were footsteps in the rain. A door. A shadow in front of it. [pause] No one died last night. [beat] The Clan will not forget the insult.",
+    "[solemn] Last night should have ended in mourning. [pause] Instead, a debt of honor was made. Someone here owes their life to another."
+  ],
+  "quiet": [
+    "[uneasy, slow] No one fell last night. [long pause] Do not mistake the Clan's silence for mercy.",
+    "[wary] Everyone lives this morning. [beat] The Clan spent the night on something other than killing. [pause] Ask yourselves what.",
+    "[grave] A night without a death. [pause] In Nekomachi, that is not peace. That is preparation.",
+    "[low] Every lantern is still lit this morning. [beat] Someone has been spared. Or someone has been set up.",
+    "[quiet] No funerals today. [pause] Be grateful. Then be suspicious.",
+    "[uneasy] The night passed without a sound. [pause] The Black Moon did not sleep. It was busy elsewhere. [darkly] Think on that.",
+    "[solemn] All of you, alive. [beat] The Clan does nothing without a reason. Find the reason.",
+    "[grave] You all saw the dawn. [pause] Not all of you will see the next."
+  ],
+  "firstMorning": [
+    "[grave, slow] The first morning. Look around this table. Count the faces. [pause] This is the last dawn that all of you will share. [beat] Someone here already knows who is next.",
+    "[storyteller, low] Morning in Nekomachi. The streets are wet, the tea is hot, and everyone is still breathing. [beat] Last night, the Clan walked past every one of your doors. [darkly] Tonight... it knocks.",
+    "[intimate, grave] This is how the story goes. Each night, the Clan takes one of you. Each day, you may exile one in return. [pause] Today is your first chance. [beat] Do not spend it on the innocent.",
+    "[hushed] You slept. Some of your neighbors did not. They sat up making plans, and now they sit beside you with calm faces. [pause] Find them... before the lanterns are lit again."
+  ],
+  "outage": [
+    "[urgent, hushed] The lights. [beat] The Clan has cut the power to the whole district. You have sixty seconds before the dark is complete. [pause] And in the dark, no vote can be seen.",
+    "[urgent whisper] The neon is dying, street by street. A blackout. [beat] Sixty seconds to speak. Under cover of darkness, every ballot stays hidden.",
+    "[grave, hurried] Darkness at noon. The Clan has taken the lights. [beat] One minute to talk. No ballot will come to light today.",
+    "[low, tense] A blackout. This was planned. [pause] You have sixty seconds... and whatever you do in the dark today, no one will ever know."
+  ],
+  "silenced": [
+    "[grave] And one of you has been bound by the Vow. [beat] Until nightfall, they may speak only in verse. Three short lines, like a haiku.",
+    "[hushed] One more thing. Someone at this table received a visitor in the night, and gave their word. [beat] Today they speak only in haiku. Listen to what the verses are hiding.",
+    "[solemn] One of you is under the Vow of the Black Moon. [pause] Until the sun sets, every word they speak must be a haiku. Three short lines. Nothing more."
+  ],
+  "discussion": [
+    "[commanding] The council begins. Speak. [beat] But weigh every word. In this district, words are remembered longer than faces.",
+    "[slow, probing] The council begins. Someone at this table bowed to you this morning... [pause] and served the Clan last night.",
+    "[grave] The council begins. Ask who gained from the night. [beat] Ask who is too calm.",
+    "[low] The council begins. Silence is not innocence. [pause] And the loudest accuser is not always the most loyal.",
+    "[solemn] The council begins. Accuse with care. Defend with honor. [beat] One of you will not be here when it ends.",
+    "[stern] The council begins. Look each other in the eye. [pause] Those who cannot... have told you something already."
+  ],
+  "vote": [
+    "[solemn] It is time. Cast your vote. [pause] It is secret. [beat] But in Nekomachi, the rain has a way of whispering.",
+    "[grave, slow] Vote now. Choose as if a life depends on it. [beat] One does.",
+    "[hushed] The time for words is over. [pause] Name the one who must leave.",
+    "[solemn] Enough. Someone must be exiled. [beat] Choose. And carry the choice with you.",
+    "[grave] The moment has come. Think of the ones you have lost. [pause] Then name the one who took them.",
+    "[low] Eyes down. One name each. [beat] Someone at this table is about to lose everything.",
+    "[commanding] Vote. No signals. No glances. [pause] Your choice is your own. So is the shame, if you are wrong.",
+    "[slow, heavy] Now the district decides. [beat] Choose carefully. Exile cannot be undone."
+  ],
+  "tie": [
+    "[grave] The council is divided. [beat] Each of the accused has twenty seconds to speak for their life. Then you vote again.",
+    "[tense] A deadlock. The votes stand equal. [beat] Each of the accused may speak for twenty seconds. Then the district votes once more.",
+    "[solemn] No decision. [pause] The accused will each be heard. Twenty seconds. [beat] Then you choose between them."
+  ],
+  "secondTie": [
+    "[weary] Divided again. No one is exiled today. [beat] Go home. The night will make its own decision.",
+    "[grave] Still no decision. [pause] The district has failed to choose. [beat] The Clan will not fail tonight.",
+    "[low] A second deadlock. No one leaves. [beat] Remember this hesitation. You will pay for it after dark."
+  ],
+  "tooFew": [
+    "[disappointed, slow] Too few votes. No one is exiled. [pause] The Clan thanks you for your fear.",
+    "[flat, cold] That was not a decision. [beat] No one leaves today. And tonight, someone will die for it.",
+    "[grave] The district could not find its courage. [pause] No exile. The Black Moon rises on a full table.",
+    "[weary] One voice is not a verdict. [beat] No one is sent away. Pray the night is kind."
+  ],
+  "fired": [
+    "[final, heavy] The district has spoken. [beat] There is a train at midnight. One of you will be on it.",
+    "[cold, slow] It is decided. One of you no longer has a home in Nekomachi. [pause] Leave your key on the table.",
+    "[sorrowful] And so the district casts out one of its own. [beat] Not with a blade. With a closed door. [pause] Some say that is crueler.",
+    "[grave] The vote is counted. Someone leaves tonight. [pause] Do not write. Do not return.",
+    "[final] The council has chosen. Take your coat. [beat] The road out of the district is long, and it is raining.",
+    "[cold] Your name is struck from every door in Nekomachi. [pause] No shop will serve you. No lantern will be lit for you.",
+    "[heavy] It is done. [beat] A car is waiting at the end of the street. Do not look back at the windows.",
+    "[grave] One of you goes into exile tonight. [pause] Whether the district has saved itself, or wounded itself... the night will tell.",
+    "[solemn] The decision is final. Bow, and go. [beat] Nekomachi will remember what you were. Or what it believed you were.",
+    "[low, heavy] Salt is thrown on the road behind them. [pause] Someone is leaving this district forever."
+  ],
+  "leak": [
+    "[hushed] But the rain has been listening. [beat] One vote did not stay secret.",
+    "[grave] In Nekomachi, no secret survives the night. [pause] One of yours did not even survive the hour.",
+    "[low, ominous] And now, a betrayal of a quieter kind. [beat] A single ballot has come to light.",
+    "[whispering] The paper doors are thin. [beat] One of your votes has passed through them.",
+    "[solemn] A vote is a private burden. [pause] But this one, the whole district will carry.",
+    "[grave] Someone saw a hand move. [beat] Now all of you will know where it pointed.",
+    "[low] The driver hears everything said in the back seat. [pause] Today he heard how one of you voted.",
+    "[quiet, fateful] One name, written in secret. [beat] Read it aloud."
+  ],
+  "seeker": [
+    "[stunned, low] Wait. [beat] They are not ashamed. They are smiling. [pause] That was the Drifter. Exile was all they ever wanted.",
+    "[grave, slow] They bow once... and walk into the rain without looking back. [beat] You have given the Drifter exactly what they came for.",
+    "[bitter] There is no suitcase to pack. There never was. [pause] That was the Drifter. The road was always their home.",
+    "[quiet] They are already at the edge of the district, and they are at peace. [beat] The Drifter has won their freedom. Your war goes on."
+  ],
+  "spyWin": [
+    "[dark, triumphant] It is finished. Every lantern in Nekomachi now burns for the Black Moon Clan. [beat] The district has a master again.",
+    "[soft, menacing] And so it ends. Without a sound. [beat] From tonight, every door in this district opens only with the Clan's permission.",
+    "[cold] You searched every shadow for the Clan. [pause] It was sitting at your table the whole time. [beat] Nekomachi is theirs.",
+    "[slow, final] The oath is fulfilled. The debts are collected. [pause] The Black Moon has risen... and it will not set."
+  ],
+  "employeeWin": [
+    "[proud, moved] The district has won. The Black Moon Clan is broken. [beat] Raise the shutters. Light the lanterns. The streets are yours again.",
+    "[rising] It is over. The last of the Clan is gone. [pause] The rain has stopped. And for the first time in years... Nekomachi can hear itself breathe.",
+    "[solemn, proud] The district stands. The Clan falls. [pause] Remember the ones who are not here to see it. They bought this morning for you.",
+    "[grave, warm] Justice came slowly, and at a terrible price. [beat] But it came. Nekomachi is free."
+  ],
+  "replay": [
+    "[grave] You return. [beat] Good. In Nekomachi, no debt is settled in a single night. [pause] The same faces. New oaths.",
+    "[slow] So. Another night. [pause] Forget what you saw. Forget whom you trusted. [beat] The Clan has chosen new servants.",
+    "[low] Sit down again. The tea has been poured again. [beat] And someone new has sworn to the Black Moon. [pause] Perhaps it is you.",
+    "[solemn] Another round. What happened before is buried. [beat] In this district, we are practiced at burying things.",
+    "[hushed] The cushions are the same. The loyalties are not. [pause] The friend you trusted an hour ago serves another master now.",
+    "[grave, fateful] Again. The district is not finished with you. [beat] New oaths. New betrayals. The same rain."
+  ],
+  "lastRound": [
+    "[grave, slow] One last night. After this, the table is cleared. [beat] Whatever you owe one another... settle it now.",
+    "[solemn] The final night. [pause] Even the Black Moon must set. Make this one count.",
+    "[low, heavy] This is the last round. [beat] Whatever you have been holding back... the time for it is now."
+  ],
+  "howToJoin": [
+    "[calm, instructing] Take out your phone. Point the camera at the square on the screen, enter your name, and take your place at the table. [beat] Six of you, at least. Twelve, at most.",
+    "[low, patient] Everyone, phones out. Scan the code on the screen, give a name, and be seated. [beat] The district needs at least six."
+  ],
+  "lobbyReady": [
+    "[calm] That is enough for the council. [beat] Whoever controls the screen: press Start when the table is ready.",
+    "[low] The table is set. [beat] Host, press Start when you are ready. The rest of you... prepare yourselves."
+  ],
+  "roles": [
+    "[low, grave] Everyone. Look at your phone. Tap the card, and learn who you truly are. [beat] Show no one. In Nekomachi, a secret is the only thing you own.",
+    "[hushed] Your phone holds a secret. Tap the card to read it. [pause] That is who you are tonight. Guard it with your life."
+  ],
+  "nightHow": [
+    "[instructing, calm] Now, every phone has a task. Do it quietly. [beat] Everyone taps, so no one can tell who serves the Clan.",
+    "[calm] Each of you has something to do on your phone tonight. Some of you hold real power. The rest will be asked a question. [beat] Answer, then put the phone down."
+  ],
+  "nightGo": [
+    "[low] Phones. Make your choice.",
+    "[hushed] Eyes on your phone. Do what you must.",
+    "[quiet] You know your duty. Quietly."
+  ],
+  "nightNudge": [
+    "[stern] Some of you have not chosen. [beat] Look at your phone. The night will not wait.",
+    "[low] We are waiting on someone. Check your phone. Dawn is coming."
+  ],
+  "ghostHow": [
+    "[solemn] To the fallen: your spirit remains. You may still speak... and you keep one last vote from beyond. Spend it well.",
+    "[soft, grave] If you have fallen, do not leave. The departed still speak at this table, and each holds one final vote. [beat] Only one."
+  ],
+  "discussHow": [
+    "[instructing] This is how it works. Speak. Accuse. Defend yourself. [beat] Someone at this table serves the Clan, and you must find them. When the clock runs out, you vote.",
+    "[commanding] Now you talk. Out loud, to one another. Who is lying? Who is too quiet? [beat] To put a claim on record, swear an oath from your phone. When the clock reaches zero, you vote."
+  ],
+  "discussGo": [
+    "[low] You know what must be done. Speak. Then vote.",
+    "[quiet] The clock is running. Begin.",
+    "[stern] Speak now. Someone here is hoping you will not."
+  ],
+  "discussWarn": [
+    "[firm] Thirty seconds. Finish what you have to say.",
+    "[low] Half a minute. Decide."
+  ],
+  "voteHow": [
+    "[instructing] On your phone, choose the one who must be exiled. [beat] The most votes leaves. You may change your mind until the clock runs out.",
+    "[calm] Look at your phone. Tap the one you trust the least. [beat] Whoever has the most votes is exiled."
+  ],
+  "tieRevote": [
+    "[firm] Enough. Everyone, vote again on your phone. Only the accused may be chosen.",
+    "[low] Time. Vote again. Choose one of the accused."
+  ],
+  "floorGo": [
+    "[commanding] Speak. Twenty seconds.",
+    "[grave] You have twenty seconds. Use them."
+  ],
+  "leakAbstain": [
+    "[flat, cold] ...no one. They abstained."
+  ],
+  "again": [
+    "[low, inviting] Another night? [beat] Host: press Play again. The same table. New oaths.",
+    "[grave] No debt is settled in one night. Press Play again on the screen, and I will deal each of you a new fate."
+  ],
+  "capReached": [
+    "[solemn, weary] That is enough for one night. Rest. [beat] Return to the lobby when you are ready to begin again."
+  ],
+  "sideSpies": [
+    "[grave] They served... the Clan."
+  ],
+  "sideEmployees": [
+    "[sorrowful] They stood with the district. [beat] They were innocent."
+  ],
+  "sideNeutral": [
+    "[quiet] They served no one. A wanderer."
+  ],
+  "credits": [
+    "[low, reflective] The night is over. But before the lanterns go out... hear what the people of this district said, when no one was listening.",
+    "[grave, quiet] Every story has its witnesses. [beat] These are the words of the ones who held no power at all."
+  ],
+  "stories": [
+    {
+      "id": "succession",
+      "title": "The Empty Seat",
+      "chapters": [
+        {
+          "title": "The Old Boss Is Dying",
+          "lines": [
+            "[low, grave, storyteller] It was raining the night the old boss of the Black Moon Clan took to his bed for the last time. [pause] He has named no heir.",
+            "[darkly] An empty seat is a dangerous thing. [beat] The Clan means to fill it by taking this district, street by street... and its people are already among you.",
+            "[slow, suspicious] These are the ones who sit at the table tonight. [pause] Some of them have already sworn the oath.",
+            "[grave] Tonight... the succession begins."
+          ]
+        },
+        {
+          "title": "The Cup Is Passed",
+          "lines": [
+            "[hushed] Chapter two. At dawn, a sake cup was found on the temple steps. Still warm. [pause] Someone swore a new oath in the night.",
+            "[suspicious] The same faces sit at the table. [beat] But one of them drank from that cup.",
+            "[grave] Find them."
+          ]
+        },
+        {
+          "title": "The Letter",
+          "lines": [
+            "[grave] Chapter three. Tonight, a letter was nailed to the bathhouse door. One line. [pause] It said: the district is already ours.",
+            "[low] The ink was still wet. [beat] Whoever wrote it is in this room, with clean hands and a steady face.",
+            "[fateful] Look closely."
+          ]
+        },
+        {
+          "title": "The Heir",
+          "lines": [
+            "[solemn, slow] The last chapter. The old boss did not live to see the morning. [pause] By dawn, either an heir sits in his seat... or the Black Moon Clan dies with him.",
+            "[grave] One last time, look at the faces around you. [beat] One of them intends to rule you.",
+            "[heavy, final] End it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "title": "The Black Ledger",
+      "chapters": [
+        {
+          "title": "Every Name, Every Debt",
+          "lines": [
+            "[low, grave, storyteller] For thirty years, the Clan has kept a black ledger. [pause] Every bribe. Every debt. Every name in this district that ever took its money.",
+            "[darkly] Three nights ago, the ledger vanished. [beat] The Clan will burn Nekomachi to the ground before it lets those pages be read.",
+            "[slow, suspicious] These are the ones at the table. [pause] One of them has the ledger. Others have been sent to take it back.",
+            "[grave] Tonight... the pages begin to turn."
+          ]
+        },
+        {
+          "title": "The First Page",
+          "lines": [
+            "[hushed] Chapter two. This morning, a single page of the ledger was found pinned to the shrine gate. [pause] A name had been burned out of it.",
+            "[suspicious] The same faces. [beat] One of them struck the match.",
+            "[grave] Find the hand that burned it."
+          ]
+        },
+        {
+          "title": "The Price",
+          "lines": [
+            "[grave] Chapter three. Tonight, the Clan made its offer. One hundred million for the ledger. [pause] No questions. No consequences.",
+            "[low] Someone at this table is considering it. [beat] You can see it, if you watch their eyes.",
+            "[fateful] Watch."
+          ]
+        },
+        {
+          "title": "Ashes",
+          "lines": [
+            "[solemn, slow] The last chapter. The ledger will be opened at dawn, before the whole district. [pause] Unless it burns tonight... and its keeper with it.",
+            "[grave] One last time, look at the faces around you. [beat] Some names in that book are sitting beside you.",
+            "[heavy, final] Finish it."
+          ]
+        }
+      ]
+    }
+  ],
+  "storyAfterSpies": [
+    "[grave] Last time, the Black Moon rose over a conquered district. [beat] It has not set.",
+    "[low] The Clan won the last night. [pause] It sent no word. It did not need to.",
+    "[cold] Last time, the district trusted the wrong faces. [beat] It was paid for in full."
+  ],
+  "storyAfterEmployees": [
+    "[grave] Last time, the district drove the Clan out into the rain. [beat] The Clan does not forget humiliation.",
+    "[low] The district won the last night. [pause] The Black Moon has had time to plan since then.",
+    "[solemn] Last time, the Clan was unmasked. [beat] It has chosen better masks tonight."
+  ],
+  "reveal": {
+    "employee": "[sorrowful] They were a Shopkeeper. An honest life, ended.",
+    "auditor": "[pained] They were the Inspector. [beat] The one who could have found the truth.",
+    "hr": "[pained] They were the Bodyguard. [beat] No one stands in the doorway now.",
+    "it": "[grave] They were the Night Driver. [pause] The one who saw everything.",
+    "spy": "[grave] They were a Clan Soldier. Sworn to the Black Moon.",
+    "blackmailer": "[grave] They were the Underboss. [beat] The voice behind the Vow.",
+    "seeker": "[quiet] They were the Drifter."
+  },
+  "cast": {
+    "killed": "[grave, slow] {name}... has fallen.",
+    "out": "[final, heavy] {name}. [beat] Exiled.",
+    "leakFrom": "[low, ominous] {name} voted for...",
+    "name": "[announcing, grave] {name}."
+  },
+  "survey": [
+    "A stranger asks for shelter from the rain. The Clan is hunting them. You:",
+    "What is a promise worth, once the one you made it to is gone?",
+    "You find a wallet heavy with cash outside the Clan's office. You:",
+    "Which would you rather lose?",
+    "Your oldest friend has betrayed the district. You:",
+    "What do you fear most tonight?",
+    "The Clan offers to forgive your debts for one small favor. You:",
+    "What would you want written on your lantern?",
+    "You saw something last night that you should not have. You:",
+    "What keeps a district alive?",
+    "Someone must take the blame. It is not you. You:",
+    "How will this story end?"
+  ],
+  "surveyAnswers": [
+    ["Open the door", "Bar the door", "Ask their name first", "Tell the Clan"],
+    ["Everything", "Nothing", "Whatever I can afford", "I keep no promises"],
+    ["Return it", "Keep it", "Leave it there", "Count it first"],
+    ["My honor", "My life", "My name", "My friends"],
+    ["Turn them in", "Warn them", "Say nothing", "Join them"],
+    ["The Clan", "My neighbors", "The dawn", "Myself"],
+    ["Refuse", "Accept", "Ask what favor", "Name my price"],
+    ["They kept their word", "They saw it coming", "They owed nothing", "Leave it blank"],
+    ["Tell the Inspector", "Forget it", "Write it down", "Use it"],
+    ["Trust", "Fear", "Money", "Ramen"],
+    ["Speak up", "Stay silent", "Take it myself", "Point at someone"],
+    ["In fire", "In rain", "In silence", "With me"]
+  ],
+  "buzzwords": [
+    "Rain on the lanterns",
+    "I saw what I saw",
+    "The night keeps its debts",
+    "Ask the one who smiles",
+    "A door closed softly",
+    "Blossoms fall on liars",
+    "I am innocent",
+    "Trust the quiet one",
+    "Footsteps in the dark",
+    "The moon knows your name"
+  ]
+}

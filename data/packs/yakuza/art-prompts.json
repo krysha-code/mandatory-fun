@@ -1,0 +1,272 @@
+{
+  "_note": "Prompts for tools/gen-art.ts (npm run art -- --pack yakuza). Portrait order matches `portraits` in pack.json. Tone set by Kris, Dec 15, 2026: this is the super serious and dramatic pack. Every character is original; no film, game or real-person likenesses.",
+  "references": [
+    "design/handoff/selected_cartoon/01_lobby.png",
+    "design/handoff/selected_cartoon/03_morning.png"
+  ],
+  "portrait_style": "Use the reference images ONLY as a guide to the drawing technique of the character portraits in them (thick clean dark outlines, glossy cel shading, bold shapes, strong rim light). Ignore their corporate subject matter and their comedy, and do not reproduce any UI, screens, phones, or text. Draw ONE new, original character portrait for a serious, dramatic crime-saga party game about a clan and a neighbourhood in an imaginary 1980s Japanese neon entertainment district. The mood is grave and cinematic, like a graphic novel: stylised but dignified, with natural, respectful, appealing facial features and a serious expression; not goofy, not a joke. Head-and-shoulders bust, centered, facing camera, filling most of the frame, hot pink neon rim light from one side and cyan from the other, transparent background, no text, no lettering, no logos, no frame.",
+  "scene_style": "Use the reference images ONLY as a guide to the drawing technique (stylized adult-animation look: thick clean dark outlines, glossy cel shading, bold shapes). Ignore their corporate subject matter, colours and comedy, and do not reproduce any UI, screens, phones or dashboards. Paint ONE new full-bleed wide illustration for a serious, dramatic crime-saga party game set in Nekomachi, an imaginary 1980s Japanese neon entertainment district. The mood is grave, operatic and cinematic, like a still from a tragic crime epic drawn as a graphic novel: rain, long shadows, restraint. Palette: deep indigo and black night, hot pink and cyan neon, red paper lanterns, pale moonlight and touches of gold, with flat stylised woodblock-print clouds, waves or moon as decoration. Characters are stylised but dignified, with natural, respectful facial features and serious expressions. All characters are original, not likenesses of any actor or film or game character. Never gory: no blood, no wounds, no weapons drawn or pointed at anyone. Absolutely no text: no lettering, no characters of any writing system, no signs with words (signs and neon show only abstract shapes, stripes or simple pictures), no logos, no watermarks, no borders.",
+  "items": [
+    {
+      "id": "portrait-boss-kurogane",
+      "kind": "portrait",
+      "prompt": "Boss Kurogane, the aged patriarch of the clan: a lean, silver-haired old man with a deeply lined face, a short grey beard and cold patient eyes, wearing a black formal kimono with a dark grey haori jacket, both hands resting on the head of a plain wooden cane."
+    },
+    {
+      "id": "portrait-madame-shizuka",
+      "kind": "portrait",
+      "prompt": "Madame Shizuka, an elegant, unreadable teahouse owner in her fifties in a midnight blue kimono patterned with pale cranes, hair in a perfect bun with a single silver hairpin, a calm level gaze, half hiding her mouth behind a closed black folding fan."
+    },
+    {
+      "id": "portrait-silent-jiro",
+      "kind": "portrait",
+      "prompt": "Silent Jiro, a tall, stone-faced enforcer in a sharp black suit with a narrow black tie, short cropped hair, a thin scar through one eyebrow, the collar of a dark irezumi tattoo just visible at his neck, holding a closed dark red paper umbrella upright in front of him."
+    },
+    {
+      "id": "portrait-inspector-hayashi",
+      "kind": "portrait",
+      "prompt": "Inspector Hayashi, a worn-out middle-aged police inspector with tired, intelligent eyes, greying temples, grey stubble, a loosened tie and a rain-soaked beige trench coat with the collar turned up, looking at the viewer as if he already knows."
+    },
+    {
+      "id": "portrait-old-man-genzo",
+      "kind": "portrait",
+      "prompt": "Old Man Genzo, a broad-shouldered old ramen cart master with a white twisted headband, a weathered face, an old scar across his cheek and steady watchful eyes, in a dark indigo work jacket, arms crossed, steam rising in front of him."
+    },
+    {
+      "id": "portrait-yuki-silverhand",
+      "kind": "portrait",
+      "prompt": "Yuki Silverhand, a sharp young woman gambler with a sleek black bob and a streak of silver hair, a dark satin jacket over a high-collared shirt, a cool fearless half-smile, rolling a single silver pachinko ball across the knuckles of one gloved hand."
+    },
+    {
+      "id": "portrait-fujio-the-mountain",
+      "kind": "portrait",
+      "prompt": "Fujio the Mountain, a gigantic retired sumo wrestler turned bodyguard with a neat topknot, a calm, heavy, sorrowful face and a dark grey kimono stretched over enormous shoulders, arms folded like a wall."
+    },
+    {
+      "id": "portrait-kenji-the-stray",
+      "kind": "portrait",
+      "prompt": "Kenji the Stray, a lean young street recruit of about twenty with messy swept-back hair, a split lip, a bandage across the bridge of his nose and burning defiant eyes, in a worn leather jacket over a white shirt, bandaged knuckles raised to adjust his collar."
+    },
+    {
+      "id": "portrait-aiko-the-ledger",
+      "kind": "portrait",
+      "prompt": "Aiko the Ledger, the clan's accountant: a small, severe woman with a short precise haircut and thin steel-rimmed glasses that catch the neon light, a charcoal vest and white shirt with sleeve garters, holding a black ledger book closed against her chest."
+    },
+    {
+      "id": "portrait-tetsu-the-driver",
+      "kind": "portrait",
+      "prompt": "Tetsu the Driver, an immaculate elderly chauffeur with a peaked driver's cap pulled low, spotless white gloves, a dark uniform and a thin grey moustache, a discreet face that has seen everything and will say nothing, one gloved hand touching the brim of his cap."
+    },
+    {
+      "id": "portrait-ren-the-needle",
+      "kind": "portrait",
+      "prompt": "Ren the Needle, a tattoo artist in her thirties with long black hair tied back with a red cord, rolled-up sleeves showing forearms covered in fine wave and peony tattoos, ink-stained fingers holding a traditional bamboo tattoo tool, a steady appraising stare."
+    },
+    {
+      "id": "portrait-mama-reiko",
+      "kind": "portrait",
+      "prompt": "Mama Reiko, the owner of a small late-night bar: a striking woman in her sixties with silver-streaked hair pinned up, a deep red silk blouse and a single strand of pearls, tired kind eyes that miss nothing, polishing a whisky glass with a white cloth."
+    },
+    {
+      "id": "splash-title",
+      "kind": "scene",
+      "prompt": "Key art, like the poster of a grand, tragic crime epic: a rain-slick neon street at night, and standing in a line across it facing the viewer a dozen grim figures under black umbrellas: at the centre an aged silver-haired clan patriarch in a black kimono leaning on a wooden cane, beside him a tall enforcer holding a dark red paper umbrella, a gigantic former sumo wrestler, an elegant woman in a midnight blue kimono with a black fan, a rumpled inspector in a trench coat standing apart at the edge. Behind the rooftops an enormous pale moon with flat woodblock-print clouds, and cherry blossom petals blowing through the rain. Empty dark space at the top for a title."
+    },
+    {
+      "id": "bg-lobby",
+      "kind": "scene",
+      "prompt": "The district at dusk before the trouble starts: a narrow shopping street hung with rows of red paper lanterns and pink and cyan neon tubes just flickering on, steam rising from a ramen cart, a small bar with a fabric door curtain, a pachinko parlour doorway spilling light, shopkeepers closing their shutters and glancing over their shoulders, two men in black suits watching from a doorway. Beautiful and uneasy, with a calm darker area in the middle for text."
+    },
+    {
+      "id": "bg-night-alley",
+      "kind": "scene",
+      "prompt": "Night in the district: a narrow rain-slick back alley lined with glowing vending machines, tangled overhead wires and buzzing pink neon tubes, puddles reflecting the lights, a long black 1980s sedan idling with its headlights on, and the silhouettes of three men in black suits holding umbrellas casting long shadows up the wall, a cat watching from on top of a vending machine. Tense, menacing, calm darker area in the middle for text."
+    },
+    {
+      "id": "bg-night-rooftops",
+      "kind": "scene",
+      "prompt": "Night over the district rooftops in heavy rain: a jumble of tiled roofs, water tanks, glowing neon billboard frames showing only abstract shapes, under an enormous pale moon with flat woodblock-print clouds; one silhouette in a suit walks along a roof ridge under an umbrella, another watches from the shadow of a water tank. Lonely, tense, calm darker area in the middle for text."
+    },
+    {
+      "id": "bg-night-bathhouse",
+      "kind": "scene",
+      "prompt": "Night outside the old bathhouse: a traditional wooden bathhouse with a tall chimney and steam drifting into the neon-lit sky, a fabric door curtain glowing from inside, a black sedan parked with its engine running, two suited silhouettes waiting under one umbrella, rain falling through lantern light. Tense, quiet, calm darker area in the middle for text."
+    },
+    {
+      "id": "bg-morning-street",
+      "kind": "scene",
+      "prompt": "Morning in the district after the rain: cold pale sunrise over the shopping street, wet pavement, shutters half raised, shopkeepers standing in their doorways in silence looking at one shop whose shutter has stayed down, a white flower left on its step, the neon tubes switched off and grey. Somber, still, pale blue and grey light with a thin line of gold at the horizon."
+    },
+    {
+      "id": "bg-morning-shrine",
+      "kind": "scene",
+      "prompt": "Morning at the small neighbourhood shrine: cold sunrise through a red gate, stone fox statues, paper fortune slips tied to a rack fluttering in the wind, a thin thread of incense smoke, a few neighbours standing with heads bowed, one pair of shoes placed neatly on the steps. Somber, still, pale blue and grey light with a thin line of gold."
+    },
+    {
+      "id": "bg-morning-river",
+      "kind": "scene",
+      "prompt": "Morning at the canal that runs through the district: mist on dark water, a small arched stone bridge, a row of neighbours standing on it in silence looking down at a single paper lantern floating on the water, bare cherry branches with the last petals falling. Somber, still, pale blue and grey light with a thin line of gold."
+    },
+    {
+      "id": "bg-day-teahouse",
+      "kind": "scene",
+      "prompt": "The council: a traditional teahouse room with tatami mats, sliding paper doors and a long low black table, a dozen shopkeepers and people in dark suits kneeling around it in tense silence, eyes sliding sideways toward one another, one hand flat on the table mid-accusation, tea going cold in small cups. Hard side light through the paper doors, long shadows."
+    },
+    {
+      "id": "bg-day-backroom",
+      "kind": "scene",
+      "prompt": "The council in the back room of a late-night bar: a dim narrow room with a long dark wooden table, a single hanging lamp in a haze of cigarette smoke, bottles on shelves catching the light, a dozen shopkeepers and people in dark suits seated around it leaning forward, one standing and pointing across the table, everyone else watching each other's hands."
+    },
+    {
+      "id": "bg-day-warehouse",
+      "kind": "scene",
+      "prompt": "The council in an empty harbour warehouse: a vast dark space with shafts of grey daylight falling through high broken windows, a ring of a dozen shopkeepers and people in dark suits standing in a circle on the wet concrete facing one another, coats and umbrellas dripping, cranes and grey sea visible through the open door."
+    },
+    {
+      "id": "scene-gone-1",
+      "kind": "scene",
+      "prompt": "A scene of loss at dawn, with no body shown: a dark red paper umbrella lying open and upturned in the middle of an empty rain-soaked street, slowly filling with rain, a pair of shoes placed neatly beside it, neon reflections fading in the puddles as the sky turns grey."
+    },
+    {
+      "id": "scene-gone-2",
+      "kind": "scene",
+      "prompt": "A scene of loss at dawn, with no body shown: an empty stool at a ramen cart, a bowl gone cold on the counter with chopsticks laid neatly across it, the cart's paper lantern dark, the cart's master standing with his head bowed, mist in the empty street."
+    },
+    {
+      "id": "scene-gone-3",
+      "kind": "scene",
+      "prompt": "A scene of loss in the morning, with no body shown: a chalk outline on wet pavement in a narrow street with a single white chrysanthemum laid inside it, a tired inspector in a trench coat crouched beside it, neighbours watching in silence from doorways."
+    },
+    {
+      "id": "scene-gone-4",
+      "kind": "scene",
+      "prompt": "A scene of farewell at dawn, with no body shown: a single paper lantern floating away down a dark misty canal, while on a small arched bridge a row of mourners in black bow deeply in perfect unison, cherry petals drifting onto the water."
+    },
+    {
+      "id": "scene-voted-out",
+      "kind": "scene",
+      "prompt": "Exile from the district: at night on a rain-swept train platform lit by cold neon, a lone figure with a single suitcase and upturned collar stands at the open door of a sleek 1980s express train with their back half-turned, while a silent crowd of shopkeepers under black umbrellas stands in a line watching them go, nobody waving."
+    },
+    {
+      "id": "scene-voted-out-2",
+      "kind": "scene",
+      "prompt": "Exile from the district: at dawn at the edge of town, a lone figure with a coat over one shoulder and a single bag walks away down an empty road between rice fields toward distant mountains, seen from behind, while a row of shopkeepers stands at the last street lamp watching in silence, one of them scattering salt on the road."
+    },
+    {
+      "id": "splash-clan-win",
+      "kind": "scene",
+      "prompt": "The Clan wins: on a rooftop above the whole district at night, an aged silver-haired patriarch in a black kimono stands leaning on his wooden cane looking down over the city, flanked by a tall enforcer holding a dark red paper umbrella over him and a small severe accountant with a black ledger, a long row of men in black suits bowing deeply behind them, every neon tube in the district below burning deep red, an enormous pale moon behind. Triumphant, cold, majestic."
+    },
+    {
+      "id": "splash-district-win",
+      "kind": "scene",
+      "prompt": "The District wins: sunrise after the rain over the shopping street, shutters rolling up, shopkeepers stepping out into gold light and relighting the red paper lanterns one by one, children running, an old ramen master hanging his cart's curtain back up, while far down the street a tired inspector leads a line of men in black suits away with their heads bowed. Hard-won peace, warm gold light breaking through blue shadow, cherry petals in the air."
+    },
+    {
+      "id": "intro-street",
+      "kind": "scene",
+      "prompt": "Opening shot of a film, with no people at all: a narrow rain-slick street of the district at midnight seen from street level, pink and cyan neon and red paper lanterns reflected in the wet road, vending machines glowing, tangled wires overhead, at the far end one small bar with a warm lit doorway and a fabric curtain, a cat crossing the road. Deep indigo shadows, heavy rain, cinematic."
+    },
+    {
+      "id": "intro-table",
+      "kind": "scene",
+      "prompt": "Interior with no people at all: a formal tatami room, a long low black lacquer table seen from one end, twelve empty cushions around it, twelve small sake cups set out in a perfect row with one cup overturned, a single paper lantern above, a closed dark red paper umbrella leaning in the corner, pink neon leaking through the paper doors. Tense, still, cinematic."
+    },
+    {
+      "id": "death-boss-kurogane",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-boss-kurogane.webp"
+      ],
+      "prompt": "The central figure of this picture is Boss Kurogane, the aged patriarch of the clan: a lean, silver-haired old man with a deeply lined face, a short grey beard and cold patient eyes, wearing a black formal kimono with a dark grey haori jacket, both hands resting on the head of a plain wooden cane. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them seated upright and motionless in a formal kneeling pose in an empty tatami room at dawn, head bowed, eyes closed, his wooden cane fallen on the floor in front of him and a single cup of tea gone cold beside it, pale light through paper doors. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-madame-shizuka",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-madame-shizuka.webp"
+      ],
+      "prompt": "The central figure of this picture is Madame Shizuka, an elegant, unreadable teahouse owner in her fifties in a midnight blue kimono patterned with pale cranes, hair in a perfect bun with a single silver hairpin, a calm level gaze, half hiding her mouth behind a closed black folding fan. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them lying gracefully still on the wooden veranda of her teahouse beside the garden pond, eyes closed, her black fan fallen open beside her hand, white camellia flowers dropped whole on the boards around her, morning mist on the water. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-silent-jiro",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-silent-jiro.webp"
+      ],
+      "prompt": "The central figure of this picture is Silent Jiro, a tall, stone-faced enforcer in a sharp black suit with a narrow black tie, short cropped hair, a thin scar through one eyebrow, the collar of a dark irezumi tattoo just visible at his neck, holding a closed dark red paper umbrella upright in front of him. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them fallen to his knees and slumped forward in an empty rain-soaked street at dawn, head bowed, eyes closed, his dark red paper umbrella lying open and upturned beside him slowly filling with rain. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-inspector-hayashi",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-inspector-hayashi.webp"
+      ],
+      "prompt": "The central figure of this picture is Inspector Hayashi, a worn-out middle-aged police inspector with tired, intelligent eyes, greying temples, grey stubble, a loosened tie and a rain-soaked beige trench coat with the collar turned up, looking at the viewer as if he already knows. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them slumped still against a glowing vending machine in a wet back alley at dawn, eyes closed, trench coat spread around him, his open notebook face-down in a puddle with its pages blank, his badge lying beside his open hand. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-old-man-genzo",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-old-man-genzo.webp"
+      ],
+      "prompt": "The central figure of this picture is Old Man Genzo, a broad-shouldered old ramen cart master with a white twisted headband, a weathered face, an old scar across his cheek and steady watchful eyes, in a dark indigo work jacket, arms crossed, steam rising in front of him. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them slumped still over the counter of his ramen cart at dawn, head resting on his folded arms, eyes closed, the fire under the pot gone out and the last bowl gone cold, the cart's paper lantern dark. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-yuki-silverhand",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-yuki-silverhand.webp"
+      ],
+      "prompt": "The central figure of this picture is Yuki Silverhand, a sharp young woman gambler with a sleek black bob and a streak of silver hair, a dark satin jacket over a high-collared shirt, a cool fearless half-smile, rolling a single silver pachinko ball across the knuckles of one gloved hand. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them lying still on her back on the floor of an empty pachinko parlour at dawn, eyes closed, one arm outstretched and a single silver ball rolled just beyond her open fingers, rows of dark silent machines around her. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-fujio-the-mountain",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-fujio-the-mountain.webp"
+      ],
+      "prompt": "The central figure of this picture is Fujio the Mountain, a gigantic retired sumo wrestler turned bodyguard with a neat topknot, a calm, heavy, sorrowful face and a dark grey kimono stretched over enormous shoulders, arms folded like a wall. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them sitting collapsed against the heavy wooden gate he was guarding, like a fallen mountain, head bowed, eyes closed, great hands open in his lap, cherry blossom petals gathered on his shoulders, the gate behind him still shut. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-kenji-the-stray",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-kenji-the-stray.webp"
+      ],
+      "prompt": "The central figure of this picture is Kenji the Stray, a lean young street recruit of about twenty with messy swept-back hair, a split lip, a bandage across the bridge of his nose and burning defiant eyes, in a worn leather jacket over a white shirt, bandaged knuckles raised to adjust his collar. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them lying still on his back at the top of a long flight of stone steps at dawn, eyes closed, one bandaged fist still loosely clenched, his leather jacket spread beneath him, a stray cat sitting beside his head keeping watch. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-aiko-the-ledger",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-aiko-the-ledger.webp"
+      ],
+      "prompt": "The central figure of this picture is Aiko the Ledger, the clan's accountant: a small, severe woman with a short precise haircut and thin steel-rimmed glasses that catch the neon light, a charcoal vest and white shirt with sleeve garters, holding a black ledger book closed against her chest. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them slumped still over her desk in a small dark office at dawn, eyes closed, her steel-rimmed glasses folded neatly beside her hand, her black ledger open with one page torn out, loose papers drifting from the desk. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-tetsu-the-driver",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-tetsu-the-driver.webp"
+      ],
+      "prompt": "The central figure of this picture is Tetsu the Driver, an immaculate elderly chauffeur with a peaked driver's cap pulled low, spotless white gloves, a dark uniform and a thin grey moustache, a discreet face that has seen everything and will say nothing, one gloved hand touching the brim of his cap. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them sitting perfectly upright but still in the driver's seat of his black sedan parked beneath a dark overpass at dawn, eyes closed, cap low, white-gloved hands resting on the wheel, the driver's door hanging open, headlights still on in the mist. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-ren-the-needle",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-ren-the-needle.webp"
+      ],
+      "prompt": "The central figure of this picture is Ren the Needle, a tattoo artist in her thirties with long black hair tied back with a red cord, rolled-up sleeves showing forearms covered in fine wave and peony tattoos, ink-stained fingers holding a traditional bamboo tattoo tool, a steady appraising stare. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them lying still on the floor of her tattoo studio at dawn, eyes closed, her bamboo tool beside her open hand and a bowl of black ink tipped over, spreading like a dark cloud across white paper sketches of waves and peonies. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    },
+    {
+      "id": "death-mama-reiko",
+      "kind": "scene",
+      "refs": [
+        "public/packs/yakuza/art/portrait-mama-reiko.webp"
+      ],
+      "prompt": "The central figure of this picture is Mama Reiko, the owner of a small late-night bar: a striking woman in her sixties with silver-streaked hair pinned up, a deep red silk blouse and a single strand of pearls, tired kind eyes that miss nothing, polishing a whisky glass with a white cloth. Draw them exactly as in the last reference image (same face, hair, outfit and props). This character's story has ended in the night, like the final scene of a tragic stage play: show them slumped still at the end of her own bar counter at dawn, head resting on her arm, eyes closed, her string of pearls broken and scattered along the dark wood, one whisky glass standing untouched, chairs stacked on the tables. Dignified, quiet and sad, as if asleep: no blood, no wounds, no weapons, nothing graphic. Cold early morning light, with one or two silent onlookers small at the edge of the frame."
+    }
+  ]
+}

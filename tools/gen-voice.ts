@@ -95,6 +95,8 @@ async function main(): Promise<void> {
     if (!res.ok) throw new Error(`${out}: ${res.status} ${await res.text()}`);
     writeFileSync(out, Buffer.from(await res.arrayBuffer()));
     manifest[clip] = h;
+    // Saved after every clip, so a run that fails part-way never pays twice for what it already recorded.
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 1)}\n`);
     made++;
     chars += text.length;
     console.log(`made ${out}`);

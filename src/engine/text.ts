@@ -19,6 +19,8 @@ export interface EngineText {
   logSpyChoiceNoTarget: string;
   logProtected: string;
   noteSaved: string;
+  /** To the player who was saved, when the pack rule `saveRevealsProtector` is on. {name} is the protector. */
+  noteSavedBy: string;
   /** The protector's revival (rules.protectorRevive): the public log line and the protector's own note. */
   logRevived: string;
   noteRevived: string;
@@ -66,6 +68,7 @@ export const DEFAULT_TEXT: EngineText = {
   logSpyChoiceNoTarget: 'Spies chose {action}.',
   logProtected: 'HR protected {name} from Offboarding.',
   noteSaved: 'You saved {name} tonight. HR is calling it a culture win.',
+  noteSavedBy: 'Someone came for you tonight. {name} protected you.',
   logRevived: '{name} was brought back.',
   noteRevived: 'You brought {name} back. That was your only one.',
   noteCleared: 'Someone tried to frame {name} tonight. You cleared it: {name} is not a Spy.',

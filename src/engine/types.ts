@@ -60,6 +60,16 @@ export interface RulesConfig {
   surveyLeakFirstChance?: number;
   defaultReveal: RevealMode;
   /**
+   * Pack ability "Debt of Honor" (Yakuza: Neon Oath): when the protector saves someone from the
+   * night kill, the saved player gets a private note naming who protected them. Off by default.
+   */
+  saveRevealsProtector?: boolean;
+  /**
+   * Pack ability "Blackout" (Yakuza: Neon Oath): on a day shortened by the hidden side's outage
+   * action, no ballot can leak. Off by default.
+   */
+  outageHidesLeak?: boolean;
+  /**
    * Pack switch (Wizard World, the Un-toading Tonic): once per game the protector may spend their night
    * bringing back a player who was removed at night, instead of protecting. Off when absent.
    */
