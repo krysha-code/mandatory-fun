@@ -17,8 +17,14 @@ this wins. Full reasoning: https://claude.ai/artifact/Tf29Kyp1YQbh7Mw8mB2R8D
 | Severance Seeker | Neutral | Wins alone if voted out by day; game continues |
 
 ## Round
-1. **Night.** Everyone taps their phone. Night 1 is Orientation: no Offboarding. Spy action is a plurality
-   vote; ties go to the rotating Spy Lead. Spies see each other's picks live. Offboarding resolves first:
+1. **Night.** Everyone taps their phone. Night 1 is Orientation: no Offboarding. The Spies get one team action a
+   night, not one each. Each Spy taps a pick; it shows on every teammate's phone at once ("not locked")
+   and can be changed freely. A Spy then locks in. A locked pick can still be changed (which unlocks it)
+   until every living Spy has locked in; from then the action is fixed and each Spy's phone shows it.
+   The action is a plurality vote; ties go to the rotating Spy Lead, and the phones show what happens
+   "as it stands" while picks differ. If the clock runs out, open picks stand and a Spy with no pick goes
+   along with a teammate. Next morning every living Spy gets a private note of what the team did. No Spy
+   chat: the picks are the only channel. The Blackmailer's NDA is a separate, extra pick. Offboarding resolves first:
    the victim's own action fails that night.
 2. **Morning.** Death (with euphemism), save, outage and NDA announced. Private results go to phones.
    The first morning has its own opener (`firstMorning` lines): nobody can be gone yet, so the narrator

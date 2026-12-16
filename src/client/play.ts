@@ -133,35 +133,75 @@ function reviveChoice(ids: string[]): string {
   return `<h3 style="margin-top:1.2em">${esc(ui('reviveTitle'))}</h3><p class="muted">${esc(ui('reviveHelp'))}</p><div class="targets">${buttons}</div>`;
 }
 
-function targets(kind: string, filter: (id: string) => boolean): string {
+function targets(kind: string, filter: (id: string) => boolean, picked: string | null = null): string {
   const g = st!.game!;
   return `<div class="targets">${g.players
     .filter((p) => p.alive && filter(p.id))
-    .map((p) => `<button data-target="${p.id}" data-kind="${kind}">${avatar(p.name, idx(p.id))}${nameTag(p.name, idx(p.id))}</button>`)
+    .map((p) => `<button data-target="${p.id}" data-kind="${kind}" class="${p.id === picked ? 'picked' : ''}">${avatar(p.name, idx(p.id))}${nameTag(p.name, idx(p.id))}</button>`)
     .join('')}</div>`;
+}
+
+/**
+ * The hidden team's night panel. Every teammate's pick is listed as soon as it is tapped; a pick stays
+ * open, and can be changed, until every living teammate has locked in. Then the panel shows the decision.
+ */
+function teamPanel(): string {
+  const me = st!.me!;
+  const self = me.you.id;
+  const ballots = me.spyBallots ?? [];
+  const mine = ballots.find((b) => b.voter === self);
+  const say = (b: { action: string; target: string | null }) => `${actionName(b.action)}${b.target ? ` ${nameOf(b.target)}` : ''}`;
+  const team = [{ id: self, name: 'You' }, ...me.teammates.filter((t) => t.alive).map((t) => ({ id: t.id, name: t.name }))];
+  const rows = team
+    .map((t) => {
+      const b = ballots.find((x) => x.voter === t.id);
+      const state = !b ? '<span class="muted">still choosing</span>' : `<b>${esc(say(b))}</b> <span class="tag ${b.locked ? 'locked' : ''}">${b.locked ? 'locked in' : 'not locked'}</span>`;
+      return `<li>${esc(t.name)}: ${state}</li>`;
+    })
+    .join('');
+  const lead = me.spyLead ? `<p class="muted">${esc(ui('spyLead'))} <b>${esc(me.spyLead === self ? 'You' : nameOf(me.spyLead))}</b></p>` : '';
+  const picks = `<ul class="teampicks">${rows}</ul>`;
+  const head = `<h3>${esc(ui('spyPanel'))}</h3>`;
+  if (me.spyDecided && me.spyStanding) {
+    return `<div class="panel">${head}${picks}<p class="decided">Locked in for tonight: <b>${esc(say(me.spyStanding))}</b></p></div>`;
+  }
+  const solo = team.length === 1;
+  const split = new Set(ballots.map((b) => `${b.action}|${b.target ?? ''}`)).size > 1;
+  const standing = !solo && me.spyStanding ? `<p class="muted">As it stands: <b>${esc(say(me.spyStanding))}</b>${split ? '. Your picks differ, so the tie-breaker decides.' : ''}</p>` : '';
+  const action = spyAction ?? mine?.action ?? null;
+  const on = (a: string) => (action === a ? 'picked' : '');
+  const choose = `<div class="actions">
+    <button data-spy="offboard" ${me.offboardAllowed ? '' : 'disabled'} class="${on('offboard')}">${esc(ui('actionOffboard'))}</button>
+    <button data-spy="frame" class="${on('frame')}">${esc(ui('actionFrame'))}</button>
+    <button data-spy="outage" class="${on('outage')}">${esc(ui('actionOutage'))}</button></div>
+    <p class="muted">${esc(ui('spyHelp'))}${me.offboardAllowed ? '' : ` ${esc(ui('noKillFirstNight'))}`}</p>`;
+  const teamSet = new Set(me.teammates.map((t) => t.id));
+  const pickTarget =
+    action && action !== 'outage'
+      ? `<h3>${esc(actionName(action))}: who?</h3>${targets('spy', (id) => id !== self && (action === 'frame' || !teamSet.has(id)), mine && mine.action === action ? mine.target : null)}`
+      : '';
+  let foot: string;
+  if (!mine) foot = `<p class="muted">${solo ? 'Pick, then lock it in.' : 'Your pick shows on your team\'s phones right away. You can change it until everyone has locked in.'}</p>`;
+  else if (!mine.locked) foot = `<button class="primary lock" data-spy-lock>Lock in: ${esc(say(mine))}</button><p class="muted">${solo ? 'Not final yet. Change it below first if you like.' : 'Not final yet. Change it below, or lock in when the team agrees.'}</p>`;
+  else foot = `<p class="decided">You are locked in: <b>${esc(say(mine))}</b></p><p class="muted">Waiting for your team. You can still change your pick below.</p>`;
+  return `<div class="panel">${head}${lead}${picks}${standing}${foot}${choose}${pickTarget}</div>`;
 }
 
 function night(): string {
   const me = st!.me!;
   const g = st!.game!;
   if (!me.you.alive) return `<div class="panel"><h3>You are a ghost</h3><p class="muted">${esc(ui('ghostNight'))}</p></div>`;
-  if (me.tasks.length === 0) return `<div class="panel center"><h3>Done</h3><p class="muted">Put your phone face down and look natural.</p></div>`;
-  const task = me.tasks[0];
   const self = me.you.id;
   const notSelf = (id: string) => id !== self;
+  if (me.spyBallots) {
+    // Hidden team: the team panel stays up all night, with the silencer's own pick underneath while it is open.
+    const silence = me.tasks.includes('silence') ? `<div class="panel"><h3>${esc(ui('silenceTitle'))}</h3><p class="muted">${esc(ui('silenceHelp'))}</p>${targets('silence', notSelf)}</div>` : '';
+    const done = me.tasks.length === 0 ? `<div class="panel center"><h3>Done</h3><p class="muted">Put your phone face down and look natural.</p></div>` : '';
+    return teamPanel() + silence + done;
+  }
+  if (me.tasks.length === 0) return `<div class="panel center"><h3>Done</h3><p class="muted">Put your phone face down and look natural.</p></div>`;
+  const task = me.tasks[0];
   switch (task) {
-    case 'spy': {
-      const ballots = (me.spyBallots ?? []).map((b) => `<li>${esc(nameOf(b.voter))}: ${esc(actionName(b.action))}${b.target ? ` ${esc(nameOf(b.target))}` : ''}</li>`).join('');
-      const lead = me.spyLead ? `<p class="muted">${esc(ui('spyLead'))} <b>${esc(nameOf(me.spyLead))}</b></p>` : '';
-      const choose = `<div class="actions">
-        <button data-spy="offboard" ${me.offboardAllowed ? '' : 'disabled'} class="${spyAction === 'offboard' ? 'picked' : ''}">${esc(ui('actionOffboard'))}</button>
-        <button data-spy="frame" class="${spyAction === 'frame' ? 'picked' : ''}">${esc(ui('actionFrame'))}</button>
-        <button data-spy="outage">${esc(ui('actionOutage'))}</button></div>
-        <p class="muted">${esc(ui('spyHelp'))}${me.offboardAllowed ? '' : ` ${esc(ui('noKillFirstNight'))}`}</p>`;
-      const teamSet = new Set(me.teammates.map((t) => t.id));
-      const pickTarget = spyAction && spyAction !== 'outage' ? `<h3>${esc(actionName(spyAction))}: who?</h3>${targets('spy', (id) => notSelf(id) && (spyAction === 'frame' || !teamSet.has(id)))}` : '';
-      return `<div class="panel"><h3>${esc(ui('spyPanel'))}</h3>${lead}${ballots ? `<p class="muted">Team picks so far:</p><ul>${ballots}</ul>` : ''}${choose}${pickTarget}</div>`;
-    }
     case 'silence':
       return `<div class="panel"><h3>${esc(ui('silenceTitle'))}</h3><p class="muted">${esc(ui('silenceHelp'))}</p>${targets('silence', notSelf)}</div>`;
     case 'audit':
@@ -321,15 +361,21 @@ function wire(): void {
   app.querySelectorAll<HTMLButtonElement>('[data-spy]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.spy as SpyAction;
-      if (a === 'outage') act({ type: 'spy', action: 'outage', target: null });
-      else ((spyAction = a), render());
+      spyAction = a;
+      // Every hidden-team pick is sent open (tentative): the team sees it at once and it can still change.
+      if (a === 'outage') act({ type: 'spy', action: 'outage', target: null, tentative: true });
+      else render();
     };
+  });
+  app.querySelector<HTMLButtonElement>('[data-spy-lock]')?.addEventListener('click', () => {
+    const mine = st?.me?.spyBallots?.find((b) => b.voter === st!.me!.you.id);
+    if (mine) act({ type: 'spy', action: mine.action, target: mine.target });
   });
   app.querySelectorAll<HTMLButtonElement>('[data-target]').forEach((b) => {
     b.onclick = () => {
       const target = b.dataset.target!;
       const kind = b.dataset.kind!;
-      if (kind === 'spy') act({ type: 'spy', action: spyAction, target });
+      if (kind === 'spy') act({ type: 'spy', action: spyAction ?? st!.me!.spyBallots?.find((x) => x.voter === st!.me!.you.id)?.action, target, tentative: true });
       else if (kind === 'vote') act({ type: 'vote', target });
       else act({ type: kind, target });
     };

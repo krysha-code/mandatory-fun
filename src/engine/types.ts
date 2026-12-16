@@ -123,6 +123,8 @@ export interface PrivateNote {
 export interface SpyBallot {
   action: SpyAction;
   target: string | null;
+  /** False while the pick is still open: teammates see it and the player may change it. Absent on a team decision. */
+  locked?: boolean;
 }
 
 export interface NightSubmissions {
@@ -222,7 +224,8 @@ export interface GameState {
 }
 
 export type Intent =
-  | { type: 'spy'; action: SpyAction; target: string | null }
+  /** `tentative` shows the pick to the team without locking it in; without it the pick is locked. */
+  | { type: 'spy'; action: SpyAction; target: string | null; tentative?: boolean }
   | { type: 'silence'; target: string }
   | { type: 'audit'; target: string }
   | { type: 'protect'; target: string }
