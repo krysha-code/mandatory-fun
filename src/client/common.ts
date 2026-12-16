@@ -28,6 +28,10 @@ export interface ServerState {
   story?: { pack: string; story: number; chapter: number; after: 'spies' | 'employees' | null } | null;
   minPlayers: number;
   maxPlayers: number;
+  /** Playtest roles (design/playtest-roles.md): how many seats have a fixed role, and whether the running game was dealt with any. */
+  playtest?: { set: number; thisGame: boolean };
+  /** Sent to a playtest desk (/admin) only: the fixed roles, why they cannot be dealt (if so), the running game's roles, and this game size's deck. */
+  desk?: { fixed: Record<string, Role>; problem: string | null; dealt: Record<string, Role> | null; preset: Record<Role, number> | null };
   game: PublicView | null;
   /** Once a game has ended: the survey answers the TV shows in the credits. Design: design/credits.md. */
   credits?: CreditsCue | null;

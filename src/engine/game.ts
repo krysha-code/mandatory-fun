@@ -63,6 +63,62 @@ export interface NewGameOptions {
    * Keys the pack does not name keep the shared value. Design: design/packs.md "Pack rules".
    */
   rules?: Partial<RulesConfig>;
+  /**
+   * Playtest only: player id -> the role that player is dealt. Everyone else is dealt at random from
+   * what is left. Absent or empty, the deal is fully random. Design: design/playtest-roles.md.
+   */
+  fixed?: Record<string, Role>;
+}
+
+/** Why a set of fixed roles cannot be dealt: one side was asked for more seats than the game size has. */
+export interface FixedDealProblem {
+  /** True for the hidden side, false for everyone else (the open side and the solo role share seats). */
+  hidden: boolean;
+  /** How many fixed roles asked for a seat on that side. */
+  asked: number;
+  /** How many seats that side has at this game size. */
+  seats: number;
+}
+
+/** When a fixed role is not in the deck, the card it replaces: the plainest one on the same side first. */
+const GIVE_UP_ORDER: Record<'hidden' | 'open', Role[]> = {
+  hidden: ['spy', 'blackmailer'],
+  open: ['employee', 'seeker', 'it', 'hr', 'auditor'],
+};
+
+/** The deck a preset deals, one card per player. */
+export function deckOf(preset: Preset): Role[] {
+  const deck: Role[] = [];
+  for (const role of ALL_ROLES) for (let i = 0; i < (preset[role] ?? 0); i++) deck.push(role);
+  return deck;
+}
+
+/**
+ * Takes the fixed roles of a playtest out of a deck and returns the cards left for everyone else.
+ * The size of the hidden side never changes, so the game stays one the preset could have dealt:
+ * a fixed role the deck holds uses that card, and one it does not hold replaces a card of the same
+ * side (the hidden side, or everyone else), plainest first. Fails when one side is asked for more
+ * seats than it has. Design: design/playtest-roles.md.
+ */
+export function dealAround(deck: readonly Role[], fixed: readonly Role[]): Result<Role[]> & { problem?: FixedDealProblem } {
+  const rest = [...deck];
+  const sideOf = (r: Role): 'hidden' | 'open' => (ROLE_FACTION[r] === 'spies' ? 'hidden' : 'open');
+  for (const side of ['hidden', 'open'] as const) {
+    const asked = fixed.filter((r) => sideOf(r) === side).length;
+    const seats = deck.filter((r) => sideOf(r) === side).length;
+    if (asked > seats) return { ok: false, error: `Fixed roles ask for ${asked} ${side}-side seats; this game size has ${seats}`, problem: { hidden: side === 'hidden', asked, seats } };
+  }
+  const unmatched: Role[] = [];
+  for (const r of fixed) {
+    const i = rest.indexOf(r);
+    if (i >= 0) rest.splice(i, 1);
+    else unmatched.push(r);
+  }
+  for (const r of unmatched) {
+    const give = GIVE_UP_ORDER[sideOf(r)].find((c) => rest.includes(c))!;
+    rest.splice(rest.indexOf(give), 1);
+  }
+  return { ok: true, value: rest };
 }
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -90,7 +146,7 @@ export function livingSpies(s: GameState): Player[] {
   return s.players.filter((p) => p.alive && isSpy(p));
 }
 
-/** Creates a game with roles dealt at random. Night 1 starts immediately. */
+/** Creates a game with roles dealt at random (except any `opts.fixed` playtest roles). Night 1 starts immediately. */
 export function createGame(roster: { id: string; name: string }[], opts: NewGameOptions): GameState {
   const n = roster.length;
   const { balance } = opts;
@@ -99,8 +155,7 @@ export function createGame(roster: { id: string; name: string }[], opts: NewGame
   }
   const preset = opts.preset ?? balance.presets[String(n)];
   if (!preset) throw new Error(`No preset for ${n} players`);
-  const deck: Role[] = [];
-  for (const role of ALL_ROLES) for (let i = 0; i < (preset[role] ?? 0); i++) deck.push(role);
+  const deck = deckOf(preset);
   if (deck.length !== n) throw new Error(`Preset for ${n} players deals ${deck.length} roles`);
 
   const settings: Settings = {
@@ -131,11 +186,16 @@ export function createGame(roster: { id: string; name: string }[], opts: NewGame
     seekerWinners: [],
     spyLeadIndex: 0,
   };
-  const roles = shuffle(s, deck);
-  s.players = roster.map((r, i) => ({
+  // Playtest: players with a fixed role get it, and the rest of the deck is shuffled over everyone else.
+  const fixed = roster.map((r) => opts.fixed?.[r.id]).filter((r): r is Role => !!r && ALL_ROLES.includes(r));
+  const around = dealAround(deck, fixed);
+  if (!around.ok) throw new Error(around.error);
+  const roles = shuffle(s, around.value);
+  let next = 0;
+  s.players = roster.map((r) => ({
     id: r.id,
     name: r.name,
-    role: roles[i],
+    role: opts.fixed?.[r.id] && ALL_ROLES.includes(opts.fixed[r.id]) ? opts.fixed[r.id] : roles[next++],
     alive: true,
     sworn: null,
     severanceVoteUsed: false,
