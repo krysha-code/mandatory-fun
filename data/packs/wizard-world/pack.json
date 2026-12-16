@@ -30,6 +30,7 @@
   },
   "art": {
     "title": "splash-title",
+    "titleFocus": "50% 16%",
     "lobby": "bg-lobby",
     "night": ["bg-night-lane", "bg-night-bog", "bg-night-rooftops"],
     "morning": ["bg-morning-square", "bg-morning-market", "bg-morning-pond"],
