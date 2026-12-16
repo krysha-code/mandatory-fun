@@ -4,7 +4,7 @@
   "name": "Wizard World",
   "tagline": "One village. One Coven. Far too many toads.",
   "loading": "Stirring the cauldron...",
-  "voice": { "voiceId": "htZQqY7WtacRNV7s62Iy", "model": "eleven_v4", "stability": 0.4, "similarity": 0.8 },
+  "voice": { "voiceId": "fGIZlgPQ75MMlvQ6WxgY", "model": "eleven_v4", "stability": 0.4, "similarity": 0.8 },
   "music": { "lobby": "music-lobby", "night": "music-night", "day": "music-moot", "spiesWin": "music-coven-win", "employeesWin": "music-village-win" },
   "theme": {
     "--ink": "#efe9ff", "--muted": "#a99fc9", "--bg": "#0d0a1c", "--panel": "#1a1533", "--panel2": "#272048",

@@ -194,7 +194,7 @@ Added Dec 15, 2026 (Kris asked for a wizard pack; tone: the funny one).
   Pippa Puddlejump, Sir Clanksalot, Dame Thistle, Twang the Bard, Constable Crumb, Moss the Troll,
   Baron von Gloom. Each character's "death" picture is that character as a toad.
 - **Art:** the same thick-outline cel-shaded cartoon style, in indigo, violet, candle gold and potion green.
-- **Narrator:** ElevenLabs library voice "Daniel - The Gruff Old British Wizard" (`htZQqY7WtacRNV7s62Iy`),
+- **Narrator:** ElevenLabs library voice "Gerald - Exciting Older Character" (`fGIZlgPQ75MMlvQ6WxgY`), chosen by Kris on Dec 16, 2026 from eight auditions (the first narrator, "Daniel", was replaced),
   model `eleven_v4`.
 - **Music:** five original instrumentals from ElevenLabs Music, played as a medieval village band that
   believes it is a symphony orchestra: lobby march, night suspense, the Moot jig, two short win themes.
