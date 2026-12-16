@@ -2,9 +2,9 @@
  * Projections of the game state. The TV gets the public view; each phone gets its own player view.
  * Nothing secret may leave the server except through playerView for that player.
  */
-import { discussionSeconds, factionOf, getPlayer, isSpy, livingSpies, nightComplete, nightTasks } from './game.ts';
+import { decideSpyAction, discussionSeconds, factionOf, getPlayer, isSpy, livingSpies, nightComplete, nightTasks, spyTeamLocked } from './game.ts';
 import { fill } from './text.ts';
-import type { Ballot, Faction, GameState, Intent, Phase, PrivateNote, Role, VoteResult, Winner } from './types.ts';
+import type { Ballot, Faction, GameState, Intent, Phase, PrivateNote, Role, SpyAction, VoteResult, Winner } from './types.ts';
 
 export interface PublicPlayer {
   id: string;
@@ -44,8 +44,12 @@ export interface PlayerView {
   teammates: { id: string; name: string; alive: boolean }[];
   notes: PrivateNote[];
   tasks: Intent['type'][];
-  /** Live Spy team ballots, so Spies can converge without chat. */
-  spyBallots: { voter: string; action: string; target: string | null }[] | null;
+  /** Live Spy team picks, open and locked, so Spies can converge without chat. */
+  spyBallots: { voter: string; action: SpyAction; target: string | null; locked: boolean }[] | null;
+  /** What the team does if nothing changes (plurality, Spy Lead breaks ties); null until someone has picked. */
+  spyStanding: { action: SpyAction; target: string | null } | null;
+  /** True once every living Spy has locked in: `spyStanding` is then tonight's decision. */
+  spyDecided: boolean;
   spyLead: string | null;
   myBallot: string | null | undefined;
   canVote: boolean;
@@ -138,8 +142,10 @@ export function playerView(s: GameState, id: string): PlayerView | null {
     tasks: nightTasks(s, p.id),
     spyBallots:
       spy && s.phase === 'night'
-        ? Object.entries(s.night.spy).map(([voter, b]) => ({ voter, action: b.action, target: b.target }))
+        ? Object.entries(s.night.spy).map(([voter, b]) => ({ voter, action: b.action, target: b.target, locked: !!b.locked }))
         : null,
+    spyStanding: spy && s.phase === 'night' ? decideSpyAction(s) : null,
+    spyDecided: spy && spyTeamLocked(s),
     spyLead: spy && spies.length ? spies[s.spyLeadIndex % spies.length].id : null,
     myBallot: s.ballots[p.id] ? s.ballots[p.id].target : undefined,
     canVote: (s.phase === 'vote' || s.phase === 'tiebreak') && (p.alive || !p.severanceVoteUsed),

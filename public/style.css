@@ -534,3 +534,12 @@ body[data-pack="yakuza"] .intro-cast .c { background: rgba(21,18,42,.92); border
 .tv .pack:not(.picked) i { display: none; }
 .tv .pack.picked i { top: auto; bottom: .5em; right: .6em; }
 .tv .pack b { line-height: 1.1; }
+
+/* Hidden team night panel: every teammate's pick, open or locked, and the lock-in button. */
+.phone .teampicks { list-style: none; padding: 0; margin: .4em 0 .8em; display: grid; gap: .35em; }
+.phone .teampicks li { background: var(--panel2); border-radius: 10px; padding: .5em .7em; }
+.phone .teampicks .tag { font-size: .75em; padding: .1em .5em; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.phone .teampicks .tag.locked { border-color: var(--amber); color: var(--amber); }
+.phone button.lock { width: 100%; margin-top: .4em; font-size: 1.05em; }
+.phone .teampicks ~ .actions { margin-top: 1em; }
+.phone .decided { margin: 1em 0 .3em; }

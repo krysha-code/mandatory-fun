@@ -170,10 +170,10 @@ export function nightTasks(s: GameState, id: string): Intent['type'][] {
   const todo: Intent['type'][] = [];
   switch (p.role) {
     case 'spy':
-      if (!n.spy[id]) todo.push('spy');
+      if (!n.spy[id]?.locked) todo.push('spy');
       break;
     case 'blackmailer':
-      if (!n.spy[id]) todo.push('spy');
+      if (!n.spy[id]?.locked) todo.push('spy');
       if (!n.silence[id]) todo.push('silence');
       break;
     case 'auditor':
@@ -248,8 +248,11 @@ export function submit(s: GameState, playerId: string, intent: Intent): Result {
   switch (intent.type) {
     case 'spy': {
       if (!isSpy(p)) return fail('Only Spies vote on the Spy action');
+      // Picks stay open, and visible to the team, until every living teammate has locked in.
+      if (spyTeamLocked(s)) return fail('Your team has already locked in for tonight');
+      const locked = !intent.tentative;
       if (intent.action === 'outage') {
-        s.night.spy[p.id] = { action: 'outage', target: null };
+        s.night.spy[p.id] = { action: 'outage', target: null, locked };
         return ok(undefined);
       }
       if (intent.action === 'offboard' && s.day === 1 && s.settings.rules.noOffboardOnNightOne) {
@@ -258,7 +261,7 @@ export function submit(s: GameState, playerId: string, intent: Intent): Result {
       const bad = needLivingTarget(false);
       if (bad) return bad;
       if (intent.action === 'offboard' && isSpy(target!)) return fail('You cannot Offboard a fellow Spy');
-      s.night.spy[p.id] = { action: intent.action, target: target!.id };
+      s.night.spy[p.id] = { action: intent.action, target: target!.id, locked };
       return ok(undefined);
     }
     case 'silence': {
@@ -319,7 +322,16 @@ export function submit(s: GameState, playerId: string, intent: Intent): Result {
   return fail('Unknown action');
 }
 
-/** The Spy team's decision: plurality, ties broken by the rotating Spy Lead. */
+/** True once every living Spy has locked in a pick tonight: from then on the team action cannot change. */
+export function spyTeamLocked(s: GameState): boolean {
+  const spies = livingSpies(s);
+  return s.phase === 'night' && spies.length > 0 && spies.every((p) => s.night.spy[p.id]?.locked);
+}
+
+/**
+ * The Spy team's decision: plurality, ties broken by the rotating Spy Lead. Counts open picks too, so
+ * during the night it is "what happens if nothing changes" and at the end of the night it is the result.
+ */
 export function decideSpyAction(s: GameState): SpyBallot | null {
   const spies = livingSpies(s);
   const ballots = spies.map((p) => s.night.spy[p.id]).filter((b): b is SpyBallot => !!b);
@@ -370,7 +382,10 @@ function resolveNight(s: GameState): void {
   let offboardTarget: string | null = null;
   let outage = false;
   if (decision) {
-    log(s, fill(decision.target ? s.text.logSpyChoice : s.text.logSpyChoiceNoTarget, { action: s.text.actions[decision.action], target: nm(decision.target) }), true);
+    const choice = fill(decision.target ? s.text.logSpyChoice : s.text.logSpyChoiceNoTarget, { action: s.text.actions[decision.action], target: nm(decision.target) });
+    log(s, choice, true);
+    // The whole hidden team is told what the team did, including a teammate who was outvoted.
+    for (const sp of livingSpies(s)) addNote(s, sp.id, 'spy', choice);
     if (decision.action === 'frame' && decision.target) s.framedTonight.push(decision.target);
     if (decision.action === 'outage') outage = true;
     if (decision.action === 'offboard') offboardTarget = decision.target;
@@ -651,11 +666,17 @@ export function autofillNight(s: GameState, onlyIds?: Set<string>): void {
       switch (task) {
         case 'spy': {
           // A Spy who timed out goes along with whatever a teammate picked, else Frames.
+          // An open pick that was never locked in stands as it is.
+          const own = s.night.spy[p.id];
+          if (own) {
+            own.locked = true;
+            break;
+          }
           const mate = livingSpies(s).map((m) => s.night.spy[m.id]).find(Boolean);
-          if (mate) s.night.spy[p.id] = { ...mate };
+          if (mate) s.night.spy[p.id] = { ...mate, locked: true };
           else {
             const t = pick(s, nonSpies);
-            if (t) s.night.spy[p.id] = { action: 'frame', target: t.id };
+            if (t) s.night.spy[p.id] = { action: 'frame', target: t.id, locked: true };
           }
           break;
         }
