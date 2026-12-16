@@ -111,7 +111,10 @@ export interface Pack {
   botNames: string[];
   art: { title: string; lobby: string; night: string | string[]; morning: string | string[]; day: string | string[]; votedOut: string | string[]; deaths: string[]; spiesWin: string; employeesWin: string;
     /** Cast members (portrait names) who have their own death scene, `death-<name>`. Others get one of `deaths`. */
-    characterDeaths?: string[] };
+    characterDeaths?: string[];
+    /** Which part of the title art the wide TV lobby banner shows, as a CSS object-position ("50% 14%").
+     *  The banner is a thin strip of a 3:2 picture, so each pack aims it at its own faces. */
+    titleFocus?: string };
   ui: Record<string, string>;
   roles: Record<Role, RoleInfo>;
   narr: Narration;

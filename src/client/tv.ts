@@ -258,7 +258,7 @@ function hostBar(): string {
 function lobby(): string {
   return `${header()}
   <div class="stage">
-    <div class="panel hero"><img class="keyart" src="${artUrl(pack!.art.title)}" alt="" onerror="this.remove()"><h2>${esc(ui('lobbyTitle'))}</h2>
+    <div class="panel hero"><img class="keyart" src="${artUrl(pack!.art.title)}" alt=""${pack!.art.titleFocus ? ` style="object-position:${esc(pack!.art.titleFocus)}"` : ''} onerror="this.remove()"><h2>${esc(ui('lobbyTitle'))}</h2>
       <p class="narr">${esc(nl('intro').text)}</p>
       ${packPicker()}
       <div class="joinrow"><div class="qr">${joinQr()}</div>

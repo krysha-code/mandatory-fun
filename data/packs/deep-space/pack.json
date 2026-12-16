@@ -32,6 +32,7 @@
   },
   "art": {
     "title": "splash-title",
+    "titleFocus": "50% 14%",
     "lobby": "bg-lobby",
     "night": ["bg-night-corridor", "bg-night-engine", "bg-night-observation"],
     "morning": ["bg-morning-mess", "bg-morning-bridge", "bg-morning-cabins"],

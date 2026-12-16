@@ -97,6 +97,13 @@ test('every cast member named in characterDeaths has a death scene on disk', () 
   }
 });
 
+test('a pack that aims its lobby banner gives a plain "x% y%" focus point', () => {
+  for (const id of ids) {
+    const focus = read(`data/packs/${id}/pack.json`).art.titleFocus;
+    if (focus !== undefined) assert.match(focus, /^\d{1,3}% \d{1,3}%$/, `${id}: art.titleFocus`);
+  }
+});
+
 test('narrator variants are shuffled per game and do not repeat until a list is used up', async () => {
   const { variant } = await import('../src/client/common.ts');
   const LEN = 8;
