@@ -528,3 +528,9 @@ body[data-pack="yakuza"] .intro-head .t, body[data-pack="yakuza"] .intro-logo .m
 body[data-pack="yakuza"] .intro-logo .pk { color: var(--blue); text-shadow: 0 0 20px rgba(57,211,230,.7); }
 body[data-pack="yakuza"] .intro-shot { filter: contrast(1.08) saturate(1.05); }
 body[data-pack="yakuza"] .intro-cast .c { background: rgba(21,18,42,.92); border-color: rgba(255,79,163,.6); border-radius: 4px; --tilt: 0deg; }
+
+/* Five packs in the picker: only the pack being played carries a badge, tucked under the text, so no
+   badge sits on top of a pack's name. (UAT, Dec 15) */
+.tv .pack:not(.picked) i { display: none; }
+.tv .pack.picked i { top: auto; bottom: .5em; right: .6em; }
+.tv .pack b { line-height: 1.1; }
