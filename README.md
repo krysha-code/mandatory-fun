@@ -32,6 +32,7 @@ Then:
 - **Remote play:** everyone on a Discord or Zoom call; the host shares the `/tv` tab. Remote phones need the game
   online (hosting comes later), or use test bots for now.
 - **Solo testing:** on the TV screen press "Add test bot" until you have 6, then open `/play` in a few browser tabs.
+- **Free and paid packs:** Mafia Classic and Corporate Hell are free; the other three are the paid expansion (`data/store.json`). On your own computer you are the admin and have everything. To see what a new player sees, press **Admin: full access** in the lobby to switch to the free player view; press it again to switch back. To try unlocking with a code: `CODE_SECRET=test npm run dev`, then in another Terminal `CODE_SECRET=test npm run codes`. Rules and launch settings: `design/store.md`.
 - **Choosing roles for a playtest:** with the TV screen open, open `http://localhost:3000/admin` in the same browser (the playtest desk). Pick a role for any player or bot; everyone left on Random is dealt as usual. The TV shows a small "Playtest" mark while any role is fixed. Rules: `design/playtest-roles.md`.
 
 ## Playtest night
@@ -62,6 +63,7 @@ What was tested before the first group playtest, and how: [production/qa/playtes
 | `npm test` | Rules engine tests plus a full networked game |
 | `npm run sim -- 3000` | Balance simulator: Spy win rate per player count (target 40 to 55%) |
 | `npm run typecheck` | TypeScript check |
+| `CODE_SECRET=... npm run codes -- --count 20` | Prints unlock codes for the paid expansion (`design/store.md`) |
 | `npm run voice -- --pack <id>` | Re-records a pack's narrator lines (needs `ELEVENLABS_API_KEY`) |
 | `npm run art -- --pack <id>` | Redraws a pack's missing art (needs `OPENAI_API_KEY`), then `python3 tools/optimize-art.py <id>` |
 | `npm run music -- --pack <id>` | Generates a pack's missing music tracks (needs `ELEVENLABS_API_KEY`) |

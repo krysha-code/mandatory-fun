@@ -32,6 +32,12 @@ export interface ServerState {
   playtest?: { set: number; thisGame: boolean };
   /** Sent to a playtest desk (/admin) only: the fixed roles, why they cannot be dealt (if so), the running game's roles, and this game size's deck. */
   desk?: { fixed: Record<string, Role>; problem: string | null; dealt: Record<string, Role> | null; preset: Record<Role, number> | null };
+  /**
+   * Sent to host screens only (design/store.md): whether this host is the game admin, whether the admin
+   * is looking at the free player's view, the expansions unlocked by code, the pack ids this room may not
+   * play, and whether unlock codes are switched on.
+   */
+  store?: { admin: boolean; freeView: boolean; owned: string[]; locked: string[]; codes: boolean };
   game: PublicView | null;
   /** Once a game has ended: the survey answers the TV shows in the credits. Design: design/credits.md. */
   credits?: CreditsCue | null;
@@ -142,6 +148,66 @@ export function loadPack(id: string): Promise<Pack> {
 export async function loadPackList(): Promise<{ defaultId: string; packs: Pack[] }> {
   const index = (await json('/data/packs/index.json')) as { default: string; packs: string[] };
   return { defaultId: index.default, packs: await Promise.all(index.packs.map(loadPack)) };
+}
+
+/** A paid set of packs, as data/store.json lists it. Design: design/store.md. */
+export interface Expansion {
+  id: string;
+  name: string;
+  price: string;
+  blurb: string;
+  packs: string[];
+}
+
+/** What is sold, and where: data/store.json. */
+export async function loadStore(): Promise<{ buyUrl: string; expansions: Expansion[] }> {
+  try {
+    const s = await json('/data/store.json');
+    return { buyUrl: String(s.buyUrl ?? ''), expansions: s.expansions ?? [] };
+  } catch {
+    return { buyUrl: '', expansions: [] };
+  }
+}
+
+const ADMIN_KEY = 'mf-admin';
+const CODES_KEY = 'mf-codes';
+
+/**
+ * The owner's admin key, remembered by this browser. It arrives once on the address (`?admin=...`) and is
+ * taken off it straight away, so it is not left on screen or in a shared link.
+ */
+export function adminKey(): string | undefined {
+  try {
+    const q = new URLSearchParams(location.search);
+    const given = q.get('admin');
+    if (given !== null) {
+      if (given) localStorage.setItem(ADMIN_KEY, given);
+      else localStorage.removeItem(ADMIN_KEY);
+      q.delete('admin');
+      history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : ''));
+    }
+    return localStorage.getItem(ADMIN_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The unlock codes this browser has redeemed, so the expansion is still there next time. */
+export function savedCodes(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CODES_KEY) ?? '[]');
+    return Array.isArray(v) ? v.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCode(code: string): void {
+  try {
+    localStorage.setItem(CODES_KEY, JSON.stringify([...new Set([...savedCodes(), code])].slice(-10)));
+  } catch {
+    /* Private browsing: the code works until this tab closes. */
+  }
 }
 
 let current: Pack | null = null;

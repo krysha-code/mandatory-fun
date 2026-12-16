@@ -48,7 +48,9 @@ engine roles.
 - Screens: `src/client/admin.ts`, `public/admin.html`; the TV mark is `playtestMark` in `src/client/tv.ts`.
 - Tests: `tests/playtest-roles.test.ts`. Evidence: `production/qa/evidence/2026-12-16-playtest-roles/`.
 
-## Before public hosting
+## Who can use it
 
-Any host can open the desk for their own room. The TV mark keeps that honest among friends; if hosted
-games should not have it at all, gate the `/admin` route and the two messages behind a server setting.
+Only the game admin (decided Dec 16, 2026 with the paid expansion, `design/store.md`): on your own
+computer that is the browser on the same machine; on a hosted copy it is the browser that opened
+`/tv?admin=<ADMIN_KEY>`. The desk's phone QR works for an admin's room without the key. Players
+hosting their own rooms on a hosted copy are refused the desk and its two messages.

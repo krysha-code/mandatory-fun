@@ -18,10 +18,10 @@ process.on('exit', () => {
   for (const p of running) p.kill('SIGKILL');
 });
 
-/** Resolves once the server says it is running; rejects (rather than hanging) if it exits or stays silent. */
-export function startServer(cwd: string = process.cwd(), startMs = 20_000): Promise<TestServer> {
+/** `env` adds server settings (ADMIN_KEY, CODE_SECRET). Resolves once the server says it is running; rejects (rather than hanging) if it exits or stays silent. */
+export function startServer(cwd: string = process.cwd(), startMs = 20_000, env: Record<string, string> = {}): Promise<TestServer> {
   return new Promise((resolve, reject) => {
-    const srv = spawn(process.execPath, ['--import', 'tsx', 'src/server/main.ts'], { cwd, env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const srv = spawn(process.execPath, ['--import', 'tsx', 'src/server/main.ts'], { cwd, env: { ...process.env, ...env, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
     running.add(srv);
     let out = '';
     let err = '';

@@ -1,6 +1,6 @@
 /** TV / host screen. Shows only public information. Share this tab on a call for remote play. */
 import qrcode from 'qrcode-generator';
-import { applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, factionLabel, fmt, fullName, hash, nameTag, loadPack, loadPackList, secondsLeft, setCast, ui, uiHtml, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
+import { adminKey, applyPack, artUrl, avatar, characterOf, clean, connect, esc, faceOf, factionLabel, fmt, fullName, hash, nameTag, loadPack, loadPackList, loadStore, saveCode, savedCodes, secondsLeft, setCast, ui, uiHtml, variant, type Expansion, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
 import { closeIntro, introOpen, openIntro } from './intro.ts';
@@ -15,6 +15,12 @@ let skew = 0;
 let lanJoinUrl: string | null = null;
 let pack: Pack | null = null;
 let packs: Pack[] = [];
+/** What is sold and where (data/store.json). Design: design/store.md. */
+let shop: { buyUrl: string; expansions: Expansion[] } = { buyUrl: '', expansions: [] };
+/** The expansion whose "unlock" window is open, if any. */
+let shopOpen: string | null = null;
+let shopNote = '';
+const boss = adminKey();
 let roles: Record<Role, RoleInfo>;
 let narr: Narration;
 let err = '';
@@ -46,7 +52,7 @@ let endArmed = false;
 let endTimer: ReturnType<typeof setTimeout> | null = null;
 
 const send = connect(
-  (s) => s({ t: 'host', code: saved?.code, hostToken: saved?.hostToken, recent: heardSoFar() }),
+  (s) => s({ t: 'host', code: saved?.code, hostToken: saved?.hostToken, recent: heardSoFar(), adminKey: boss, codes: savedCodes() }),
   (m) => {
     if (m.t === 'hosted') {
       saved = { code: m.code, hostToken: m.hostToken };
@@ -62,6 +68,8 @@ const send = connect(
     }
     if (m.t === 'state') {
       st = m;
+      // The unlock window closes itself once its expansion is unlocked or a game starts.
+      if (shopOpen && (m.game || !shop.expansions.find((x) => x.id === shopOpen)?.packs.some((id) => m.store?.locked.includes(id)))) shopWindow();
       setCast(m.lobby);
       noteHeard();
       skew = m.serverNow - Date.now();
@@ -75,6 +83,14 @@ const send = connect(
     if (m.t === 'error') {
       err = m.message;
       render();
+    }
+    if (m.t === 'redeemed') {
+      if (m.expansion) {
+        saveCode(m.code);
+        shopNote = '';
+        shopOpen = null;
+      } else shopNote = m.error ?? 'That code did not work.';
+      shopWindow();
     }
   },
   (up) => {
@@ -249,6 +265,8 @@ function hostBar(): string {
       <option value="none" ${st!.reveal === 'none' ? 'selected' : ''}>nothing</option></select></label>`);
   }
   if (!g) {
+    // The owner's switch between everything and what a new player gets. Nobody else is sent `admin`.
+    if (st!.store?.admin) parts.push(`<button class="ghost" data-do="freeView" title="Admin only: players never see this button">${st!.store.freeView ? 'Admin: free player view' : 'Admin: full access'}</button>`);
     parts.push(`<button class="ghost" data-do="bots">Add test bot</button>`);
     parts.push(`<button class="primary" data-do="start" ${st!.lobby.length < st!.minPlayers ? 'disabled' : ''}>Start game (${st!.lobby.length}/${st!.minPlayers}+)</button>`);
   } else if (g.phase === 'ended') {
@@ -282,15 +300,83 @@ function lobby(): string {
   </div>${hostBar()}`;
 }
 
-/** Lobby control: which story tonight's game tells. Same rules in every pack. */
+/** The expansion a pack is sold in, when this room has not unlocked it. */
+function lockedIn(id: string): Expansion | undefined {
+  if (!st?.store?.locked.includes(id)) return undefined;
+  return shop.expansions.find((x) => x.packs.includes(id));
+}
+
+/**
+ * Lobby control: which story tonight's game tells. Same rules in every pack. Every pack is shown;
+ * one this host has not unlocked wears a padlock and its price, and opens the unlock window.
+ */
 function packPicker(): string {
   if (packs.length < 2) return '';
   return `<div class="packs">${packs
-    .map(
-      (p) => `<button class="pack ${p.id === pack!.id ? 'picked' : ''}" data-pack="${esc(p.id)}" style="background-image:linear-gradient(90deg, rgba(0,0,0,.82) 35%, rgba(0,0,0,.35)), url(${artUrl(p.art.title, p)})">
-        <b>${esc(p.name)}</b><span>${esc(p.tagline)}</span>${p.id === pack!.id ? '<i>Playing</i>' : '<i>Switch</i>'}</button>`,
-    )
+    .map((p) => {
+      const x = lockedIn(p.id);
+      const badge = x ? `<em class="lock">${PADLOCK} Expansion · ${esc(x.price)}</em>` : p.id === pack!.id ? '<i>Playing</i>' : '<i>Switch</i>';
+      return `<button class="pack ${p.id === pack!.id ? 'picked' : ''} ${x ? 'locked' : ''}" data-pack="${esc(p.id)}" ${x ? `data-locked="${esc(x.id)}" title="Part of the ${esc(x.name)}"` : ''} style="background-image:linear-gradient(90deg, rgba(0,0,0,.82) 35%, rgba(0,0,0,.35)), url(${artUrl(p.art.title, p)})">
+        <b>${esc(p.name)}</b><span>${esc(p.tagline)}</span>${badge}</button>`;
+    })
     .join('')}</div>`;
+}
+
+const PADLOCK = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="currentColor" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zm-8 0V7a3 3 0 0 1 6 0v2z"/></svg>';
+
+/**
+ * The unlock window: what the expansion holds, where to buy it, and the box for the code. It lives
+ * outside the page that is redrawn on every server message, so a half-typed code is never wiped.
+ */
+function shopWindow(): void {
+  document.getElementById('shop')?.remove();
+  const x = shop.expansions.find((e) => e.id === shopOpen);
+  // Closed, bought meanwhile, or a game has started.
+  if (!x || !st || st.game || !x.packs.some((id) => st!.store?.locked.includes(id))) {
+    shopOpen = null;
+    return;
+  }
+  const el = document.createElement('div');
+  el.id = 'shop';
+  el.className = 'shop';
+  const tiles = x.packs
+    .map((id) => packs.find((p) => p.id === id))
+    .filter((p): p is Pack => !!p)
+    .map((p) => `<div class="shop-pack" style="background-image:linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(0,0,0,.88)), url(${artUrl(p.art.title, p)})"><b>${esc(p.name)}</b><span>${esc(p.tagline)}</span></div>`)
+    .join('');
+  let buy = '<p class="muted">On sale soon. Already have an unlock code? Enter it below.</p>';
+  if (shop.buyUrl) {
+    const qr = qrcode(0, 'M');
+    qr.addData(shop.buyUrl);
+    qr.make();
+    buy = `<div class="shop-buy"><div class="qr">${qr.createSvgTag({ cellSize: 3, margin: 2, scalable: true })}</div>
+      <p><b>Scan to buy on your phone</b>, or open<br><b>${esc(shop.buyUrl.replace(/^https?:\/\//, ''))}</b><br><span class="muted">Your unlock code arrives by email. Type it in below.</span></p></div>`;
+  }
+  const form = st.store?.codes
+    ? `<form class="shop-code"><input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MF-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Unlock code"><button class="primary" type="submit">Unlock</button></form>`
+    : '';
+  el.innerHTML = `<div class="shop-card panel" role="dialog" aria-label="${esc(x.name)}">
+    <button class="shop-close ghost" data-close aria-label="Close">✕</button>
+    <div class="kicker">EXPANSION</div>
+    <h2>${esc(x.name)} <span class="price">${esc(x.price)}</span></h2>
+    <p class="narr">${esc(x.blurb)}</p>
+    <div class="shop-packs">${tiles}</div>
+    ${buy}
+    ${form}
+    ${shopNote ? `<p class="tag nda">${esc(shopNote)}</p>` : ''}
+  </div>`;
+  el.onclick = (e) => {
+    if (e.target === el || (e.target as HTMLElement).closest('[data-close]')) ((shopOpen = null), (shopNote = ''), shopWindow());
+  };
+  const f = el.querySelector<HTMLFormElement>('form');
+  if (f)
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const code = String(new FormData(f).get('code') ?? '').trim();
+      if (code) send({ t: 'redeem', code });
+    };
+  document.body.appendChild(el);
+  el.querySelector<HTMLInputElement>('input')?.focus();
 }
 
 /** Sentence saying what an eliminated player was, per the room's reveal setting. */
@@ -518,6 +604,7 @@ function render(): void {
       else if (what === 'credits') (hush(), closeCinematic(), void rollCredits(st!.game!));
       else if (what === 'bots') send({ t: 'bots', count: 1 });
       else if (what === 'mute') (setMuted(!isMuted()), render());
+      else if (what === 'freeView') send({ t: 'freeView', on: !st!.store?.freeView });
       else send({ t: what });
     };
   });
@@ -525,6 +612,12 @@ function render(): void {
   app.querySelectorAll<HTMLButtonElement>('[data-pack]').forEach((b) => {
     b.onclick = () => {
       unlockAudio();
+      if (b.dataset.locked) {
+        shopOpen = b.dataset.locked;
+        shopNote = '';
+        shopWindow();
+        return;
+      }
       if (b.dataset.pack === pack!.id) return;
       announce = true;
       send({ t: 'pack', pack: b.dataset.pack });
@@ -538,6 +631,10 @@ function render(): void {
 
 loadPackList().then((list) => {
   packs = list.packs;
+  render();
+});
+loadStore().then((s) => {
+  shop = s;
   render();
 });
 

@@ -5,7 +5,7 @@
  * Design: design/playtest-roles.md.
  */
 import qrcode from 'qrcode-generator';
-import { applyPack, avatar, connect, esc, loadPack, nameTag, setCast, type Pack, type ServerState } from './common.ts';
+import { adminKey, applyPack, avatar, connect, esc, loadPack, nameTag, setCast, type Pack, type ServerState } from './common.ts';
 import { ALL_ROLES, ROLE_FACTION, type Faction, type Role } from '../engine/types.ts';
 
 const app = document.getElementById('app')!;
@@ -39,9 +39,10 @@ function roomKey(): { code: string; hostToken: string } | null {
   }
 }
 const key = roomKey();
+const boss = adminKey();
 
 const send = connect(
-  (s) => s({ t: 'host', desk: true, code: key?.code, hostToken: key?.hostToken }),
+  (s) => s({ t: 'host', desk: true, code: key?.code, hostToken: key?.hostToken, adminKey: boss }),
   (m) => {
     if (m.t === 'hosted') {
       phoneUrl = m.lanJoinUrl ? `${String(m.lanJoinUrl).replace(/\/play$/, '/admin')}?code=${m.code}&key=${m.hostToken}` : null;
