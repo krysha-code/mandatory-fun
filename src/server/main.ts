@@ -12,6 +12,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import type { BalanceData } from '../engine/game.ts';
 import type { Intent, RevealMode, Role } from '../engine/types.ts';
 import { sanitizeRecent } from './director.ts';
+import { byteRange } from './http.ts';
 import { loadPacks } from './packs.ts';
 import { RoomManager, type Room, type Seat } from './rooms.ts';
 
@@ -35,6 +36,10 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.vtt': 'text/vtt; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
 };
 
@@ -59,8 +64,21 @@ const server = createServer(async (req, res) => {
   }
   try {
     const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
-    res.end(body);
+    const head = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache', 'accept-ranges': 'bytes' };
+    const range = byteRange(req.headers.range, body.length);
+    if (range === 'unsatisfiable') {
+      res.writeHead(416, { 'content-range': `bytes */${body.length}` }).end();
+      return;
+    }
+    if (range) {
+      // A part of the file: iPhones and Safari will not play a video (the front page trailer) without this.
+      const part = body.subarray(range.start, range.end + 1);
+      res.writeHead(206, { ...head, 'content-range': `bytes ${range.start}-${range.end}/${body.length}`, 'content-length': part.length });
+      res.end(req.method === 'HEAD' ? undefined : part);
+      return;
+    }
+    res.writeHead(200, { ...head, 'content-length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
   } catch {
     res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
   }

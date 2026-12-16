@@ -1,0 +1,6 @@
+{
+  "_note": "The trailer slot on the front page (public/index.html). While `video` is empty the page shows 'Trailer coming soon'. To switch the trailer on, put the files in this folder and name them here, for example \"video\": \"/trailer/trailer.mp4\". `poster` (a still shown before play) and `captions` (a .vtt subtitle file) are optional.",
+  "video": "",
+  "poster": "",
+  "captions": ""
+}
