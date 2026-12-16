@@ -8,6 +8,8 @@ import {
   advance,
   autofillNight,
   createGame,
+  dealAround,
+  deckOf,
   discussionSeconds,
   getPlayer,
   isSpy,
@@ -19,7 +21,7 @@ import {
   type BalanceData,
 } from '../engine/game.ts';
 import { pick } from '../engine/rng.ts';
-import { ROLE_FACTION, type GameState, type Intent, type RevealMode } from '../engine/types.ts';
+import { ALL_ROLES, ROLE_FACTION, type GameState, type Intent, type RevealMode, type Role } from '../engine/types.ts';
 import { creditsFor } from '../engine/credits.ts';
 import { createDirector, draw, type Director } from './director.ts';
 import { playerView, publicView } from '../engine/views.ts';
@@ -42,6 +44,15 @@ export interface Room {
   code: string;
   hostToken: string;
   hosts: Set<WebSocket>;
+  /**
+   * Playtest desks: the hosts' own /admin pages. Only they are sent the fixed roles and the dealt roles;
+   * the TV is a shared screen and never gets them. Design: design/playtest-roles.md.
+   */
+  desks: Set<WebSocket>;
+  /** Playtest: seat id -> the role that seat is dealt in every game until it is cleared. Empty = fully random. */
+  fixed: Record<string, Role>;
+  /** True when the current game was dealt with at least one fixed role; the TV marks such a game. */
+  rigged: boolean;
   seats: Seat[];
   reveal: RevealMode;
   /** Theme pack id: which story the room is playing. */
@@ -140,6 +151,9 @@ export class RoomManager {
       code: this.newCode(),
       hostToken: randomBytes(12).toString('hex'),
       hosts: new Set([host]),
+      desks: new Set(),
+      fixed: {},
+      rigged: false,
       seats: [],
       reveal: this.balance.rules.defaultReveal,
       pack: this.packSet.defaultId,
@@ -291,7 +305,50 @@ export class RoomManager {
     if (room.game && room.game.phase !== 'ended' && getPlayer(room.game, id)) return;
     room.seats = room.seats.filter((s) => s.id !== id);
     delete room.scores[id];
+    delete room.fixed[id];
     this.broadcast(room);
+  }
+
+  /**
+   * Playtest desk: fixes the role a seat is dealt from the next game on, or (with `role` null) returns
+   * the seat to the random deal. Allowed at any time; a game already running is not changed.
+   */
+  fixRole(room: Room, id: string, role: Role | null): string | null {
+    if (!room.seats.some((s) => s.id === id)) return 'That player is no longer in the room.';
+    if (role !== null && !ALL_ROLES.includes(role)) return 'No such role.';
+    room.lastActive = Date.now();
+    if (role === null) delete room.fixed[id];
+    else room.fixed[id] = role;
+    this.broadcast(room);
+    return null;
+  }
+
+  /** Playtest desk: every seat goes back to the random deal. */
+  clearFixed(room: Room): void {
+    room.fixed = {};
+    this.broadcast(room);
+  }
+
+  /** The fixed roles of seats still in the room. */
+  private fixedNow(room: Room): Record<string, Role> {
+    const out: Record<string, Role> = {};
+    for (const s of room.seats) if (room.fixed[s.id]) out[s.id] = room.fixed[s.id];
+    return out;
+  }
+
+  /**
+   * Whether the fixed roles can be dealt to the players seated right now, in plain words for the host,
+   * or null when they can (or when there are too few players to tell yet).
+   */
+  fixedProblem(room: Room): string | null {
+    const fixed = Object.values(this.fixedNow(room));
+    const preset = this.balance.presets[String(room.seats.length)];
+    if (!fixed.length || !preset) return null;
+    const r = dealAround(deckOf(preset), fixed);
+    if (r.ok || !r.problem) return null;
+    const f = this.packOf(room).factions;
+    const side = r.problem.hidden ? (f?.spies ?? 'hidden side') : 'other';
+    return `Playtest roles: ${r.problem.asked} players are set to ${side} roles, but a ${room.seats.length}-player game has ${r.problem.seats} ${r.problem.seats === 1 ? 'seat' : 'seats'} for them. Change one on the playtest desk.`;
   }
 
   /** Starts a game from the lobby. This is a fresh run: the replay count goes back to zero. */
@@ -326,10 +383,14 @@ export class RoomManager {
   private deal(room: Room): string | null {
     const n = room.seats.length;
     if (n < this.balance.minPlayers) return `Need at least ${this.balance.minPlayers} players (have ${n}).`;
+    const problem = this.fixedProblem(room);
+    if (problem) return problem;
+    const fixed = this.fixedNow(room);
     room.game = createGame(
       room.seats.map((s) => ({ id: s.id, name: s.name })),
-      { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal, text: this.packOf(room).engineText, rules: this.packOf(room).rules },
+      { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal, text: this.packOf(room).engineText, rules: this.packOf(room).rules, fixed },
     );
+    room.rigged = Object.keys(fixed).length > 0;
     room.gamesPlayed++;
     room.scored = false;
     room.picks = {};
@@ -648,11 +709,21 @@ export class RoomManager {
       replay: { streak: room.streak, max: this.replayCap() },
       minPlayers: this.balance.minPlayers,
       maxPlayers: this.balance.maxPlayers,
+      // Everyone may know that roles were fixed (so nobody can do it on the quiet); only the desk knows which.
+      playtest: { set: Object.keys(this.fixedNow(room)).length, thisGame: !!g && room.rigged },
       game: g ? publicView(g) : null,
       credits: g ? creditsFor(g, this.balance.credits) : null,
     };
     const hostMsg = JSON.stringify({ t: 'state', role: 'host', ...base });
-    for (const h of room.hosts) if (h.readyState === 1) h.send(hostMsg);
+    for (const h of room.hosts) if (h.readyState === 1 && !room.desks.has(h)) h.send(hostMsg);
+    if (room.desks.size) {
+      const dealt: Record<string, Role> = {};
+      if (g) for (const p of g.players) dealt[p.id] = p.role;
+      const size = this.balance.presets[String(room.seats.length)];
+      const desk = { fixed: this.fixedNow(room), problem: this.fixedProblem(room), dealt: g ? dealt : null, preset: size ?? null };
+      const deskMsg = JSON.stringify({ t: 'state', role: 'host', ...base, desk });
+      for (const d of room.desks) if (d.readyState === 1) d.send(deskMsg);
+    }
     for (const seat of room.seats) {
       if (!seat.socket || seat.socket.readyState !== 1) continue;
       seat.socket.send(JSON.stringify({ t: 'state', role: 'player', you: seat.id, ...base, me: g ? playerView(g, seat.id) : null }));

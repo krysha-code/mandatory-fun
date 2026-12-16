@@ -10,7 +10,7 @@ import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { BalanceData } from '../engine/game.ts';
-import type { Intent, RevealMode } from '../engine/types.ts';
+import type { Intent, RevealMode, Role } from '../engine/types.ts';
 import { sanitizeRecent } from './director.ts';
 import { loadPacks } from './packs.ts';
 import { RoomManager, type Room, type Seat } from './rooms.ts';
@@ -38,7 +38,7 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
-const ROUTES: Record<string, string> = { '/': 'public/index.html', '/tv': 'public/tv.html', '/play': 'public/play.html' };
+const ROUTES: Record<string, string> = { '/': 'public/index.html', '/tv': 'public/tv.html', '/play': 'public/play.html', '/admin': 'public/admin.html' };
 
 const server = createServer(async (req, res) => {
   let path: string;
@@ -123,10 +123,14 @@ wss.on('connection', (ws: WebSocket) => {
       if (existing && msg.hostToken === existing.hostToken) {
         room = existing;
         room.hosts.add(ws);
+      } else if (msg.desk) {
+        // A playtest desk only ever attaches to a room that exists; it never opens one.
+        return err('No room found for this desk. Open the TV screen first, then open this page again from the same browser.');
       } else {
         room = rooms.createRoom(ws, sanitizeRecent(msg.recent));
       }
       isHost = true;
+      if (msg.desk) room.desks.add(ws);
       ws.send(JSON.stringify({ t: 'hosted', code: room.code, hostToken: room.hostToken, lanJoinUrl: lanAddress() ? `http://${lanAddress()}:${port()}/play` : null }));
       rooms.broadcast(room);
       return;
@@ -156,6 +160,10 @@ wss.on('connection', (ws: WebSocket) => {
       else if (t === 'reveal' && ['faction', 'role', 'none'].includes(String(msg.reveal))) rooms.setReveal(room, msg.reveal as RevealMode);
       else if (t === 'pack') rooms.setPack(room, String(msg.pack));
       else if (t === 'rematch') rooms.rematch(room);
+      else if (t === 'fixRole') {
+        const e = rooms.fixRole(room, String(msg.id), msg.role == null ? null : (String(msg.role) as Role));
+        if (e) err(e);
+      } else if (t === 'fixClear') rooms.clearFixed(room);
       else if (t === 'again') {
         const e = rooms.playAgain(room);
         if (e) err(e);
@@ -182,7 +190,7 @@ wss.on('connection', (ws: WebSocket) => {
   });
 
   ws.on('close', () => {
-    if (room && isHost) room.hosts.delete(ws);
+    if (room && isHost) (room.hosts.delete(ws), room.desks.delete(ws));
     if (room && seat) rooms.left(room, seat, ws);
   });
 });
@@ -215,6 +223,7 @@ server.listen(PORT, () => {
   const lan = lanAddress();
   console.log(`Mandatory Fun is running.`);
   console.log(`  TV / host screen: http://localhost:${port()}/tv`);
+  console.log(`  Playtest desk (choose who gets which role): http://localhost:${port()}/admin`);
   if (lan) console.log(`  Phones on the same Wi-Fi join at: http://${lan}:${port()}/play`);
   else console.log(`  No Wi-Fi or network connection found: phones will not be able to join.`);
 });

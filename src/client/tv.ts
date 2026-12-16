@@ -173,10 +173,22 @@ function revealSay(role: Role | null | undefined, faction: string | null | undef
 function header(): string {
   const left = secondsLeft(st, skew);
   return `<header>
-    <div class="brand"><span class="mf">MANDATORY FUN</span><span class="ch">${esc(pack!.name.toUpperCase())}</span>${st!.game && gameLabel() ? `<span class="game-no">${esc(gameLabel().toUpperCase())}</span>` : ''}</div>
+    <div class="brand"><span class="mf">MANDATORY FUN</span><span class="ch">${esc(pack!.name.toUpperCase())}</span>${st!.game && gameLabel() ? `<span class="game-no">${esc(gameLabel().toUpperCase())}</span>` : ''}${playtestMark()}</div>
     <div class="code"><span class="muted">Join at ${esc(joinUrl())}</span><b>${esc(st!.code)}</b>
     ${st!.game && st!.game.phase !== 'ended' && left !== null ? `<div class="timer">${fmt(left)}</div>` : ''}</div>
   </header>`;
+}
+
+/**
+ * The playtest mark: shown while any role is fixed from the playtest desk (/admin), in the lobby and in a
+ * game dealt that way, so everyone at the table knows the deal was not fully random. It never says who got what.
+ */
+function playtestMark(): string {
+  const p = st!.playtest;
+  if (!p) return '';
+  const g = st!.game;
+  if (g && g.phase !== 'ended') return p.thisGame ? ' <span class="tag playtest">Playtest deal</span>' : '';
+  return p.set ? ` <span class="tag playtest">Playtest: ${p.set} ${p.set === 1 ? 'role' : 'roles'} fixed</span>` : '';
 }
 
 /** Roster layout class: the grid never needs more than three rows, so it always fits the TV. */

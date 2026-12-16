@@ -12,6 +12,8 @@ export interface Pack {
   id: string;
   name: string;
   botNames: string[];
+  /** The pack's names for the sides: `employees`, `spies`, `neutral`. */
+  factions?: Record<string, string>;
   engineText?: Partial<EngineText>;
   /** The pack's own rule switches, laid over data/balance.json `rules` when a room deals a game. */
   rules?: Partial<RulesConfig>;

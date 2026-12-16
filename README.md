@@ -32,6 +32,7 @@ Then:
 - **Remote play:** everyone on a Discord or Zoom call; the host shares the `/tv` tab. Remote phones need the game
   online (hosting comes later), or use test bots for now.
 - **Solo testing:** on the TV screen press "Add test bot" until you have 6, then open `/play` in a few browser tabs.
+- **Choosing roles for a playtest:** with the TV screen open, open `http://localhost:3000/admin` in the same browser (the playtest desk). Pick a role for any player or bot; everyone left on Random is dealt as usual. The TV shows a small "Playtest" mark while any role is fixed. Rules: `design/playtest-roles.md`.
 
 ## Playtest night
 
