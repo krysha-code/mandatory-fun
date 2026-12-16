@@ -560,6 +560,13 @@ export class RoomManager {
     room.lastActive = Date.now();
     const r = submit(g, seat.id, intent);
     if (!r.ok) return r.error;
+    // Test bots on the hidden team follow a human teammate's pick, open or locked, so one person can try the flow.
+    if (intent.type === 'spy' && g.phase === 'night') {
+      for (const b of room.seats.filter((s) => s.bot)) {
+        const bp = getPlayer(g, b.id);
+        if (bp?.alive && isSpy(bp)) g.night.spy[b.id] = { action: intent.action, target: g.night.spy[seat.id]?.target ?? null, locked: true };
+      }
+    }
     this.broadcast(room);
     this.maybeEarly(room);
     return null;
@@ -583,7 +590,7 @@ export class RoomManager {
             return !!hp && isSpy(hp) && g.night.spy[s.id];
           });
           const copy = humanSpy ? g.night.spy[humanSpy.id] : null;
-          submit(g, p.id, copy ? { type: 'spy', ...copy } : { type: 'spy', action, target: pick(g, nonSpies)?.id ?? null });
+          submit(g, p.id, copy ? { type: 'spy', action: copy.action, target: copy.target } : { type: 'spy', action, target: pick(g, nonSpies)?.id ?? null });
         }
       }
       // Test bots answer the survey for real, so a host trying the game alone still gets credits.

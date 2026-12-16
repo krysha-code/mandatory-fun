@@ -36,6 +36,7 @@
   },
   "art": {
     "title": "splash-title",
+    "titleFocus": "50% 54%",
     "lobby": "bg-lobby",
     "night": ["bg-night-alley", "bg-night-rooftops", "bg-night-bathhouse"],
     "morning": ["bg-morning-street", "bg-morning-shrine", "bg-morning-river"],
