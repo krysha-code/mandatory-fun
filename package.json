@@ -16,6 +16,7 @@
     "voice": "tsx tools/gen-voice.ts",
     "art": "tsx tools/gen-art.ts",
     "music": "tsx tools/gen-music.ts",
+    "codes": "tsx tools/make-codes.ts",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

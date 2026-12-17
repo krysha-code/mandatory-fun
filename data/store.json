@@ -1,0 +1,13 @@
+{
+  "_note": "What is free and what is sold. Every pack not listed in an expansion is free. Design: design/store.md. `price` is display text only; the checkout sets the real price. `buyUrl` is the checkout page (empty until one exists); the TV shows it as a link and a QR code.",
+  "buyUrl": "",
+  "expansions": [
+    {
+      "id": "worlds-1",
+      "name": "Three Worlds Expansion",
+      "price": "$5.99",
+      "blurb": "Three more full worlds, each with its own cast, narrator, soundtrack, stories and powers. One purchase unlocks all three for every game you host. Your guests always play free.",
+      "packs": ["wizard-world", "deep-space", "yakuza"]
+    }
+  ]
+}

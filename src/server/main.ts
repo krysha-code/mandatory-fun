@@ -15,11 +15,23 @@ import { sanitizeRecent } from './director.ts';
 import { byteRange } from './http.ts';
 import { loadPacks } from './packs.ts';
 import { RoomManager, type Room, type Seat } from './rooms.ts';
+import { isAdmin, loadStore } from './store.ts';
 
 // fileURLToPath, not URL.pathname: a folder name with a space ("mandatory-fun-main 2") is "%20" in a URL.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const balance = JSON.parse(readFileSync(join(root, 'data/balance.json'), 'utf8')) as BalanceData;
-const rooms = new RoomManager(balance, loadPacks(root));
+const packSet = loadPacks(root);
+/**
+ * Launch settings (design/store.md). ADMIN_KEY: the owner's key for full access on a hosted copy; without
+ * it only a browser on this same computer is the admin. CODE_SECRET: seals the expansion's unlock codes;
+ * without it no code is accepted.
+ */
+const ADMIN_KEY = process.env.ADMIN_KEY ?? '';
+const CODE_SECRET = process.env.CODE_SECRET ?? '';
+const rooms = new RoomManager(balance, packSet, loadStore(root, packSet), CODE_SECRET);
+/** Wrong unlock codes one screen may send before it has to wait: a code cannot be guessed by trying. */
+const REDEEM_TRIES = 6;
+const REDEEM_WINDOW_MS = 10 * 60_000;
 /** The port asked for; 0 lets the system pick one (the tests do that). `port()` is the one in use. */
 const PORT = Number(process.env.PORT ?? 3000);
 const port = (): number => {
@@ -109,10 +121,12 @@ setInterval(() => {
 }, HEARTBEAT_MS).unref();
 wss.on('error', () => {});
 
-wss.on('connection', (ws: WebSocket) => {
+wss.on('connection', (ws: WebSocket, req) => {
   let room: Room | undefined;
   let seat: Seat | undefined;
   let isHost = false;
+  let misses: number[] = [];
+  const admin = (given: unknown) => isAdmin({ adminKey: ADMIN_KEY, given, remoteAddress: req.socket.remoteAddress, forwarded: !!req.headers['x-forwarded-for'] });
   const err = (message: string) => ws.send(JSON.stringify({ t: 'error', message }));
 
   alive.set(ws, true);
@@ -138,6 +152,9 @@ wss.on('connection', (ws: WebSocket) => {
     if (t === 'host') {
       const code = String(msg.code ?? '').toUpperCase();
       const existing = rooms.rooms.get(code);
+      const boss = admin(msg.adminKey);
+      // The playtest desk belongs to the admin: on a hosted copy, players' hosts do not get one.
+      if (msg.desk && !boss && !(existing && msg.hostToken === existing.hostToken && existing.admin)) return err('The playtest desk is for the game admin. Open the TV screen with your admin link first.');
       if (existing && msg.hostToken === existing.hostToken) {
         room = existing;
         room.hosts.add(ws);
@@ -148,6 +165,8 @@ wss.on('connection', (ws: WebSocket) => {
         room = rooms.createRoom(ws, sanitizeRecent(msg.recent));
       }
       isHost = true;
+      if (boss) room.admin = true;
+      if (Array.isArray(msg.codes)) rooms.restore(room, msg.codes.slice(0, 10).map(String));
       if (msg.desk) room.desks.add(ws);
       ws.send(JSON.stringify({ t: 'hosted', code: room.code, hostToken: room.hostToken, lanJoinUrl: lanAddress() ? `http://${lanAddress()}:${port()}/play` : null }));
       rooms.broadcast(room);
@@ -176,12 +195,27 @@ wss.on('connection', (ws: WebSocket) => {
       else if (t === 'bots') rooms.addBots(room, Math.max(1, Math.min(11, Number(msg.count ?? 1))));
       else if (t === 'remove') rooms.removeSeat(room, String(msg.id));
       else if (t === 'reveal' && ['faction', 'role', 'none'].includes(String(msg.reveal))) rooms.setReveal(room, msg.reveal as RevealMode);
-      else if (t === 'pack') rooms.setPack(room, String(msg.pack));
-      else if (t === 'rematch') rooms.rematch(room);
+      else if (t === 'pack') {
+        const e = rooms.setPack(room, String(msg.pack));
+        if (e) err(e);
+      } else if (t === 'freeView') {
+        const e = rooms.setFreeView(room, !!msg.on);
+        if (e) err(e);
+      } else if (t === 'redeem') {
+        const now = Date.now();
+        misses = misses.filter((at) => now - at < REDEEM_WINDOW_MS);
+        if (misses.length >= REDEEM_TRIES) return ws.send(JSON.stringify({ t: 'redeemed', error: 'Too many tries. Wait ten minutes, then try again.' }));
+        const r = rooms.redeem(room, String(msg.code ?? '').slice(0, 64));
+        if (r.error) misses.push(now);
+        ws.send(JSON.stringify({ t: 'redeemed', ...r, code: r.expansion ? String(msg.code) : undefined }));
+      } else if (t === 'rematch') rooms.rematch(room);
       else if (t === 'fixRole') {
+        if (!room.admin) return err('The playtest desk is for the game admin.');
         const e = rooms.fixRole(room, String(msg.id), msg.role == null ? null : (String(msg.role) as Role));
         if (e) err(e);
-      } else if (t === 'fixClear') rooms.clearFixed(room);
+      } else if (t === 'fixClear') {
+        if (room.admin) rooms.clearFixed(room);
+      }
       else if (t === 'again') {
         const e = rooms.playAgain(room);
         if (e) err(e);
@@ -242,6 +276,8 @@ server.listen(PORT, () => {
   console.log(`Mandatory Fun is running.`);
   console.log(`  TV / host screen: http://localhost:${port()}/tv`);
   console.log(`  Playtest desk (choose who gets which role): http://localhost:${port()}/admin`);
+  console.log(ADMIN_KEY ? `  Admin: open /tv?admin=<your ADMIN_KEY> once in your browser for full access.` : `  Admin: this computer's browser has every pack. Other hosts get the free packs.`);
+  if (!CODE_SECRET) console.log(`  Unlock codes are off (no CODE_SECRET set): the expansion cannot be unlocked with a code yet.`);
   if (lan) console.log(`  Phones on the same Wi-Fi join at: http://${lan}:${port()}/play`);
   else console.log(`  No Wi-Fi or network connection found: phones will not be able to join.`);
 });

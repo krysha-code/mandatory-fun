@@ -26,6 +26,7 @@ import { creditsFor } from '../engine/credits.ts';
 import { createDirector, draw, type Director } from './director.ts';
 import { playerView, publicView } from '../engine/views.ts';
 import type { Pack, PackSet } from './packs.ts';
+import { FREE_STORE, checkCode, expansionOf, lockedPacks, type Store } from './store.ts';
 
 export interface Seat {
   id: string;
@@ -57,6 +58,12 @@ export interface Room {
   reveal: RevealMode;
   /** Theme pack id: which story the room is playing. */
   pack: string;
+  /** True when the host is the game's admin: every pack is open and the playtest desk works. Design: design/store.md. */
+  admin: boolean;
+  /** Admin only: look at the room as a host who has bought nothing, to check what players see. */
+  freeView: boolean;
+  /** Ids of the expansions this room's host has unlocked with a code. */
+  owned: Set<string>;
   game: GameState | null;
   deadline: number | null;
   /** True while the current deadline was pulled forward because everyone still to act was away. */
@@ -119,7 +126,11 @@ const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
 export class RoomManager {
   rooms = new Map<string, Room>();
 
-  constructor(private balance: BalanceData, private packSet: PackSet) {
+  /**
+   * `store` says which packs are sold (default: none, everything is free) and `codeSecret` seals the
+   * unlock codes (empty: no code is accepted).
+   */
+  constructor(private balance: BalanceData, private packSet: PackSet, private store: Store = FREE_STORE, private codeSecret = '') {
     setInterval(() => this.sweep(), 60_000).unref();
   }
 
@@ -157,6 +168,9 @@ export class RoomManager {
       seats: [],
       reveal: this.balance.rules.defaultReveal,
       pack: this.packSet.defaultId,
+      admin: false,
+      freeView: false,
+      owned: new Set(),
       game: null,
       deadline: null,
       timer: null,
@@ -287,9 +301,61 @@ export class RoomManager {
    * Host picks the theme pack in the lobby. Everyone keeps their place in the cast, so they become the
    * new pack's character in that place, and test bots are renamed to match.
    */
-  setPack(room: Room, id: string): void {
-    if (room.game) return;
-    if (!this.packSet.packs.has(id) || id === room.pack) return;
+  setPack(room: Room, id: string): string | null {
+    if (room.game) return null;
+    if (!this.packSet.packs.has(id) || id === room.pack) return null;
+    if (this.locked(room).includes(id)) {
+      const x = expansionOf(this.store, id)!;
+      return `${this.packSet.packs.get(id)!.name} is part of the ${x.name}. Unlock it to play.`;
+    }
+    this.switchPack(room, id);
+    return null;
+  }
+
+  /** The packs this room may not play: those of expansions its host does not own. An admin owns everything. */
+  locked(room: Room): string[] {
+    if (room.admin && !room.freeView) return [];
+    return lockedPacks(this.store, room.owned);
+  }
+
+  /** Marks the room's host as the game's admin. */
+  grantAdmin(room: Room): void {
+    if (room.admin) return;
+    room.admin = true;
+    this.broadcast(room);
+  }
+
+  /**
+   * Admin only: turns the free player's view on or off. In that view the room has exactly what its
+   * codes unlocked, so the admin sees the locked packs as a new player would. Lobby only.
+   */
+  setFreeView(room: Room, on: boolean): string | null {
+    if (!room.admin) return 'Only the game admin can switch views.';
+    if (room.game) return 'Switch views from the lobby, between games.';
+    room.freeView = on;
+    if (this.locked(room).includes(room.pack)) this.switchPack(room, this.packSet.defaultId);
+    else this.broadcast(room);
+    return null;
+  }
+
+  /** Host types an unlock code. Returns the expansion it opened, or why it did not. */
+  redeem(room: Room, code: string): { expansion?: string; error?: string } {
+    const id = checkCode(this.codeSecret, this.store, code);
+    if (!id) return { error: 'That code was not recognised. Check it against your receipt and try again.' };
+    room.owned.add(id);
+    this.broadcast(room);
+    return { expansion: id };
+  }
+
+  /** Quietly applies the codes a returning host's browser remembered; ones that no longer check out are ignored. */
+  restore(room: Room, codes: string[]): void {
+    for (const c of codes) {
+      const id = checkCode(this.codeSecret, this.store, c);
+      if (id) room.owned.add(id);
+    }
+  }
+
+  private switchPack(room: Room, id: string): void {
     room.pack = id;
     const size = this.packOf(room).botNames.length;
     // A pack with a smaller cast: anyone whose place does not exist there is dealt a free character.
@@ -385,6 +451,8 @@ export class RoomManager {
     if (n < this.balance.minPlayers) return `Need at least ${this.balance.minPlayers} players (have ${n}).`;
     const problem = this.fixedProblem(room);
     if (problem) return problem;
+    // Belt and braces: a room can only be on a locked pack if something slipped past setPack.
+    if (this.locked(room).includes(room.pack)) return `${this.packOf(room).name} needs the expansion. Pick another pack or unlock it.`;
     const fixed = this.fixedNow(room);
     room.game = createGame(
       room.seats.map((s) => ({ id: s.id, name: s.name })),
@@ -721,14 +789,16 @@ export class RoomManager {
       game: g ? publicView(g) : null,
       credits: g ? creditsFor(g, this.balance.credits) : null,
     };
-    const hostMsg = JSON.stringify({ t: 'state', role: 'host', ...base });
+    // Host screens only: what this room may play. Phones never need it; guests play whatever the host picks.
+    const store = { admin: room.admin, freeView: room.freeView, owned: [...room.owned], locked: this.locked(room), codes: !!this.codeSecret };
+    const hostMsg = JSON.stringify({ t: 'state', role: 'host', ...base, store });
     for (const h of room.hosts) if (h.readyState === 1 && !room.desks.has(h)) h.send(hostMsg);
     if (room.desks.size) {
       const dealt: Record<string, Role> = {};
       if (g) for (const p of g.players) dealt[p.id] = p.role;
       const size = this.balance.presets[String(room.seats.length)];
       const desk = { fixed: this.fixedNow(room), problem: this.fixedProblem(room), dealt: g ? dealt : null, preset: size ?? null };
-      const deskMsg = JSON.stringify({ t: 'state', role: 'host', ...base, desk });
+      const deskMsg = JSON.stringify({ t: 'state', role: 'host', ...base, store, desk });
       for (const d of room.desks) if (d.readyState === 1) d.send(deskMsg);
     }
     for (const seat of room.seats) {
