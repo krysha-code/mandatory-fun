@@ -1,11 +1,214 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mandatory Fun</title>
-<link rel="stylesheet" href="/style.css"></head>
-<body><main class="phone" style="max-width:720px;padding-top:12vh">
-<div class="brand center" style="font-size:3em"><span class="mf">MANDATORY FUN</span><span class="ch">THE PARTY GAME OF LIES</span></div>
-<p class="center muted">A party game about trust, betrayal and forced participation. 6 to 12 players. One screen, everyone's phones. Pick your story on the host screen: Mafia Classic or Corporate Hell.</p>
-<a href="/tv"><button class="primary" style="width:100%">Host a game on this screen</button></a>
-<a href="/play"><button style="width:100%">Join with my phone</button></a>
-</main></body></html>
+<title>Mandatory Fun: the party game of lies</title>
+<meta name="description" content="A party game of secret roles, bad alibis and loud accusations for 6 to 12 players. One big screen, everybody's phone, nothing to install. Ages 13 and up.">
+<meta property="og:title" content="Mandatory Fun: the party game of lies">
+<meta property="og:description" content="Secret roles, bad alibis and loud accusations for 6 to 12 players. One big screen, everybody's phone, nothing to install.">
+<meta property="og:image" content="/packs/mafia-classic/art/splash-title.webp">
+<meta name="theme-color" content="#0f1424">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+<!--
+  The front page. Plain HTML and CSS; the small script at the bottom only rotates the hero art
+  and switches the trailer on when its file exists. Design notes: design/landing-page.md.
+-->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="wordmark" href="/" aria-label="Mandatory Fun, home">MANDATORY <b>FUN</b></a>
+  <nav aria-label="Page">
+    <a href="#how">How it works</a>
+    <a href="#trailer">Trailer</a>
+    <a href="#packs">Stories</a>
+    <a class="nav-join" href="/play">Join a game</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-art" aria-hidden="true">
+    <img src="/packs/mafia-classic/art/splash-title.webp" alt="" class="on" style="object-position:50% 30%">
+    <img data-src="/packs/wizard-world/art/splash-title.webp" alt="" style="object-position:50% 35%">
+    <img data-src="/packs/yakuza/art/splash-title.webp" alt="" style="object-position:50% 70%">
+    <img data-src="/packs/deep-space/art/splash-title.webp" alt="" style="object-position:50% 35%">
+    <img data-src="/packs/corporate-hell/art/splash-title.webp" alt="" style="object-position:50% 60%">
+  </div>
+  <div class="hero-copy">
+    <p class="kicker">The party game of lies</p>
+    <h1 id="hero-title">Somebody in this room is lying to&nbsp;you.</h1>
+    <p class="lede">Everyone gets a secret role on their phone. A few of you are quietly working against the rest. Argue, accuse and vote until one side is left standing, while a narrator on the big screen tells the whole sorry story.</p>
+    <div class="cta">
+      <a class="btn primary host" href="/tv">Host a game <span>on this screen</span></a>
+      <a class="btn join" href="/play">Join with my phone</a>
+    </div>
+    <ul class="facts" aria-label="At a glance">
+      <li><b>6 to 12</b> players</li>
+      <li><b>One screen</b> plus phones</li>
+      <li><b>Nothing</b> to install</li>
+      <li><b>Ages 13+</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="how-title">
+  <p class="kicker">How it works</p>
+  <h2 id="how-title">Up and running before the snacks are open</h2>
+  <ol class="steps">
+    <li>
+      <span class="n">1</span>
+      <h3>Put it on the big screen</h3>
+      <p>Open this page on a TV or laptop everyone can see and press Host a game. Pick a story. The screen shows a room code and a QR code.</p>
+    </li>
+    <li>
+      <span class="n">2</span>
+      <h3>Everyone joins by phone</h3>
+      <p>Scan the code or type it in. No app, no account. Choose a character, then tap your card to read your secret role. Show nobody.</p>
+    </li>
+    <li>
+      <span class="n">3</span>
+      <h3>Night falls</h3>
+      <p>Eyes down. The hidden team quietly picks someone to remove. A few players have a power of their own: protect, investigate, follow.</p>
+    </li>
+    <li>
+      <span class="n">4</span>
+      <h3>Argue, accuse, vote</h3>
+      <p>In the morning the narrator breaks the bad news. Talk it out loud, then vote on your phone to send someone packing. Repeat until one side wins.</p>
+    </li>
+  </ol>
+  <ul class="twists">
+    <li><b>A narrator runs the show.</b> Every scene is voiced and illustrated, so nobody has to sit out as the moderator.</li>
+    <li><b>Votes are probably secret.</b> Every so often one ballot leaks onto the big screen. Vote like it might be yours.</li>
+    <li><b>Out is not over.</b> Eliminated players stay in the room, keep talking and still get a say.</li>
+    <li><b>Play it again.</b> Rematch with the same crowd, keep score across games, and the story picks up where it left off.</li>
+  </ul>
+</section>
+
+<section class="band dark" id="trailer" aria-labelledby="trailer-title">
+  <p class="kicker">Trailer</p>
+  <h2 id="trailer-title">See how a quiet night goes wrong</h2>
+  <div class="trailer" id="trailer-slot">
+    <img src="/packs/mafia-classic/art/bg-lobby.webp" alt="" loading="lazy">
+    <div class="soon">
+      <span class="play" aria-hidden="true"></span>
+      <p><b>Trailer coming soon</b>We are cutting it now. Until then, the fastest way to see the game is to host one.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="packs" aria-labelledby="packs-title">
+  <p class="kicker">Pick your story</p>
+  <h2 id="packs-title">Same game, five very different evenings</h2>
+  <p class="sub">The rules never change. The world, the cast, the narrator, the music and a few special powers do. Two stories are free. Three more come in the expansion.</p>
+  <div class="packs">
+    <article class="pack" style="--accent:#e0ad4a">
+      <img src="/packs/mafia-classic/art/splash-title.webp" alt="Cartoon mob family glaring over a dinner table" loading="lazy">
+      <div><span class="badge free">Free</span><h3>Mafia Classic</h3>
+      <p class="tone">Comedy · mob-movie melodrama</p>
+      <p>One neighborhood. One Family. Far too much drama.</p></div>
+    </article>
+    <article class="pack" style="--accent:#e8453c">
+      <img src="/packs/corporate-hell/art/splash-title.webp" alt="Office workers lined up at a retreat, each hiding something behind their back" loading="lazy">
+      <div><span class="badge free">Free</span><h3>Corporate Hell</h3>
+      <p class="tone">Comedy · office satire</p>
+      <p>A leadership retreat where trust is mandatory and nobody is safe from HR.</p></div>
+    </article>
+    <article class="pack" style="--accent:#b07cf7">
+      <img src="/packs/wizard-world/art/splash-title.webp" alt="Wizards and a troll gathered round a cauldron full of toads" loading="lazy">
+      <div><span class="badge paid">Expansion</span><h3>Wizard World</h3>
+      <p class="tone">Comedy · fantasy</p>
+      <p>One village. One Coven. Far too many toads.</p></div>
+    </article>
+    <article class="pack" style="--accent:#5fc4d6">
+      <img src="/packs/deep-space/art/splash-title.webp" alt="A wary starship crew, one reflection in the floor not quite right" loading="lazy">
+      <div><span class="badge paid">Expansion</span><h3>Deep Space</h3>
+      <p class="tone">Serious · sci-fi suspense</p>
+      <p>Twelve answered the signal. Not all of them came back human.</p></div>
+    </article>
+    <article class="pack" style="--accent:#ff4fa3">
+      <img src="/packs/yakuza/art/splash-title.webp" alt="A clan standing in the rain under umbrellas in a neon district" loading="lazy">
+      <div><span class="badge paid">Expansion</span><h3>Yakuza: Neon Oath</h3>
+      <p class="tone">Serious · crime drama</p>
+      <p>One district. One clan. No one sleeps.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="band" id="need" aria-labelledby="need-title">
+  <p class="kicker">What you need</p>
+  <h2 id="need-title">A screen, some phones, some friends</h2>
+  <div class="need">
+    <div><h3>One shared screen</h3><p>A TV or a laptop in a modern browser. It shows the story and plays the narrator and music, so turn the sound up.</p></div>
+    <div><h3>A phone each</h3><p>Any recent iPhone or Android. Your phone is your secret: your role, your night move and your vote.</p></div>
+    <div><h3>Six to twelve people</h3><p>Fewer than six and there is nowhere to hide. More than twelve and nobody gets a word in.</p></div>
+  </div>
+</section>
+
+<section class="band age" id="age" aria-labelledby="age-title">
+  <div class="age-mark" aria-hidden="true">13+</div>
+  <div>
+    <h2 id="age-title">Made for ages 13 and up</h2>
+    <p>Mandatory Fun is a game about bluffing, and characters are "eliminated" along the way. It is told with cartoon mischief, mild peril and some crime-story themes. There is no gore, no strong language and no sexual content. The two serious stories, Deep Space and Yakuza: Neon Oath, are moodier than the comedies. What your friends say out loud is up to them.</p>
+  </div>
+</section>
+
+<section class="band final" aria-labelledby="final-title">
+  <h2 id="final-title">Trust is mandatory. So is the fun.</h2>
+  <div class="cta">
+    <a class="btn primary host" href="/tv">Host a game <span>on this screen</span></a>
+    <a class="btn join" href="/play">Join with my phone</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <span class="wordmark">MANDATORY <b>FUN</b></span>
+  <span>Ages 13+ · 6 to 12 players · Plays in your browser</span>
+</footer>
+
+<script>
+// Hero art: fade through the five stories. Later images load only when their turn is near.
+(() => {
+  const imgs = [...document.querySelectorAll('.hero-art img')];
+  if (imgs.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  const load = (el) => { if (el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; } };
+  load(imgs[1]);
+  setInterval(() => {
+    const next = imgs[(i + 1) % imgs.length];
+    if (!next.complete || !next.naturalWidth) return; // not ready yet: hold this one a little longer
+    imgs[i].classList.remove('on');
+    next.classList.add('on');
+    i = (i + 1) % imgs.length;
+    load(imgs[(i + 1) % imgs.length]);
+  }, 6000);
+})();
+
+// Trailer: the slot shows "coming soon" until public/trailer/trailer.json names a video file.
+(async () => {
+  const slot = document.getElementById('trailer-slot');
+  let t;
+  try { t = await (await fetch('/trailer/trailer.json')).json(); } catch { return; }
+  if (!t || !t.video) return;
+  const v = document.createElement('video');
+  v.controls = true; v.preload = 'none'; v.playsInline = true;
+  v.poster = t.poster || '/packs/mafia-classic/art/bg-lobby.webp';
+  v.src = t.video;
+  v.setAttribute('aria-label', 'Mandatory Fun trailer');
+  if (t.captions) {
+    const c = document.createElement('track');
+    c.kind = 'captions'; c.srclang = 'en'; c.label = 'English'; c.src = t.captions;
+    v.append(c);
+  }
+  slot.replaceChildren(v);
+  slot.classList.add('ready');
+})();
+</script>
+</body>
+</html>
