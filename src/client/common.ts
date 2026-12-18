@@ -218,6 +218,9 @@ export function applyPack(pack: Pack): void {
   for (const k of Object.keys(current?.theme ?? {})) root.style.removeProperty(k);
   for (const [k, v] of Object.entries(pack.theme ?? {})) root.style.setProperty(k, v);
   document.body.dataset.pack = pack.id;
+  // The browser's own bars (address bar, status bar on a phone) take the pack's background colour.
+  const bg = pack.theme?.['--bg'];
+  if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
   document.title = `Mandatory Fun: ${pack.name}`;
   current = pack;
 }

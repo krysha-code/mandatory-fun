@@ -5,7 +5,8 @@ import type { PublicView } from '../engine/views.ts';
 import type { Role } from '../engine/types.ts';
 import { closeIntro, introOpen, openIntro } from './intro.ts';
 import { closeCredits, creditsOpen, creditsWords, openCredits } from './credits.ts';
-import { audibleTracks, audioAllowed, audioBlocked, onAudioBlocked, cinematic, closeCinematic, confetti, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
+import { entering, enterStyle, glideBars, keepAwake, markEntering, newcomers, preload, preloadAll, previous, setBackdrop } from './motion.ts';
+import { audibleTracks, audioAllowed, audioBlocked, onAudioBlocked, cineArtUrl, cinematic, closeCinematic, confetti, onCinematicClosed, hush, isMuted, music, setAudioPack, setMuted, speak, sting, unlockAudio, type Say } from './fx.ts';
 
 const app = document.getElementById('app')!;
 // For the automated audio checks: lets a test ask which music tracks are audible.
@@ -30,6 +31,8 @@ let announce = false;
 let creditsGame = '';
 /** The end-of-game story overlay is open. */
 let recapOpen = false;
+/** Changes each time the story overlay is opened, so it makes its entrance once per opening. */
+let recapKey = '';
 
 /**
  * This TV's room, remembered across page reloads and a tab closed by accident, so the game in progress
@@ -118,6 +121,7 @@ function notices(): void {
 // Any click on the page lets the browser play sound again.
 document.addEventListener('click', (e) => {
   unlockAudio();
+  keepAwake(true);
   // The first click in the lobby, wherever it lands, starts the narrator's welcome.
   if (st && !st.game && pack && !welcomed && !(e.target as HTMLElement | null)?.closest?.('[data-do="start"],[data-do="mute"]')) {
     welcomed = true;
@@ -131,6 +135,13 @@ document.addEventListener('click', (e) => {
 });
 onAudioBlocked(notices);
 
+/** Counts the cinematics that have closed, so the screen underneath makes its entrance as each one lifts. */
+let unveiled = 0;
+onCinematicClosed(() => {
+  unveiled++;
+  if (st && pack) render();
+});
+
 /** Switches the whole screen (words, colours, art, voice, music) to the room's theme pack. */
 async function usePack(id: string): Promise<void> {
   if (pack?.id === id) return;
@@ -141,6 +152,8 @@ async function usePack(id: string): Promise<void> {
   narr = p.narr;
   applyPack(p);
   setAudioPack(p.id);
+  // The pictures the next scenes need are fetched now, so the intro and the first night never wait for them.
+  preloadAll([p.art.title, ...(p.intro?.shots ?? []).map((x) => x.art), ...[p.art.night, p.art.morning, p.art.day].flat()].map((a) => artUrl(a, p)));
   if (announce && !st.game) {
     announce = false;
     welcomed = true;
@@ -191,9 +204,12 @@ function header(): string {
   return `<header>
     <div class="brand"><span class="mf">MANDATORY FUN</span><span class="ch">${esc(pack!.name.toUpperCase())}</span>${st!.game && gameLabel() ? `<span class="game-no">${esc(gameLabel().toUpperCase())}</span>` : ''}${playtestMark()}</div>
     <div class="code"><span class="muted">Join at ${esc(joinUrl())}</span><b>${esc(st!.code)}</b>
-    ${st!.game && st!.game.phase !== 'ended' && left !== null ? `<div class="timer">${fmt(left)}</div>` : ''}</div>
+    ${st!.game && st!.game.phase !== 'ended' && left !== null ? `<div class="timer ${isUrgent(left) ? 'urgent' : ''}" style="animation-delay:${-(Date.now() % 1000)}ms">${fmt(left)}</div>` : ''}</div>
   </header>`;
 }
+
+/** The last seconds of a phase the table acts in: the clock turns red and beats. Night is left calm. */
+const isUrgent = (left: number | null) => left !== null && left <= 10 && st?.game?.phase !== 'night';
 
 /**
  * The playtest mark: shown while any role is fixed from the playtest desk (/admin), in the lobby and in a
@@ -211,6 +227,11 @@ function playtestMark(): string {
 const density = (n: number) => (n > 9 ? 'dense d4' : n > 6 ? 'dense' : '');
 
 function roster(g: PublicView): string {
+  // A ballot that has just come in and a player who has just gone out are marked once, as they happen.
+  const game = `${st!.code}:${st!.gameNo}`;
+  const voting = g.phase === 'vote' || g.phase === 'tiebreak';
+  const voted = newcomers('voted', `${game}:${g.phase}:${g.day}:${g.tiebreakIds.join(',')}`, voting ? g.players.filter((p) => p.hasVoted).map((p) => p.id) : [], 600);
+  const gone = newcomers('gone', game, g.players.filter((p) => !p.alive).map((p) => p.id), 1400);
   return `<div class="grid ${density(g.players.length)}">${g.players
     .map((p) => {
       const tags = [
@@ -220,9 +241,9 @@ function roster(g: PublicView): string {
         !p.alive && !p.revealedFaction ? '<span class="tag">Ghost</span>' : '',
         g.phase === 'ended' && p.role ? `<span class="tag ${roles[p.role].faction}">${esc(roles[p.role].name)}</span>` : '',
         g.phase === 'ended' ? winsTag(p.id) : '',
-        (g.phase === 'vote' || g.phase === 'tiebreak') && p.hasVoted ? '<span class="tag">Voted</span>' : '',
+        voting && p.hasVoted ? `<span class="tag voted ${voted.has(p.id) ? 'enter' : ''}" style="${enterStyle(voted.get(p.id) ?? null)}">Voted</span>` : '',
       ].join(' ');
-      return `<div class="card ${p.alive ? '' : 'dead'}">${avatar(p.name, idx(p.id))}<div><div class="nm">${nameTag(p.name, idx(p.id))}</div>${tags}</div></div>`;
+      return `<div class="card ${p.alive ? '' : 'dead'} ${gone.has(p.id) ? 'enter' : ''}" style="${enterStyle(gone.get(p.id) ?? null)}">${avatar(p.name, idx(p.id))}<div><div class="nm">${nameTag(p.name, idx(p.id))}</div>${tags}</div></div>`;
     })
     .join('')}</div>`;
 }
@@ -286,6 +307,8 @@ function hostBar(): string {
 }
 
 function lobby(): string {
+  // A player who has just sat down pops into the table; everyone already there stays still.
+  const fresh = newcomers('seats', st!.code, st!.lobby.map((p) => p.id), 700);
   return `${header()}
   <div class="stage">
     <div class="panel hero"><img class="keyart" src="${artUrl(pack!.art.title)}" alt=""${pack!.art.titleFocus ? ` style="object-position:${esc(pack!.art.titleFocus)}"` : ''} onerror="this.remove()"><h2>${esc(ui('lobbyTitle'))}</h2>
@@ -295,7 +318,7 @@ function lobby(): string {
       <p class="muted"><b>${esc(ui('qrHelp'))}</b><br>Or open <b>${esc(joinUrl())}</b> and enter code <b>${esc(st!.code)}</b>. ${st!.minPlayers} to ${st!.maxPlayers} players. Playing remotely? Share this screen on your call.</p></div>
     </div>
     <div class="panel"><h3>${esc(ui('lobbyCount', { n: st!.lobby.length, max: st!.maxPlayers }))}</h3>
-      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card">${avatar(p.name, i)}<div class="nm">${nameTag(p.name, i)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''} ${winsTag(p.id)}</div><button class="kick" data-kick="${esc(p.id)}" title="Remove ${esc(p.name)} from the room">✕</button></div>`).join('')}</div>
+      <div class="grid ${density(st!.lobby.length)}">${st!.lobby.map((p, i) => `<div class="card ${fresh.has(p.id) ? 'enter' : ''}" style="${enterStyle(fresh.get(p.id) ?? null)}">${avatar(p.name, i)}<div class="nm">${nameTag(p.name, i)}${p.bot ? ' <span class="tag">bot</span>' : ''}${!p.connected ? ' <span class="tag">away</span>' : ''} ${winsTag(p.id)}</div><button class="kick" data-kick="${esc(p.id)}" title="Remove ${esc(p.name)} from the room">✕</button></div>`).join('')}</div>
     </div>
   </div>${hostBar()}`;
 }
@@ -316,7 +339,7 @@ function packPicker(): string {
     .map((p) => {
       const x = lockedIn(p.id);
       const badge = x ? `<em class="lock">${PADLOCK} Expansion · ${esc(x.price)}</em>` : p.id === pack!.id ? '<i>Playing</i>' : '<i>Switch</i>';
-      return `<button class="pack ${p.id === pack!.id ? 'picked' : ''} ${x ? 'locked' : ''}" data-pack="${esc(p.id)}" ${x ? `data-locked="${esc(x.id)}" title="Part of the ${esc(x.name)}"` : ''} style="background-image:linear-gradient(90deg, rgba(0,0,0,.82) 35%, rgba(0,0,0,.35)), url(${artUrl(p.art.title, p)})">
+      return `<button class="pack ${p.id === pack!.id ? 'picked' : ''} ${x ? 'locked' : ''}" data-pack="${esc(p.id)}" ${x ? `data-locked="${esc(x.id)}" title="Part of the ${esc(x.name)}"` : `title="${esc(p.tagline)}"`} style="background-image:linear-gradient(180deg, rgba(0,0,0,.08) 25%, rgba(0,0,0,.88) 88%), url(${artUrl(p.art.title, p)})">
         <b>${esc(p.name)}</b><span>${esc(p.tagline)}</span>${badge}</button>`;
     })
     .join('')}</div>`;
@@ -392,7 +415,7 @@ function phaseBody(g: PublicView): string {
       return `<div class="panel"><div class="big">Night ${g.day}</div>
         <p class="narr">${esc(nl(g.day === 1 ? 'orientation' : 'night').text)}</p>
         <p class="muted">${esc(ui('nightHelp'))}</p>
-        <div class="bar"><i style="width:${(100 * g.progress.done) / Math.max(1, g.progress.total)}%"></i></div>
+        ${progressBar(g)}
         <p class="kpi">${esc(ui('nightProgress', { done: g.progress.done, total: g.progress.total }))}</p></div>`;
     case 'morning':
       return `<div class="panel ${g.morning?.offboarded ? 'death' : ''}"><div class="big">Morning, day ${g.day}</div>${morningText(g)}</div>`;
@@ -403,7 +426,7 @@ function phaseBody(g: PublicView): string {
         <p class="muted">${esc(ui('discussionHelp'))}</p></div>`;
     case 'vote':
       return `<div class="panel"><h2>${esc(ui('voteTitle'))}</h2><p class="narr">${esc(nl('vote').text)}</p>
-        <div class="bar"><i style="width:${(100 * g.progress.done) / Math.max(1, g.progress.total)}%"></i></div>
+        ${progressBar(g)}
         <p class="kpi">${g.progress.done} of ${g.progress.total} ballots in. No live tally: results after the vote.</p></div>`;
     case 'tiebreak':
       return `<div class="panel"><h2>${esc(ui('tiebreakTitle'))}</h2><p class="narr">${esc(nl('tie').text)}</p>
@@ -414,6 +437,13 @@ function phaseBody(g: PublicView): string {
     case 'ended':
       return ended(g);
   }
+}
+
+/** How many have acted this phase, as a bar that glides from where it last stood to where it stands now. */
+function progressBar(g: PublicView): string {
+  const pct = Math.round((100 * g.progress.done) / Math.max(1, g.progress.total));
+  const was = previous('progress', `${salt()}:${g.phase}:${g.day}`, pct);
+  return `<div class="bar"><i style="width:${was}%" data-to="${pct}"></i></div>`;
 }
 
 /**
@@ -475,6 +505,26 @@ function morningText(g: PublicView): string {
   return out.join('');
 }
 
+/** Most rows the vote count shows on a cinematic card; the smallest counts beyond that are folded into one row. */
+const TALLY_CARD_ROWS = 5;
+
+/**
+ * The vote count as bars, longest first, with the bar of whoever went out marked. `limit` keeps the
+ * list short enough for a cinematic card: the rows beyond it are added up into one "Others" row.
+ */
+function tallyBars(g: PublicView, tot: Record<string, number>, abstains: number, outId: string | null, limit = 0): string {
+  const top = Math.max(1, abstains, ...Object.values(tot));
+  const line = (name: string, n: number, cls: string, i: number) =>
+    `<div class="tally-row ${cls}" style="--i:${i}"><span class="tally-name">${name}</span><span class="tally-track"><i style="width:${Math.round((100 * n) / top)}%"></i></span><b>${n}</b></div>`;
+  const sorted = Object.entries(tot).sort((a, b) => b[1] - a[1]);
+  const shown = limit && sorted.length > limit ? sorted.slice(0, limit - 1) : sorted;
+  const rows = shown.map(([id, n], i) => line(esc(nameOf(g, id)), n, id === outId ? 'out' : '', i));
+  const rest = sorted.slice(shown.length).reduce((sum, [, n]) => sum + n, 0);
+  if (rest) rows.push(line('Others', rest, 'abstain', rows.length));
+  if (abstains) rows.push(line('Abstain', abstains, 'abstain', rows.length));
+  return `<div class="tally">${rows.join('')}</div>`;
+}
+
 function results(g: PublicView): string {
   const v = g.lastVote;
   if (!v) return '';
@@ -483,11 +533,10 @@ function results(g: PublicView): string {
   if (out && v.seekerWin) head = nl('seeker').text;
   else if (out) head = nl('fired').text;
   else head = nl(v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew').text;
-  const row = (tot: Record<string, number>, abstains: number) =>
-    `${Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${esc(nameOf(g, id))}: <b>${n}</b>`).join(' &nbsp; ')}${abstains ? ` &nbsp; Abstain: ${abstains}` : ''}`;
+  const row = (tot: Record<string, number>, abstains: number, final: boolean) => tallyBars(g, tot, abstains, final ? v.eliminated : null);
   const tallies = v.firstRound
-    ? `<p><span class="muted">${esc(ui('firstVoteLabel'))}:</span> ${row(v.firstRound.totals, v.firstRound.abstains)}</p><p><span class="muted">${esc(ui('revoteLabel'))}:</span> ${row(v.totals, v.abstains)}</p>`
-    : `<p>${row(v.totals, v.abstains)}</p>`;
+    ? `<div class="tally-rounds"><div><p class="muted">${esc(ui('firstVoteLabel'))}</p>${row(v.firstRound.totals, v.firstRound.abstains, false)}</div><div><p class="muted">${esc(ui('revoteLabel'))}</p>${row(v.totals, v.abstains, true)}</div></div>`
+    : row(v.totals, v.abstains, true);
   const reveal = out && v.revealed ? `<p>${wasText(v.revealed.role, v.revealed.faction)}</p>` : '';
   const leaks = v.leaks
     .map((b) => `<div class="leak"><b>${esc(ui('leakLabel'))}:</b> ${uiHtml('leakVoted', { voter: full(g, b.voter), target: b.target ? full(g, b.target) : esc(ui('abstained')) })}. <span class="muted">${esc(nl('leak').text)}</span></div>`)
@@ -498,7 +547,7 @@ function results(g: PublicView): string {
 
 function ended(g: PublicView): string {
   const spyWin = g.winner === 'spies';
-  return `<div class="panel death"><div class="big" style="color:${spyWin ? 'var(--red)' : 'var(--blue)'}">${esc(ui(spyWin ? 'spiesWin' : 'employeesWin'))}</div>
+  return `<div class="panel death"><div class="big" style="color:${spyWin ? 'var(--spy)' : 'var(--emp)'}">${esc(ui(spyWin ? 'spiesWin' : 'employeesWin'))}</div>
     <p class="narr">${esc(nl(spyWin ? 'spyWin' : 'employeeWin').text)}</p>
     <h3>Awards</h3><div class="awards">${(g.awards ?? []).map((a) => `<div class="award"><b>${esc(a.title)}</b><span class="who">${esc(a.name)}</span><span class="muted">${esc(a.why)}</span></div>`).join('')}</div>${againCall()}${replayNotes()}</div>`;
 }
@@ -523,7 +572,8 @@ function recap(g: PublicView): string {
     days.get(day)!.push(m ? m[2] : l);
   }
   const cols = [...days.entries()].map(([day, items]) => `<div class="day"><h3>Day ${esc(day)}</h3><ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
-  return `<div class="recap"><div class="recap-head"><h2>${esc(ui('recapTitle'))}</h2><button class="primary" data-do="recap">${esc(ui('recapClose'))}</button></div><div class="recap-cast">${cast}</div><div class="recap-days" id="recapdays">${cols}</div></div>`;
+  const opening = entering('recap', recapKey, 500);
+  return `<div class="recap ${opening !== null ? 'enter' : ''}" style="${enterStyle(opening)}"><div class="recap-head"><h2>${esc(ui('recapTitle'))}</h2><button class="primary" data-do="recap">${esc(ui('recapClose'))}</button></div><div class="recap-cast">${cast}</div><div class="recap-days" id="recapdays">${cols}</div></div>`;
 }
 
 /** Shrinks a panel's text until everything in it fits: a TV cannot scroll. */
@@ -559,7 +609,9 @@ function render(): void {
   const scene = !g ? 'lobby' : g.phase === 'ended' ? `ended-${g.winner}` : g.phase === 'night' || g.phase === 'morning' ? g.phase : 'day';
   document.body.dataset.scene = scene;
   const backdrop = scene === 'lobby' ? a.lobby : scene === 'night' ? sceneArt('night') : scene === 'morning' ? sceneArt('morning') : scene === 'day' ? sceneArt('day') : g!.winner === 'spies' ? a.spiesWin : a.employeesWin;
-  document.body.style.setProperty('--scene', `url(${artUrl(backdrop)})`);
+  setBackdrop(artUrl(backdrop));
+  // The panels make an entrance when the scene changes, and stay still on every redraw in between.
+  markEntering(app, 'tv-stage', `${st.code}:${st.gameNo}:${pack.id}:${scene}:${g?.phase ?? ''}:${g?.day ?? ''}:${unveiled}`, 900);
   const m = pack!.music;
   // The story intro plays over the pack's main theme, before the night music takes over.
   if (st.intro) music(m.intro ?? m.lobby);
@@ -600,7 +652,7 @@ function render(): void {
         send({ t: 'rematch' });
         return;
       }
-      if (what === 'recap') ((recapOpen = !recapOpen), render());
+      if (what === 'recap') ((recapOpen = !recapOpen), (recapKey = `${Date.now()}`), render());
       else if (what === 'credits') (hush(), closeCinematic(), void rollCredits(st!.game!));
       else if (what === 'bots') send({ t: 'bots', count: 1 });
       else if (what === 'mute') (setMuted(!isMuted()), render());
@@ -625,6 +677,7 @@ function render(): void {
   });
   fit();
   fitRecap();
+  glideBars(app);
   const sel = app.querySelector<HTMLSelectElement>('#reveal');
   if (sel) sel.onchange = () => send({ t: 'reveal', reveal: sel.value });
 }
@@ -644,7 +697,7 @@ setInterval(() => {
   const left = secondsLeft(st, skew);
   if (t) {
     t.textContent = fmt(left);
-    t.classList.toggle('urgent', left !== null && left <= 10 && st?.game?.phase !== 'night');
+    t.classList.toggle('urgent', isUrgent(left));
   }
   // Standoff: hand the floor to the next speaker when their time comes.
   const g = st?.game;
@@ -972,6 +1025,8 @@ function present(): void {
       const kicker = again ? `${ui(isLastRound() ? 'lastRoundKicker' : 'replayKicker')} · ${gameLabel().toUpperCase()}` : ui('nightKicker', { day: g.day });
       cinematic(`<div class="spot"></div><div class="slide"><div class="kicker"><span class="printer"></span>${esc(kicker)}</div><div class="title">Night ${g.day}</div>${again ? `<p class="sub">${esc(again.text)}</p>` : ''}<p class="sub">${esc(l.text)}</p></div>`, CINE_MAX, 'night', sceneArt('night'));
       sting('night');
+      // The morning and the day are next: fetch their pictures while the table is busy with the night.
+      preloadAll([sceneArt('morning'), sceneArt('day'), sceneArt('votedOut')].map(cineArtUrl));
       // Story first, then what to do. The first night of a room's first game explains it in full.
       const how: Say[] = g.day === 1 && firstGame() ? [nl('roles'), nl('nightHow')] : [nl('nightGo')];
       how[0] = thenClose(how[0]);
@@ -1002,6 +1057,8 @@ function present(): void {
         const p = g.players.find((x) => x.id === m.offboarded)!;
         const say = nl('offboarded');
         const rev = wasText(p.revealedRole, p.revealedFaction);
+        // The victim's own scene loads while the narrator builds the suspense.
+        void preload(cineArtUrl(deathArt(g, p.id)));
         // The story line builds suspense over the morning scene; the name line reveals the victim.
         cinematic(`<div class="slide suspense"><div class="kicker">${kicker}</div><div class="title">${esc(ui('suspenseKilled'))}</div><p class="sub">${esc(say.text)}</p></div>`, CINE_MAX, 'morning', sceneArt('morning'));
         const named = castSay('killed', g, p.id);
@@ -1035,6 +1092,7 @@ function present(): void {
     }
     case 'vote': {
       sting('alarm');
+      preloadAll([sceneArt('votedOut'), a.spiesWin, a.employeesWin].map(cineArtUrl));
       const l = nl('vote');
       cinematic(`<div class="slide"><div class="kicker">${esc(ui('voteKicker'))}</div><div class="title">${esc(ui('voteCineTitle'))}</div><p class="sub">${esc(l.text)}</p></div>`, 9000, '', sceneArt('day'));
       const lines = g.day === 1 && firstGame() ? [l, thenClose(nl('voteHow'))] : [l];
@@ -1054,13 +1112,15 @@ function present(): void {
       const out = v.eliminated ? g.players.find((p) => p.id === v.eliminated)! : null;
       const leak = v.leaks[0];
       const kicker = `<div class="kicker">${esc(ui('resultsKicker'))}</div>`;
+      // The count goes on the verdict card itself: the results panel underneath is only on screen for a moment.
+      const count = `<div class="cine-tally">${tallyBars(g, v.totals, v.abstains, v.eliminated, TALLY_CARD_ROWS)}</div>`;
       const lines: Say[] = [];
       if (out) {
         const head = nl(v.seekerWin ? 'seeker' : 'fired');
         const rev = v.revealed ? wasText(v.revealed.role, v.revealed.faction) : '';
         const named = castSay('out', g, out.id);
         const card = () => {
-          cinematic(`${kicker}<div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${tag(g, out.id)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${esc(ui(v.seekerWin ? 'stampSeeker' : 'stampVotedOut'))}</div></div><p class="sub reveal" style="animation-delay:.6s">${esc(v.seekerWin ? head.text : named.text)}<br>${rev}</p>`, CINE_MAX, '', sceneArt('votedOut'));
+          cinematic(`${kicker}<div class="victim">${avatar(out.name, idx(out.id))}<div class="nm">${tag(g, out.id)}</div><div class="stamp ${v.seekerWin ? 'amber' : 'red'}">${esc(ui(v.seekerWin ? 'stampSeeker' : 'stampVotedOut'))}</div></div><p class="sub reveal" style="animation-delay:.6s">${esc(v.seekerWin ? head.text : named.text)}<br>${rev}</p>${count}`, CINE_MAX, '', sceneArt('votedOut'));
           setTimeout(() => sting('stamp'), 500);
         };
         named.onStart = card;
@@ -1076,7 +1136,7 @@ function present(): void {
         }
       } else {
         const head = nl(v.noElimination === 'second_tie' ? 'secondTie' : 'tooFew');
-        cinematic(`${kicker}<div class="victim"><div class="nm">${esc(ui('nobodyOutTitle'))}</div><div class="stamp amber below">${esc(ui('stampNobodyOut'))}</div></div><p class="sub reveal">${esc(head.text)}</p>`, CINE_MAX, '', sceneArt('day'));
+        cinematic(`${kicker}<div class="victim"><div class="nm">${esc(ui('nobodyOutTitle'))}</div><div class="stamp amber below">${esc(ui('stampNobodyOut'))}</div></div><p class="sub reveal">${esc(head.text)}</p>${count}`, CINE_MAX, '', sceneArt('day'));
         setTimeout(() => sting('stamp'), 1400);
         lines.push(head);
       }

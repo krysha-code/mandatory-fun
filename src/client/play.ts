@@ -1,6 +1,7 @@
 /** Phone screen: private role, night tasks, Sworn Statements and votes. No sound, no vibration. */
 import { applyPack, artUrl, avatar, characterOf, connect, esc, nameTag, factionLabel, loadPack, loadPackList, setCast, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { Role, SpyAction } from '../engine/types.ts';
+import { entering, enterStyle, keepAwake, markEntering } from './motion.ts';
 
 const app = document.getElementById('app')!;
 const params = new URLSearchParams(location.search);
@@ -12,6 +13,8 @@ let err = '';
 let showRole = false;
 /** The player has opened their role card at least once this game. */
 let seenRole = false;
+/** Counts the taps on the role card, so the card animates once per tap and not on other redraws. */
+let roleTurns = 0;
 let seenGame = '';
 let spyAction: SpyAction | null = null;
 let swearOpen = false;
@@ -54,6 +57,7 @@ const send = connect(
         seenGame = gameKey;
         seenRole = false;
         showRole = false;
+        roleTurns = 0;
       }
       if (pack?.id !== m.pack) {
         void loadPack(m.pack).then((p) => {
@@ -74,6 +78,8 @@ const send = connect(
     }
     if (m.t === 'error') {
       err = m.message;
+      // Not seated: the Join button comes back, ready for another try.
+      if (!st) joining = null;
       if (!st) localStorage.removeItem('mf-seat');
     }
     render();
@@ -100,13 +106,25 @@ const actionName = (a: string | null) => ui(a === 'offboard' ? 'actionOffboard' 
 /** Shown while the phone has no connection to the game, so taps are not lost without a word. */
 const OFFLINE = `<div class="offline"><b>Reconnecting...</b> Check you are on the Wi-Fi. Your seat is safe.</div>`;
 
+/** Three dots that take turns: something is on its way, nothing is stuck. */
+const DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+/** A tick that draws itself: the tap was received. */
+const TICK = '<svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg>';
+
+/** The panel a player sees once tonight's job is done. The tick draws itself once, when the panel first appears. */
+function donePanel(): string {
+  const g = st!.game!;
+  const drawn = entering('done', `${st!.code}:${st!.gameNo}:${g.day}`, 900);
+  return `<div class="panel center done ${drawn !== null ? 'enter' : ''}" style="${enterStyle(drawn)}">${TICK}<h3>Done</h3><p class="muted">Put your phone face down and look natural.</p></div>`;
+}
+
 function joinForm(): string {
   const seat = stored();
   return `<div class="brand center" style="font-size:2em"><span class="mf">MANDATORY FUN</span><span class="ch">JOIN THE GAME</span></div>
   <div class="panel"><h3>${esc(pack ? ui('joinTitle') : 'Join the game')}</h3><p class="muted">Enter the code on the TV.</p>
-    <p><input id="code" placeholder="Room code" maxlength="4" autocapitalize="characters" value="${esc(params.get('code') ?? seat?.code ?? '')}"></p>
-    <p><input id="name" placeholder="Your name" maxlength="18" value="${esc(seat?.name ?? '')}"></p>
-    <button class="primary" id="join" style="width:100%">Join</button></div>`;
+    <p><input id="code" class="code-in" placeholder="Room code" aria-label="Room code" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(params.get('code') ?? seat?.code ?? '')}"></p>
+    <p><input id="name" placeholder="Your name" aria-label="Your name" maxlength="18" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(seat?.name ?? '')}"></p>
+    <button class="primary" id="join" style="width:100%" ${joining ? 'disabled' : ''}>${joining ? `Joining${DOTS}` : 'Join'}</button></div>`;
 }
 
 function roleCard(): string {
@@ -114,8 +132,9 @@ function roleCard(): string {
   const r = roles[me.you.role];
   const mates = me.teammates.length ? `<p>${esc(ui('teammates'))} <b>${me.teammates.map((t) => esc(t.name) + (t.alive ? '' : ' (gone)')).join(', ')}</b></p>` : '';
   // Closed, the card is one line, so the buttons for tonight's task or the vote are on screen without scrolling.
-  return `<div class="rolecard ${showRole ? r.faction : 'closed'}" id="rolecard">
-    <div class="row"><span class="muted grow">Your secret role ${showRole ? '(tap to hide)' : '(tap to show)'}</span>${me.you.alive ? '' : '<span class="tag">Ghost</span>'}</div>
+  const turned = entering('role', `${st!.code}:${st!.gameNo}:${roleTurns}`, 450);
+  return `<div class="rolecard ${showRole ? r.faction : 'closed'} ${turned !== null && roleTurns ? 'enter' : ''}" style="${enterStyle(turned)}" id="rolecard" role="button" aria-expanded="${showRole}">
+    <div class="row"><span class="muted grow">Your secret role ${showRole ? '(tap to hide)' : '(tap to show)'}</span>${me.you.alive ? '' : '<span class="tag">Ghost</span>'}<span class="chev" aria-hidden="true"></span></div>
     ${showRole ? `<div>
       <h2>${esc(r.name)}</h2><p><span class="tag ${r.faction}">${esc(factionLabel(r.faction))}</span></p>
       <p>${esc(r.ability)}</p><p><b>Goal:</b> ${esc(r.goal)}</p><p class="muted"><i>${esc(r.flavor)}</i></p>${mates}
@@ -196,10 +215,10 @@ function night(): string {
   if (me.spyBallots) {
     // Hidden team: the team panel stays up all night, with the silencer's own pick underneath while it is open.
     const silence = me.tasks.includes('silence') ? `<div class="panel"><h3>${esc(ui('silenceTitle'))}</h3><p class="muted">${esc(ui('silenceHelp'))}</p>${targets('silence', notSelf)}</div>` : '';
-    const done = me.tasks.length === 0 ? `<div class="panel center"><h3>Done</h3><p class="muted">Put your phone face down and look natural.</p></div>` : '';
+    const done = me.tasks.length === 0 ? donePanel() : '';
     return teamPanel() + silence + done;
   }
-  if (me.tasks.length === 0) return `<div class="panel center"><h3>Done</h3><p class="muted">Put your phone face down and look natural.</p></div>`;
+  if (me.tasks.length === 0) return donePanel();
   const task = me.tasks[0];
   switch (task) {
     case 'silence':
@@ -253,7 +272,7 @@ function vote(): string {
   const pool = (id: string) => id !== me.you.id && (g.phase === 'vote' || g.tiebreakIds.includes(id));
   const current = me.myBallot === undefined ? '' : `<p class="muted">Your vote: <b>${me.myBallot ? esc(nameOf(me.myBallot)) : 'Abstain'}</b>. You can change it until voting closes.</p>`;
   return `<div class="panel"><h3>${esc(ui(g.phase === 'tiebreak' ? 'tiebreakVoteTitle' : 'votePrompt'))}</h3>${ghostNote}${current}
-    ${targets('vote', pool)}<p><button class="ghost" data-vote-abstain="1" style="width:100%">Abstain</button></p></div>`;
+    ${targets('vote', pool, me.myBallot ?? null)}<p><button class="ghost ${me.myBallot === null ? 'picked' : ''}" data-vote-abstain="1" style="width:100%">Abstain</button></p></div>`;
 }
 
 /** This player's line in tonight's standings, once the lobby has played more than one game. */
@@ -310,13 +329,26 @@ function render(): void {
       if (typed.focus === id) el.focus();
     }
     const btn = app.querySelector<HTMLButtonElement>('#join')!;
-    btn.onclick = () => {
-      const code = (app.querySelector<HTMLInputElement>('#code')!.value || '').toUpperCase().trim();
-      const name = app.querySelector<HTMLInputElement>('#name')!.value.trim();
+    const codeIn = app.querySelector<HTMLInputElement>('#code')!;
+    const nameIn = app.querySelector<HTMLInputElement>('#name')!;
+    const join = () => {
+      const code = (codeIn.value || '').toUpperCase().trim();
+      const name = nameIn.value.trim();
+      // An empty box gets the cursor instead of a trip to the server and an error.
+      if (!code) return codeIn.focus();
+      if (!name) return nameIn.focus();
       joining = { code, name };
+      err = '';
       localStorage.removeItem('mf-seat');
       ws?.({ t: 'join', code, name });
+      render();
     };
+    btn.onclick = join;
+    // The keyboard's own Next and Go keys work the form, so nobody has to hunt for the button.
+    codeIn.onkeydown = (e) => e.key === 'Enter' && (e.preventDefault(), nameIn.focus());
+    nameIn.onkeydown = (e) => e.key === 'Enter' && (e.preventDefault(), join());
+    markEntering(app, 'phone', 'join', 500);
+    keepAwake(false);
     return;
   }
   if (replaced) {
@@ -326,6 +358,7 @@ function render(): void {
       send.restart();
       render();
     };
+    markEntering(app, 'phone', 'replaced', 500);
     return;
   }
   const g = st.game;
@@ -333,13 +366,13 @@ function render(): void {
   const phaseKey = g ? `ph${g.phase[0].toUpperCase()}${g.phase.slice(1)}` : '';
   const myName = st.lobby.find((p) => p.id === st!.you)?.name ?? stored()?.name ?? '';
   const myChar = characterOf(myName, idx(st.you ?? ''));
-  const top = `<div class="row"><span class="grow"><b>${esc(myName)}</b>${myChar && myChar !== myName ? ` <span class="tag">${esc(myChar)}</span>` : ''} <span class="muted">room ${esc(st.code)}</span></span>${g && !st.intro ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
+  const top = `<div class="row topbar"><span class="grow"><b>${esc(myName)}</b>${myChar && myChar !== myName ? ` <span class="tag">${esc(myChar)}</span>` : ''} <span class="muted">room ${esc(st.code)}</span></span>${g && !st.intro ? `<span class="tag phase" data-phase="${g.phase}">${esc(ui(phaseKey, { day: g.day }))}</span>` : ''}</div>`;
   let body = '';
   if (!g || !st.me) {
-    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${g && g.phase !== 'ended' ? 'A game is under way. You are in for the next one: watch the TV until then, and keep this page open.' : g ? 'You are in for the next game. Keep this page open.' : `${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.`}</p></div>${g ? '' : castPicker()}`;
+    body = `<div class="panel center"><h3>${esc(ui('waiting'))}</h3>${myChar ? `<div class="playing-as">${avatar(myName, idx(st.you ?? ''))}<b>${esc(ui('playingAs', { character: myChar }))}</b></div>` : ''}<p class="muted">${g && g.phase !== 'ended' ? 'A game is under way. You are in for the next one: watch the TV until then, and keep this page open.' : g ? 'You are in for the next game. Keep this page open.' : `${st.lobby.length} of ${st.minPlayers}+ players here. Waiting for the host to start. Keep this page open.`}</p>${DOTS}</div>${g ? '' : castPicker()}`;
   } else if (st.intro) {
     // The TV is telling the opening story. The role card waits, so every eye is on the big screen.
-    body = `<div class="panel intro-wait"><span class="tv">📺</span><h3>${esc(ui('phoneIntroTitle'))}</h3><p class="muted">${esc(ui('phoneIntro'))}</p></div>`;
+    body = `<div class="panel center intro-wait"><span class="tv-icon">📺</span><h3>${esc(ui('phoneIntroTitle'))}</h3><p class="muted">${esc(ui('phoneIntro'))}</p>${DOTS}</div>`;
   } else {
     body = roleCard();
     // Night one: the narrator tells everyone to read their role, so the phone points at the card too.
@@ -347,17 +380,29 @@ function render(): void {
     if (g.phase === 'night') body += night();
     else if (g.phase === 'morning' || g.phase === 'discussion') body += day() + notes();
     else if (g.phase === 'vote' || g.phase === 'tiebreak') body += vote() + day();
-    else if (g.phase === 'results') body += `<div class="panel"><p class="muted">${esc(ui('resultsOnTv'))}</p></div>` + notes();
+    else if (g.phase === 'results') body += `<div class="panel center watch"><p class="muted">${esc(ui('resultsOnTv'))}</p>${DOTS}</div>` + notes();
     else body += ended() + notes();
   }
+  // Keeps looping marks (the waiting dots) in step from one redraw to the next.
+  app.style.setProperty('--now', `${-(Date.now() % 60000)}ms`);
   app.innerHTML = (offline ? OFFLINE : '') + top + (err ? `<div class="err">${esc(err)}</div>` : '') + body;
+  // The screen makes an entrance when the game moves on to a new step, and stays still on every other redraw.
+  markEntering(app, 'phone', !g || !st.me ? 'lobby' : st.intro ? `${st.gameNo}:intro` : `${st.gameNo}:${g.phase}:${g.day}:${st.me.you.alive}`, 500);
+  // The phone stays awake while a game is being played, so nobody has to unlock it to vote.
+  keepAwake(!!g && g.phase !== 'ended');
   wire();
+}
+
+/** Marks a button as tapped at once, before the server answers, so a tap never feels lost. */
+function tapped(b: HTMLElement, group = '[data-target], [data-vote-abstain], [data-face], [data-survey]'): void {
+  b.closest('.panel')?.querySelectorAll(group).forEach((x) => x.classList.remove('picked'));
+  b.classList.add('picked', 'tapped');
 }
 
 function wire(): void {
   const rc = app.querySelector('#rolecard');
-  if (rc) (rc as HTMLElement).onclick = () => ((showRole = !showRole), (seenRole = true), render());
-  app.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) => (b.onclick = () => send({ t: 'character', face: Number(b.dataset.face) })));
+  if (rc) (rc as HTMLElement).onclick = () => ((showRole = !showRole), (seenRole = true), roleTurns++, render());
+  app.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) => (b.onclick = () => (tapped(b), send({ t: 'character', face: Number(b.dataset.face) }))));
   app.querySelectorAll<HTMLButtonElement>('[data-spy]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.spy as SpyAction;
@@ -375,12 +420,13 @@ function wire(): void {
     b.onclick = () => {
       const target = b.dataset.target!;
       const kind = b.dataset.kind!;
+      tapped(b);
       if (kind === 'spy') act({ type: 'spy', action: spyAction ?? st!.me!.spyBallots?.find((x) => x.voter === st!.me!.you.id)?.action, target, tentative: true });
       else if (kind === 'vote') act({ type: 'vote', target });
       else act({ type: kind, target });
     };
   });
-  app.querySelectorAll<HTMLButtonElement>('[data-survey]').forEach((b) => (b.onclick = () => act({ type: 'survey', answer: b.dataset.survey, q: Number(b.dataset.q) })));
+  app.querySelectorAll<HTMLButtonElement>('[data-survey]').forEach((b) => (b.onclick = () => (tapped(b), act({ type: 'survey', answer: b.dataset.survey, q: Number(b.dataset.q) }))));
   app.querySelectorAll<HTMLButtonElement>('[data-swear]').forEach((b) => {
     b.onclick = () => {
       swearPick = b.dataset.swear as Role;
@@ -391,7 +437,7 @@ function wire(): void {
     if (swearPick) act({ type: 'swear', role: swearPick });
     swearPick = null;
   });
-  app.querySelector<HTMLButtonElement>('[data-vote-abstain]')?.addEventListener('click', () => act({ type: 'vote', target: null }));
+  app.querySelector<HTMLButtonElement>('[data-vote-abstain]')?.addEventListener('click', (e) => (tapped(e.currentTarget as HTMLElement), act({ type: 'vote', target: null })));
   app.querySelectorAll<HTMLButtonElement>('[data-do]').forEach((b) => {
     b.onclick = () => {
       swearOpen = b.dataset.do === 'swear';

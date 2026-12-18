@@ -3,7 +3,7 @@
  * Start: npm run dev (builds the browser code, then listens on PORT, default 3000).
  */
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { networkInterfaces } from 'node:os';
@@ -12,7 +12,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import type { BalanceData } from '../engine/game.ts';
 import type { Intent, RevealMode, Role } from '../engine/types.ts';
 import { sanitizeRecent } from './director.ts';
-import { byteRange } from './http.ts';
+import { byteRange, cacheControl, fileTag } from './http.ts';
 import { loadPacks } from './packs.ts';
 import { RoomManager, type Room, type Seat } from './rooms.ts';
 import { isAdmin, loadStore } from './store.ts';
@@ -53,6 +53,7 @@ const TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
 };
 
 const ROUTES: Record<string, string> = { '/': 'public/index.html', '/tv': 'public/tv.html', '/play': 'public/play.html', '/admin': 'public/admin.html' };
@@ -75,8 +76,16 @@ const server = createServer(async (req, res) => {
     return;
   }
   try {
+    const info = await stat(file);
+    const ext = extname(file);
+    const etag = fileTag(info.size, info.mtimeMs);
+    const head = { 'content-type': TYPES[ext] ?? 'application/octet-stream', 'cache-control': cacheControl(ext), etag, 'accept-ranges': 'bytes' };
+    // The browser already holds this exact file: say so instead of sending it again.
+    if (!req.headers.range && req.headers['if-none-match'] === etag) {
+      res.writeHead(304, head).end();
+      return;
+    }
     const body = await readFile(file);
-    const head = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache', 'accept-ranges': 'bytes' };
     const range = byteRange(req.headers.range, body.length);
     if (range === 'unsatisfiable') {
       res.writeHead(416, { 'content-range': `bytes */${body.length}` }).end();
