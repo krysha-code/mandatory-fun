@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { entering, newcomers, previous } from '../src/client/motion.ts';
+import { onEnter } from '../src/client/common.ts';
 import { cacheControl, fileTag } from '../src/server/http.ts';
 import { startServer } from './server-harness.ts';
 
@@ -116,4 +117,34 @@ test('polish_phone_markup_never_borrows_the_tv_page_root_class', () => {
   // out as a full TV screen: a screen-high empty panel with its text cut off.
   const src = readFileSync('src/client/play.ts', 'utf8');
   assert.doesNotMatch(src, /class="tv[" ]/);
+});
+
+/** A key press as a key handler sees it, counting how often the handler cancelled it. */
+function keyPress(key: string): { key: string; preventDefault: () => void; cancelled: number } {
+  const e = { key, cancelled: 0, preventDefault: () => void e.cancelled++ };
+  return e;
+}
+
+test('polish_join_form_keys_let_typing_through_and_act_only_on_enter', () => {
+  let ran = 0;
+  const handler = onEnter(() => ran++);
+  for (const key of ['A', 'k', '7', 'Backspace', 'Unidentified']) {
+    const e = keyPress(key);
+    // A handler set as el.onkeydown cancels the key when it returns false: that blocked typing in the Join form.
+    assert.equal(handler(e), undefined, `"${key}" must not be cancelled by a returned value`);
+    assert.equal(e.cancelled, 0, `"${key}" must reach the box`);
+  }
+  assert.equal(ran, 0, 'only Enter runs the action');
+  const enter = keyPress('Enter');
+  assert.equal(handler(enter), undefined);
+  assert.equal(enter.cancelled, 1, 'Enter does not submit or add a line');
+  assert.equal(ran, 1, 'Enter runs the action once');
+});
+
+test('polish_client_key_handlers_never_return_a_value', () => {
+  // The shape that caused the bug: an on-event key handler whose body is a bare `&&` expression.
+  for (const file of ['play', 'tv', 'admin']) {
+    const src = readFileSync(`src/client/${file}.ts`, 'utf8');
+    assert.doesNotMatch(src, /\.onkey(down|up|press)\s*=\s*\([^)]*\)\s*=>\s*[^{\s][^;]*&&/, `src/client/${file}.ts has a key handler that can return false`);
+  }
 });
