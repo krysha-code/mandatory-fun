@@ -1,0 +1,228 @@
+/*
+ * The polish layer: motion, touch feedback and type that sit on top of style.css for the TV and phone
+ * screens. Loaded after style.css, so it only adds to or refines what is there. Design: design/polish.md.
+ *
+ * How entrances work: both screens redraw from scratch on every server message, so nothing here animates
+ * just because an element exists. An element animates while it carries the class `enter`, which
+ * src/client/motion.ts puts on for the length of one entrance; `--enter-skip` is the (negative) time
+ * already played, so a redraw mid-entrance carries on instead of starting over.
+ */
+
+/* ---- Fonts. Each pack names fonts that ship with a Mac first; these open-licence fonts (SIL OFL, see
+   public/fonts/LICENSES.md) stand in on Windows, Android and smart TVs, where there used to be a plain
+   fallback. A device that has the first-choice font never downloads these. ---- */
+@font-face { font-family: "Playfair Display"; src: url(/fonts/playfair-display-latin-700-normal.woff2) format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url(/fonts/playfair-display-latin-900-normal.woff2) format("woff2"); font-weight: 800 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url(/fonts/playfair-display-latin-700-italic.woff2) format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Almendra"; src: url(/fonts/almendra-latin-700-normal.woff2) format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2"); font-weight: 700 900; font-style: normal; font-display: swap; }
+body[data-pack="wizard-world"] :is(h1, h2, h3, .brand, .big, .timer, .title, .kicker, .stamp, .nm, .pack b, button),
+body[data-pack="wizard-world"] .intro :is(.t, .mf, .pk, h3, .k) { font-family: Luminari, "Trattatello", "Almendra", Cochin, "Palatino Linotype", Georgia, fantasy; }
+body[data-pack="deep-space"] :is(h1, h2, h3, .brand, .big, .title, .stamp, .nm, .pack b, button),
+body[data-pack="deep-space"] .intro :is(.t, .mf, .pk, h3) { font-family: "Avenir Next Condensed", "DIN Condensed", "Barlow Condensed", "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; }
+body[data-pack="yakuza"] :is(h1, h2, h3, .brand, .big, .timer, .title, .kicker, .stamp, .nm, .pack b, button),
+body[data-pack="yakuza"] .intro :is(.t, .mf, .pk, h3, .k) { font-family: "Avenir Next Condensed", "Barlow Condensed", "Arial Narrow", "Hiragino Sans", "Segoe UI", Arial, sans-serif; }
+
+/* ---- Base feel ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, .narr, .big, .cine .title, .cine .sub { text-wrap: balance; }
+.timer, .clock, .code b, .kpi-tile b { font-variant-numeric: tabular-nums; }
+button { touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: transform .12s ease, filter .15s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease; }
+button:not(:disabled):active { transform: scale(.97); filter: brightness(.9); }
+@media (hover: hover) { button:not(:disabled):hover { filter: brightness(1.14); } }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+button.picked { background-color: color-mix(in srgb, var(--amber) 20%, var(--panel2)); }
+input:focus, select:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 28%, transparent); }
+input, select { transition: border-color .2s ease, box-shadow .2s ease; }
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.12); } }
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* Three dots that take turns: something is on its way. `--now` keeps them in step across redraws. */
+.dots { display: inline-flex; gap: .3em; margin-left: .35em; vertical-align: middle; }
+.dots i { width: .36em; height: .36em; border-radius: 50%; background: currentColor; opacity: .25; animation: dot 1.2s ease-in-out infinite; animation-delay: var(--now, 0ms); }
+.dots i:nth-child(2) { animation-delay: calc(var(--now, 0ms) + .2s); }
+.dots i:nth-child(3) { animation-delay: calc(var(--now, 0ms) + .4s); }
+@keyframes dot { 0%, 70%, 100% { opacity: .25; transform: none; } 35% { opacity: 1; transform: translateY(-.28em); } }
+
+/* ================================ TV ================================ */
+
+/* The scene backdrop: two layers that cross-fade once the new picture has loaded (motion.ts setBackdrop). */
+.backdrop { position: fixed; inset: 0; z-index: -2; background: var(--bg); }
+.backdrop i { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity 1.1s ease; }
+.backdrop i.on { opacity: 1; }
+body.has-backdrop[data-scene]::before { content: none; }
+body[data-scene]::after { transition: background 1.1s ease; }
+
+/* Panels make an entrance when the scene changes: the story panel first, the table a beat later. */
+@keyframes panelIn { from { opacity: 0; transform: translateY(1.1em) scale(.985); } }
+.tv.enter .stage > .panel { animation: panelIn .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + var(--lag, 0ms)); }
+.tv.enter .stage > .panel + .panel { --lag: 110ms; }
+.tv.enter .stage .grid > .card { animation: riseIn .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + 220ms + var(--n, 0) * 35ms); }
+.tv .grid > .card:nth-child(2) { --n: 1; } .tv .grid > .card:nth-child(3) { --n: 2; } .tv .grid > .card:nth-child(4) { --n: 3; }
+.tv .grid > .card:nth-child(5) { --n: 4; } .tv .grid > .card:nth-child(6) { --n: 5; } .tv .grid > .card:nth-child(7) { --n: 6; }
+.tv .grid > .card:nth-child(8) { --n: 7; } .tv .grid > .card:nth-child(9) { --n: 8; } .tv .grid > .card:nth-child(10) { --n: 9; }
+.tv .grid > .card:nth-child(11) { --n: 10; } .tv .grid > .card:nth-child(12) { --n: 11; }
+.tv.enter .award { animation: riseIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + 350ms); }
+.tv.enter .award:nth-child(2) { animation-delay: calc(var(--enter-skip, 0ms) + 470ms); }
+.tv.enter .award:nth-child(3) { animation-delay: calc(var(--enter-skip, 0ms) + 590ms); }
+.tv.enter .award:nth-child(4) { animation-delay: calc(var(--enter-skip, 0ms) + 710ms); }
+.tv.enter .again-call { animation: riseIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + 800ms); }
+
+/* A player who has just sat down pops into the table. */
+@keyframes seatIn { from { opacity: 0; transform: scale(.6); } 55% { opacity: 1; transform: scale(1.06); } }
+.tv .stage .grid > .card.enter { animation: seatIn .6s cubic-bezier(.2, .9, .3, 1) both; animation-delay: var(--enter-skip, 0ms); }
+/* A player who has just gone out: one red flash, then the card settles into its faded state. */
+@keyframes goneOut { 0% { opacity: 1; box-shadow: 0 0 0 0 var(--red); } 18% { opacity: 1; transform: translateX(-.25em) rotate(-1.5deg); box-shadow: 0 0 0 .22em var(--red), 0 0 1.6em var(--red); } 36% { transform: translateX(.2em) rotate(1deg); } 54% { opacity: 1; transform: none; box-shadow: 0 0 0 .22em var(--red); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.tv .stage .grid > .card.dead.enter { animation: goneOut 1.3s ease-out both; animation-delay: var(--enter-skip, 0ms); }
+.tv .card .avatar img { transition: filter .8s ease; }
+.tag.voted.enter { animation: pop .45s cubic-bezier(.2, .9, .3, 1) both; animation-delay: var(--enter-skip, 0ms); }
+.tag.voted { background: color-mix(in srgb, var(--green) 30%, var(--panel2)); color: var(--ink); }
+
+/* Progress glides, the clock keeps its beat across redraws. */
+.tv .bar > i { transition: width .7s cubic-bezier(.2, .8, .2, 1); border-radius: 99px; }
+.tv .timer { transition: color .4s ease; transform-origin: 100% 50%; }
+
+/* The vote count as bars: on the verdict card, and on the results panel under it. */
+.tally { display: grid; gap: .32em; margin: .5em 0; }
+.tally-row { display: grid; grid-template-columns: minmax(3.5em, 11em) 1fr 1.4em; gap: .6em; align-items: center; }
+.tally-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally-track { height: .62em; background: rgba(255, 255, 255, .09); border-radius: 99px; overflow: hidden; }
+.tally-track i { display: block; height: 100%; min-width: .62em; background: var(--amber); border-radius: 99px; transform-origin: 0 50%; }
+.tally-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.tally-row.out .tally-track i { background: var(--red); }
+.tally-row.abstain { opacity: .7; }
+.tally-row.abstain .tally-track i { background: var(--muted); }
+.tv .tally-rounds { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; }
+.tv .tally-rounds p { margin: .2em 0; font-size: .8em; letter-spacing: .08em; text-transform: uppercase; }
+.tv.enter .tally-track i { animation: grow .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + 350ms + var(--i, 0) * 90ms); }
+.cine .cine-tally { width: min(24em, 80vw); margin-top: .9em; font-size: .82em; text-align: left; text-shadow: 0 2px 8px #000; animation: fadeUp .5s ease-out 1.6s both; }
+.cine .cine-tally .tally-track { background: rgba(255, 255, 255, .2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.cine .cine-tally .tally-track i { animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(1.8s + var(--i, 0) * 110ms); }
+.tv .leak { margin-top: .5em; }
+
+/* Pack picker: the art carries each tile, the name sits on it. The tagline is read out by the narrator
+   and shown above for the pack in play, so the tiles no longer squeeze it into tiny type. */
+.tv .pack { justify-content: flex-end; min-height: 5.4em; padding: .5em .6em; opacity: .84; background-position: center 22%; transition: transform .25s ease, opacity .25s ease, box-shadow .25s ease, border-color .25s ease, filter .2s ease; }
+.tv .pack > span, .tv .pack.locked > span { display: none; }
+.tv .pack b { font-size: 1em; line-height: 1.1; text-shadow: 0 2px 10px #000, 0 0 2px #000; }
+.tv .pack.picked i { top: .5em; bottom: auto; right: .5em; }
+.tv .pack .lock { top: .5em; bottom: auto; right: .5em; left: .5em; justify-content: center; white-space: nowrap; font-size: .46em; letter-spacing: .06em; }
+.tv .pack.locked { filter: saturate(.7); }
+@media (hover: hover) { .tv .pack:not(.picked):hover { transform: translateY(-.18em); opacity: 1; filter: none; } }
+.tv .hero .keyart { transition: object-position .8s ease; }
+
+/* Overlays arrive instead of appearing. */
+@keyframes noticeIn { from { opacity: 0; transform: translate(-50%, -160%); } }
+.tv .notice { animation: noticeIn .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+@keyframes shopIn { from { opacity: 0; transform: translateY(1.5em) scale(.97); } }
+.shop { animation: fadeIn .25s ease-out both; }
+.shop-card { animation: shopIn .4s cubic-bezier(.2, .9, .3, 1.05) both; }
+.tv .recap.enter { animation: fadeIn .4s ease-out both; animation-delay: var(--enter-skip, 0ms); }
+.tv .recap.enter .day { animation: riseIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + 120ms); }
+.tv .recap.enter .day:nth-child(2) { animation-delay: calc(var(--enter-skip, 0ms) + 200ms); }
+.tv .recap.enter .day:nth-child(3) { animation-delay: calc(var(--enter-skip, 0ms) + 280ms); }
+.tv .recap.enter .day:nth-child(n+4) { animation-delay: calc(var(--enter-skip, 0ms) + 360ms); }
+.tv .speaker { transition: transform .45s cubic-bezier(.2, .9, .3, 1.1), opacity .45s ease, border-color .45s ease, box-shadow .45s ease; }
+.tv .host-bar { align-items: center; }
+
+/* Cinematics: one picture fades into the next once it has loaded, and each card's words fade in,
+   instead of the whole overlay cutting from scene to scene (src/client/fx.ts cinematic). */
+.cine .arts { position: absolute; inset: 0; overflow: hidden; }
+.cine .art { opacity: 0; transition: opacity .9s ease; will-change: opacity, transform; }
+.cine .art.in { opacity: 1; }
+.cine:not(.has-art) .shade { display: none; }
+.cine .shade { transition: background .9s ease; }
+@keyframes cineBodyIn { from { opacity: 0; } }
+.cine .cine-body { animation: cineBodyIn .55s ease-out both; }
+.cine.hide .cine-body { animation: none; }
+
+/* ================================ Phone ================================ */
+
+/* The phone page never rubber-bands into a reload, fills the screen, and clears the notch and home bar. */
+body.phone-page { position: relative; z-index: 0; min-height: 100vh; min-height: 100dvh; overscroll-behavior-y: contain; }
+html:has(body.phone-page) { overscroll-behavior-y: contain; }
+.phone { min-height: 100vh; min-height: 100dvh; padding: 1rem max(1rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+
+/* Night falls and lifts as a fade over the whole screen, in the pack's own night colours. */
+body.phone-page { --night-a: #1a1f3d; --night-b: #070912; }
+body.phone-page[data-pack="mafia-classic"] { --night-a: #2a1410; --night-b: #070403; }
+body.phone-page[data-pack="wizard-world"] { --night-a: #231a4d; --night-b: #05040e; }
+body.phone-page[data-pack="deep-space"] { --night-a: #0c1a2a; --night-b: #020305; }
+body.phone-page[data-pack="yakuza"] { --night-a: #1b1440; --night-b: #05040b; }
+body.phone-page.night, body.phone-page[data-pack].night { background: var(--bg); }
+body.phone-page::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1s ease; background: radial-gradient(ellipse at top, var(--night-a) 0%, var(--night-b) 70%); }
+body.phone-page.night::before { opacity: 1; }
+
+/* Who you are and where the game is stay in view while the page scrolls. */
+.phone .topbar { position: sticky; top: 0; z-index: 4; margin: -1rem -1rem 0; padding: max(.7rem, env(safe-area-inset-top)) 1rem .7rem; background: var(--bg); background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+body.phone-page.night .topbar { background: color-mix(in srgb, var(--night-a) 70%, transparent); }
+.phone .topbar .tag.phase { padding: .3em .8em; flex: none; white-space: nowrap; }
+/* A long name gives way before the line breaks in two. */
+.phone .topbar .grow { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .offline { z-index: 6; }
+
+/* Each new step of the game arrives; taps in between redraw without any movement. */
+.phone.enter > :not(.topbar):not(.offline) { animation: riseIn .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + var(--lag, 0ms)); }
+.phone.enter > :nth-child(3) { --lag: 60ms; } .phone.enter > :nth-child(4) { --lag: 120ms; } .phone.enter > :nth-child(n+5) { --lag: 180ms; }
+.phone.enter .tag.phase { animation: pop .5s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + 150ms); }
+
+/* Buttons are easy to hit and answer the finger at once. */
+.phone button { min-height: 48px; }
+.phone .targets button { min-height: 58px; border: 2px solid transparent; }
+.phone .targets button.picked { outline: none; border-color: var(--amber); }
+.phone .actions button { flex: 1 1 auto; }
+.phone .actions button.picked, .phone button.ghost.picked { outline: none; box-shadow: inset 0 0 0 2px var(--amber); }
+@keyframes tapPulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--amber) 75%, transparent); } to { box-shadow: 0 0 0 16px transparent; } }
+.phone button.tapped { animation: tapPulse .5s ease-out; }
+.phone .cast-picker button { transition: transform .15s ease, border-color .2s ease, background-color .2s ease, opacity .3s ease; }
+.phone .cast-picker button.picked .avatar { box-shadow: 0 0 0 3px var(--amber); }
+.phone .cast-picker .avatar img { transition: filter .4s ease; }
+.phone input { min-height: 52px; font-size: 1.05em; }
+.phone input.code-in { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; }
+.phone input.code-in::placeholder { letter-spacing: normal; font-weight: 400; text-transform: none; }
+.phone button .dots { font-size: .9em; }
+.phone .panel.center > .dots { display: flex; justify-content: center; margin: .9em 0 .2em; color: var(--amber); font-size: 1.5em; }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.phone .err { animation: shake .4s ease-out; }
+
+/* The secret role card opens like a card being turned, and says with a chevron that it can be tapped. */
+.phone .rolecard { cursor: pointer; transition: border-color .35s ease, box-shadow .35s ease; }
+.phone .rolecard.spies { box-shadow: 0 10px 34px color-mix(in srgb, var(--spy) 28%, transparent); }
+.phone .rolecard.employees { box-shadow: 0 10px 34px color-mix(in srgb, var(--emp) 20%, transparent); }
+.phone .rolecard.neutral { box-shadow: 0 10px 34px color-mix(in srgb, var(--neutral) 20%, transparent); }
+.phone .rolecard .chev { flex: none; width: .6em; height: .6em; margin: -.2em .2em 0 .4em; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .3s ease; }
+.phone .rolecard:not(.closed) .chev { transform: translateY(.3em) rotate(-135deg); }
+@keyframes roleOpen { from { opacity: 0; transform: perspective(700px) rotateX(-38deg) translateY(-10px); } }
+.phone .rolecard.enter:not(.closed) > div:last-child { transform-origin: 50% 0; animation: roleOpen .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--enter-skip, 0ms); }
+@keyframes roleShut { from { transform: scale(1.02); } }
+.phone .rolecard.enter.closed { animation: roleShut .3s ease-out both; animation-delay: var(--enter-skip, 0ms); }
+
+/* Done for the night: a tick that draws itself, once. */
+.tick { display: block; width: 3.4em; height: 3.4em; margin: .2em auto .6em; fill: none; stroke: var(--green); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.tick circle { stroke-dasharray: 145; opacity: .4; }
+.tick path { stroke-dasharray: 36; }
+@keyframes drawRing { from { stroke-dashoffset: 145; } }
+@keyframes drawTick { from { stroke-dashoffset: 36; } }
+.done.enter .tick circle { animation: drawRing .6s ease-out both; animation-delay: var(--enter-skip, 0ms); }
+.done.enter .tick path { animation: drawTick .35s ease-out both; animation-delay: calc(var(--enter-skip, 0ms) + 380ms); }
+.phone .teampicks li { transition: background-color .3s ease; }
+/* While the TV tells the opening story the phone only points at it. (The icon used to carry the class
+   `tv`, which is also the TV page's root class, so it was laid out as a whole TV screen.) */
+.phone .intro-wait { padding: 2em 1em; }
+.phone .intro-wait .tv-icon { display: block; font-size: 3em; line-height: 1.2; animation: tvGlow 2.4s ease-in-out infinite alternate; animation-delay: var(--now, 0ms); }
+@keyframes tvGlow { from { transform: scale(.94); filter: drop-shadow(0 0 0 transparent); } to { transform: scale(1.04); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--amber) 70%, transparent)); } }
+
+/* The stamp lands across the portrait, so the name under it stays readable in every pack's font. */
+.cine:not(.death) .victim:has(.avatar) .stamp { top: 38%; }
+
+/* ---- Less motion for anyone who has asked their device for it: everything still appears, nothing moves. ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .confetti { display: none; }
+}

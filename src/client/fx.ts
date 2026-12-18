@@ -6,6 +6,8 @@
  * while the narrator talks.
  */
 
+import { preload } from './motion.ts';
+
 let audioCtx: AudioContext | null = null;
 let muted = localStorage.getItem('mf-muted') === '1';
 let voice: SpeechSynthesisVoice | null = null;
@@ -311,6 +313,8 @@ export function sting(kind: Sting): void {
 }
 
 let cineTimer: ReturnType<typeof setTimeout> | null = null;
+/** How long one cinematic picture takes to fade into the next (matches `.cine .art` in public/polish.css). */
+const ART_FADE_MS = 900;
 
 /**
  * Shows a full-screen cinematic overlay, optionally over a piece of the current pack's art.
@@ -323,12 +327,62 @@ export function cinematic(html: string, ms: number, cls = '', art = ''): void {
     el.id = 'cine';
     document.body.appendChild(el);
   }
+  const showing = el.classList.contains('show');
   el.className = `cine show ${cls} ${art ? 'has-art' : ''}`;
-  el.innerHTML = `${art ? `<div class="art" style="background-image:url(/packs/${packId}/art/${art}.webp)"></div><div class="shade"></div>` : ''}<div class="cine-body">${html}</div>`;
+  let arts = el.querySelector<HTMLElement>(':scope > .arts');
+  if (!arts) {
+    el.innerHTML = '<div class="arts"></div><div class="shade"></div><div class="cine-body"></div>';
+    arts = el.querySelector<HTMLElement>(':scope > .arts')!;
+  }
+  // An overlay that opens afresh starts from an empty frame; one that is already up cross-fades.
+  if (!showing) {
+    arts.replaceChildren();
+    delete arts.dataset.url;
+  }
+  const url = art ? `/packs/${packId}/art/${art}.webp` : '';
+  if ((arts.dataset.url ?? '') !== url) {
+    arts.dataset.url = url;
+    const stage = arts;
+    const old = Array.from(stage.children) as HTMLElement[];
+    const clear = () => setTimeout(() => old.forEach((o) => o.remove()), ART_FADE_MS);
+    if (url) {
+      const layer = document.createElement('div');
+      layer.className = 'art';
+      layer.style.backgroundImage = `url(${url})`;
+      stage.appendChild(layer);
+      // The picture fades in over the last one only once it has loaded, so no scene ever shows half a picture.
+      void preload(url).then(() => {
+        if (stage.dataset.url !== url) return layer.remove();
+        void layer.offsetWidth;
+        layer.classList.add('in');
+        clear();
+      });
+    } else {
+      old.forEach((o) => o.classList.remove('in'));
+      clear();
+    }
+  }
+  // A fresh body element, so the words of every card make their own entrance.
+  const body = document.createElement('div');
+  body.className = 'cine-body';
+  body.innerHTML = html;
+  el.querySelector(':scope > .cine-body')!.replaceWith(body);
   // A click anywhere puts the overlay away, so it can never trap the host behind it.
   el.onclick = () => closeCinematic();
   if (cineTimer) clearTimeout(cineTimer);
   cineTimer = setTimeout(closeCinematic, ms);
+}
+
+/** The art for a cinematic, as a URL, so a screen can load it before the scene that needs it. */
+export function cineArtUrl(art: string): string {
+  return `/packs/${packId}/art/${art}.webp`;
+}
+
+let onClosed: () => void = () => {};
+
+/** Registers what to do when a cinematic starts to leave, so the screen underneath can make its entrance. */
+export function onCinematicClosed(cb: () => void): void {
+  onClosed = cb;
 }
 
 /** Fades the cinematic overlay out, if one is showing. */
@@ -339,15 +393,19 @@ export function closeCinematic(): void {
   if (!el || !el.classList.contains('show')) return;
   el.classList.remove('show');
   el.classList.add('hide');
+  onClosed();
   // Belt and braces: once the fade is over the overlay is taken out of the page's way entirely.
   cineTimer = setTimeout(() => {
     if (el.classList.contains('hide')) el.classList.add('gone');
   }, 700);
 }
 
-/** Simple confetti burst for the Employee win. */
+/** Simple confetti burst for the town's win. */
 export function confetti(): void {
-  const colors = ['#4aa3ff', '#f4b23e', '#3fbf7f', '#f5f3ee', '#d65ce6'];
+  // The confetti wears the current pack's colours.
+  const theme = getComputedStyle(document.documentElement);
+  const colors = ['--emp', '--amber', '--green', '--ink', '--magenta'].map((v) => theme.getPropertyValue(v).trim()).filter(Boolean);
+  if (!colors.length) colors.push('#f4b23e');
   const host = document.createElement('div');
   host.className = 'confetti';
   for (let i = 0; i < 120; i++) {
