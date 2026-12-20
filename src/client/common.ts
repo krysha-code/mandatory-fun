@@ -487,3 +487,16 @@ export function fmt(sec: number | null): string {
   if (sec === null) return '';
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
+
+/**
+ * A key handler that runs `then` on Enter (a phone keyboard's Next or Go key) and leaves every other key alone.
+ * It never returns a value: a handler set as `el.onkeydown` that returns false cancels the key, so a handler
+ * written as `e.key === 'Enter' && ...` blocks all typing in the box.
+ */
+export function onEnter(then: () => void): (e: { key: string; preventDefault: () => void }) => void {
+  return (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    then();
+  };
+}

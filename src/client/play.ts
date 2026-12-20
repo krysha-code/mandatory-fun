@@ -1,5 +1,5 @@
 /** Phone screen: private role, night tasks, Sworn Statements and votes. No sound, no vibration. */
-import { applyPack, artUrl, avatar, characterOf, connect, esc, nameTag, factionLabel, loadPack, loadPackList, setCast, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
+import { applyPack, artUrl, avatar, characterOf, connect, esc, nameTag, onEnter, factionLabel, loadPack, loadPackList, setCast, ui, variant, type Narration, type Pack, type RoleInfo, type ServerState } from './common.ts';
 import type { Role, SpyAction } from '../engine/types.ts';
 import { entering, enterStyle, keepAwake, markEntering } from './motion.ts';
 
@@ -345,8 +345,9 @@ function render(): void {
     };
     btn.onclick = join;
     // The keyboard's own Next and Go keys work the form, so nobody has to hunt for the button.
-    codeIn.onkeydown = (e) => e.key === 'Enter' && (e.preventDefault(), nameIn.focus());
-    nameIn.onkeydown = (e) => e.key === 'Enter' && (e.preventDefault(), join());
+    // Every other key must pass through untouched, or the boxes refuse typing: see onEnter.
+    codeIn.onkeydown = onEnter(() => nameIn.focus());
+    nameIn.onkeydown = onEnter(join);
     markEntering(app, 'phone', 'join', 500);
     keepAwake(false);
     return;
