@@ -156,7 +156,7 @@ const waitFor = async (pred, ms, what) => {
   return false;
 };
 
-const NAMES = ['Kris', 'Maya', 'Jonas', 'Priya', 'Diego', 'Lena', 'Omar', 'Sofia', 'Ben', 'Aiko', 'Tom', 'Zoë', 'Extra'];
+const NAMES = ['Kris', 'Maya', 'Jonas', 'Priya', 'Diego', 'Lena', 'Omar', 'Sofia', 'Ben', 'Aiko', 'Tom', 'Zoë', 'Hana', 'Marco', 'Nadia', 'Felix', 'Extra'];
 const phones = [];
 async function openPhone(name, { viewport = { width: 390, height: 760 }, proxy, ctx } = {}) {
   proxy ??= await makeProxy();

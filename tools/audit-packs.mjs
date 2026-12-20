@@ -5,6 +5,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 const J = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const index = J('data/packs/index.json');
+const balance = J('data/balance.json');
 const src = ['src/client/tv.ts', 'src/client/play.ts', 'src/client/common.ts', 'src/client/fx.ts', ...readdirSync('src/client').filter((f) => !['tv.ts', 'play.ts', 'common.ts', 'fx.ts'].includes(f) && f.endsWith('.ts')).map((f) => `src/client/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n');
 const uniq = (re) => [...new Set([...src.matchAll(re)].map((m) => m[1]))];
 // Keys only a pack with that rule switched on needs (see OPTIONAL in tests/packs.test.ts).
@@ -38,7 +39,13 @@ for (const id of index.packs) {
   const missArt = [...new Set(want)].filter((n) => typeof n === 'string' && !art.has(n));
   if (missArt.length) out.push(`art named in pack.json but not on disk: ${missArt.join(', ')}`);
   if (pack.portraits.length !== pack.botNames.length) out.push(`portraits (${pack.portraits.length}) and botNames (${pack.botNames.length}) differ`);
-  if (pack.portraits.length < 12) out.push(`only ${pack.portraits.length} characters for up to 12 players`);
+  const seats = pack.players?.maxPlayers ?? balance.maxPlayers;
+  if (pack.portraits.length < seats) out.push(`only ${pack.portraits.length} characters for up to ${seats} players`);
+  for (const [n, preset] of Object.entries(pack.players?.presets ?? {})) {
+    const dealt = Object.entries(preset).reduce((a, [k, v]) => (k.startsWith('_') ? a : a + v), 0);
+    if (dealt !== Number(n)) out.push(`players.presets[${n}] deals ${dealt} roles`);
+  }
+  for (let n = balance.maxPlayers + 1; n <= seats; n++) if (!pack.players?.presets?.[n]) out.push(`no role deal for ${n} players`);
   const noDeath = pack.portraits.filter((f) => !(a.characterDeaths ?? []).includes(f));
   if (noDeath.length) out.push(`characters without their own death scene: ${noDeath.join(', ')}`);
   const manifest = existsSync(`${pub}/audio/manifest.json`) ? J(`${pub}/audio/manifest.json`) : {};

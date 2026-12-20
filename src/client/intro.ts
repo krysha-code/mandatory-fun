@@ -85,7 +85,7 @@ export function openIntro(o: IntroOptions): IntroStage {
       <div class="t">${escText(o.storyTitle)}</div>
       <div class="c"><span>${escText(o.chapterLabel)}</span>${escText(o.chapterTitle)}</div>
     </div>
-    <div class="intro-cast n${o.cast.length > 8 ? 12 : o.cast.length > 6 ? 8 : 6}">
+    <div class="intro-cast n${o.cast.length > 12 ? 16 : o.cast.length > 8 ? 12 : o.cast.length > 6 ? 8 : 6}">
       <h3>${escText(o.castTitle)}</h3>
       <div class="cards">${o.cast.map((c, i) => `<div class="c" style="--i:${i};--tilt:${((i * 37) % 7) - 3}deg">${c.avatar}<div class="nm">${c.name}</div>${c.tally ? `<div class="tally">${c.tally}</div>` : ''}</div>`).join('')}</div>
     </div>

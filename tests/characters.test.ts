@@ -101,10 +101,23 @@ test('switching packs keeps everyone in the same place in the cast', () => {
   const { rooms, room, seats } = lobby(2);
   rooms.addBots(room, 1);
   rooms.pickFace(room, seats[0], 4);
+  rooms.pickFace(room, seats[1], 7);
   const faces = room.seats.map((s) => s.face);
   rooms.setPack(room, 'corporate-hell');
   assert.deepEqual(room.seats.map((s) => s.face), faces);
   assert.equal(room.seats[2].name, OTHER_CAST[room.seats[2].face]);
+});
+
+test('switching to a pack with a smaller cast moves only the players whose character is not in it', () => {
+  // Mafia Classic has more characters than the other packs (it seats more players).
+  assert.ok(CAST.length > OTHER_CAST.length);
+  const { rooms, room, seats } = lobby(2);
+  rooms.pickFace(room, seats[0], 4);
+  assert.equal(seats[1].face, LAST - 1);
+  rooms.setPack(room, 'corporate-hell');
+  assert.equal(seats[0].face, 4);
+  assert.ok(seats[1].face < OTHER_CAST.length);
+  assert.ok(unique(room));
 });
 
 test('a seat freed by a removed player can be chosen by someone else', () => {

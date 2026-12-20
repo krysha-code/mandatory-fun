@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { EngineText } from '../engine/text.ts';
+import type { PackPlayers } from '../engine/game.ts';
 import type { RulesConfig } from '../engine/types.ts';
 
 /** The parts of a pack the server needs. The browser reads the rest of pack.json itself. */
@@ -17,6 +18,8 @@ export interface Pack {
   engineText?: Partial<EngineText>;
   /** The pack's own rule switches, laid over data/balance.json `rules` when a room deals a game. */
   rules?: Partial<RulesConfig>;
+  /** The pack's own table sizes: a higher player limit and the role deals for the extra sizes. */
+  players?: PackPlayers;
   /** Scene art per slot; a slot with a list has several interchangeable versions. */
   art?: Record<string, string | string[]>;
   /**

@@ -4,7 +4,7 @@ Source of truth for the first playable build. Where this differs from `handoff/G
 this wins. Full reasoning: https://claude.ai/artifact/Tf29Kyp1YQbh7Mw8mB2R8D
 
 ## Players and roles
-6 to 12 players. Presets live in `data/balance.json`; roles and wording in each pack's `data/packs/<pack>/roles.json` (see `design/packs.md`; role names below are the Corporate Hell names).
+6 to 12 players (Mafia Classic seats up to 16 with its own deals for 13 to 16, see `design/packs.md` "Table sizes"). Presets live in `data/balance.json`; roles and wording in each pack's `data/packs/<pack>/roles.json` (see `design/packs.md`; role names below are the Corporate Hell names).
 
 | Role | Side | Night ability |
 | --- | --- | --- |

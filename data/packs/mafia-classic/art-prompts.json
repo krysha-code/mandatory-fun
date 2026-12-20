@@ -68,6 +68,26 @@
       "prompt": "Don Cannoli, a tiny, completely bald elderly crime boss with enormous bushy white eyebrows, small round gold glasses and a clean-shaven wrinkled face, wearing a cream white dinner jacket with a gold bow tie, chin raised with absurd solemn dignity, cradling a fluffy white Pomeranian dog wearing a matching gold bow tie. An original character: not a likeness of any actor or film character."
     },
     {
+      "id": "portrait-carmela-curlers",
+      "kind": "portrait",
+      "prompt": "Carmela Curlers, a sharp-eyed neighborhood hairdresser and champion gossip with a towering beehive of jet-black hair stuffed with oversized pink curlers, cat-eye glasses on a chain, bright red lipstick and a leopard-print smock, leaning in with one hand cupped to her mouth mid-whisper and a comb and hairspray can in the other."
+    },
+    {
+      "id": "portrait-lucky-luigi",
+      "kind": "portrait",
+      "prompt": "Lucky Luigi, a scrawny, endlessly optimistic gambler who is the unluckiest man alive: a black eye, a bandaged nose, one arm in a sling, a crumpled green pinstripe suit with a wilted four-leaf clover in the lapel and a dented fedora, grinning hopefully with a gold tooth while holding up a pair of dice that show snake eyes."
+    },
+    {
+      "id": "portrait-diva-ottavia",
+      "kind": "portrait",
+      "prompt": "Diva Ottavia, a grand and enormous opera singer with a huge auburn updo topped by a glittering tiara, dramatic stage makeup with a beauty mark, a deep purple velvet gown, long white gloves and ropes of pearls, head thrown back mid-aria with her mouth wide open and one hand pressed to her chest, a wine glass shattering beside her from the high note."
+    },
+    {
+      "id": "portrait-pigeon-pasquale",
+      "kind": "portrait",
+      "prompt": "Pigeon Pasquale, a gentle, scruffy old rooftop pigeon keeper with a wispy grey beard, a patched brown overcoat, fingerless gloves and a flat cap, with fat grey pigeons perched on his cap, both shoulders and one outstretched finger, a paper bag of breadcrumbs in his pocket and a blissful, slightly bewildered smile."
+    },
+    {
       "id": "splash-title",
       "kind": "scene",
       "prompt": "Key art: a large comedic 'family' gathered around a long table with a red-checkered tablecloth piled with spaghetti, wine and cannoli, lit by one dramatic hanging lamp against deep shadow. A tiny, completely bald old boss with enormous bushy white eyebrows, round gold glasses and a cream white dinner jacket sits at the centre holding a fluffy white Pomeranian, flanked by a huge bodyguard, a fierce tiny grandmother, an elegant widow in black, a flashy wiseguy and a nervous priest. Everyone eyes each other with theatrical suspicion. Composed like an overly serious crime-film poster."
@@ -222,6 +242,38 @@
         "public/packs/mafia-classic/art/portrait-don-cannoli.webp"
       ],
       "prompt": "The star of this picture is Don Cannoli, a tiny, completely bald elderly crime boss with enormous bushy white eyebrows, small round gold glasses and a clean-shaven wrinkled face, wearing a cream white dinner jacket with a gold bow tie, chin raised with absurd solemn dignity, cradling a fluffy white Pomeranian dog wearing a matching gold bow tie. An original character: not a likeness of any actor or film character. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A grand study at night. A huge red leather armchair sits empty with a pair of small round gold glasses and a gold bow tie on the cushion; beside it a comically giant cannoli has toppled off a silver cart. A fluffy white Pomeranian howls at the ceiling. His tiny ghost floats above the chair, chin raised with absurd solemn dignity."
+    },
+    {
+      "id": "death-carmela-curlers",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-carmela-curlers.webp"
+      ],
+      "prompt": "The star of this picture is Carmela Curlers, a sharp-eyed neighborhood hairdresser and champion gossip with a towering beehive of jet-black hair stuffed with oversized pink curlers, cat-eye glasses on a chain, bright red lipstick and a leopard-print smock, leaning in with one hand cupped to her mouth mid-whisper and a comb and hairspray can in the other. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: Her little hair salon in the morning. A big chrome hood hair dryer chair sits empty and still humming, with a pair of cat-eye glasses and a trail of pink curlers on the seat; an enormous cloud of hairspray hangs in the air in the shape of a question mark. Three customers under neighboring dryers hold up gossip magazines and pretend they saw nothing. Her ghost floats above the chair, still whispering gossip into the ear of a startled customer."
+    },
+    {
+      "id": "death-lucky-luigi",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-lucky-luigi.webp"
+      ],
+      "prompt": "The star of this picture is Lucky Luigi, a scrawny, endlessly optimistic gambler who is the unluckiest man alive: a black eye, a bandaged nose, one arm in a sling, a crumpled green pinstripe suit with a wilted four-leaf clover in the lapel and a dented fedora, grinning hopefully with a gold tooth while holding up a pair of dice that show snake eyes. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A back-alley dice game at night under a single street lamp. A grand piano has fallen from above and lies smashed flat on the cobblestones with a dented fedora and a wilted four-leaf clover resting on top of it; beside it a horseshoe, a broken mirror and a black cat. Two dice on the ground show double sixes at last. His ghost floats above the piano looking down at the winning dice, throwing his one good arm up in exasperation."
+    },
+    {
+      "id": "death-diva-ottavia",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-diva-ottavia.webp"
+      ],
+      "prompt": "The star of this picture is Diva Ottavia, a grand and enormous opera singer with a huge auburn updo topped by a glittering tiara, dramatic stage makeup with a beauty mark, a deep purple velvet gown, long white gloves and ropes of pearls, head thrown back mid-aria with her mouth wide open and one hand pressed to her chest, a wine glass shattering beside her from the high note. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: The stage of a small neighborhood opera house, red velvet curtains and gold footlights. A huge crystal chandelier has come down and sits on the stage boards with a glittering tiara and a pair of long white gloves beside it; roses thrown by the audience are scattered everywhere and every window and wine glass in the house is cracked. Her ghost floats center stage, still holding the final high note with one hand on her chest, taking a magnificent bow to an empty house."
+    },
+    {
+      "id": "death-pigeon-pasquale",
+      "kind": "scene",
+      "refs": [
+        "public/packs/mafia-classic/art/portrait-pigeon-pasquale.webp"
+      ],
+      "prompt": "The star of this picture is Pigeon Pasquale, a gentle, scruffy old rooftop pigeon keeper with a wispy grey beard, a patched brown overcoat, fingerless gloves and a flat cap, with fat grey pigeons perched on his cap, both shoulders and one outstretched finger, a paper bag of breadcrumbs in his pocket and a blissful, slightly bewildered smile. This character has just been comically bumped off and appears in the scene as a translucent pale-blue cartoon GHOST with a tiny golden halo, floating a little above the ground. The ghost must be clearly recognisable as exactly the same character as in the LAST reference image (same face, hair, outfit and props), drawn large, in the front third of the picture, expressive and funny. No dead body is visible anywhere. Setting: A tenement rooftop at dawn with a wooden pigeon coop and laundry lines. A flat cap, a patched overcoat and a spilled paper bag of breadcrumbs lie in a heap, and dozens of fat pigeons stand around the heap with their heads bowed in mourning, one of them wearing a tiny black armband. His ghost floats above the coop with ghost pigeons perched on his shoulders, sadly offering the flock one last handful of crumbs."
     },
     {
       "id": "bg-night-docks",

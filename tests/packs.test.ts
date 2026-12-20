@@ -40,9 +40,12 @@ for (const id of ids) {
     assert.equal(narr.survey.length, narr.surveyAnswers.length);
   });
 
-  test(`${id}: has a full cast of 12 unique characters with names that fit a seat`, () => {
-    assert.equal(pack.portraits.length, balance.maxPlayers);
-    assert.equal(new Set(pack.botNames).size, balance.maxPlayers);
+  test(`${id}: has a full cast of unique characters, one per seat, with names that fit a seat`, () => {
+    // A pack may seat more than the shared limit (pack.json `players`); it then needs a character for every seat.
+    const seats = pack.players?.maxPlayers ?? balance.maxPlayers;
+    assert.equal(pack.portraits.length, seats);
+    assert.equal(new Set(pack.botNames).size, seats);
+    assert.equal(new Set(pack.portraits).size, seats);
     for (const n of pack.botNames) assert.ok(n.length <= 18, n);
   });
 
