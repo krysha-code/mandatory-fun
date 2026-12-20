@@ -1,5 +1,5 @@
 /**
- * Rooms: one host screen (the TV), up to 12 phones, one game at a time.
+ * Rooms: one host screen (the TV), up to `maxPlayers` phones (12, or more in a pack with a bigger cast), one game at a time.
  * The server owns timers. Phones and TV only ever see their own projection of the state.
  */
 import { randomBytes, randomInt } from 'node:crypto';
@@ -7,6 +7,7 @@ import type { WebSocket } from 'ws';
 import {
   advance,
   autofillNight,
+  balanceForPack,
   createGame,
   dealAround,
   deckOf,
@@ -220,7 +221,8 @@ export class RoomManager {
       this.maybeEarly(room);
       return { seat: existing };
     }
-    if (room.seats.length >= this.balance.maxPlayers) return { error: `This room is full (${this.balance.maxPlayers} players).` };
+    const max = this.balanceOf(room).maxPlayers;
+    if (room.seats.length >= max) return { error: `This room is full (${max} players).` };
     if (!clean) return { error: 'Enter a name' };
     if (byName) return { error: 'That name is taken in this room. If that is you on another screen, close it there, wait ten seconds and try again.' };
     if (room.seats.some((s) => s.name.toLowerCase() === clean.toLowerCase())) return { error: 'That name is taken in this room' };
@@ -245,7 +247,7 @@ export class RoomManager {
   }
 
   addBots(room: Room, count: number): void {
-    for (let i = 0; i < count && room.seats.length < this.balance.maxPlayers; i++) {
+    for (let i = 0; i < count && room.seats.length < this.balanceOf(room).maxPlayers; i++) {
       const bot: Seat = { id: randomBytes(4).toString('hex'), name: '', token: randomBytes(12).toString('hex'), socket: null, bot: true, face: this.freeFace(room, false) };
       room.seats.push(bot);
       this.nameBot(room, bot);
@@ -297,6 +299,11 @@ export class RoomManager {
     return this.packSet.packs.get(room.pack)!;
   }
 
+  /** The balance data the room's pack plays with: a pack may seat more players than the shared limit (pack.json `players`). */
+  private balanceOf(room: Room): BalanceData {
+    return balanceForPack(this.balance, this.packOf(room).players);
+  }
+
   /**
    * Host picks the theme pack in the lobby. Everyone keeps their place in the cast, so they become the
    * new pack's character in that place, and test bots are renamed to match.
@@ -308,6 +315,10 @@ export class RoomManager {
       const x = expansionOf(this.store, id)!;
       return `${this.packSet.packs.get(id)!.name} is part of the ${x.name}. Unlock it to play.`;
     }
+    // A table bigger than the other pack seats stays where it is: nobody is dropped by a change of story.
+    const next = this.packSet.packs.get(id)!;
+    const max = balanceForPack(this.balance, next.players).maxPlayers;
+    if (room.seats.length > max) return `${next.name} seats up to ${max} players, and ${room.seats.length} are at this table. Remove ${room.seats.length - max} to switch.`;
     this.switchPack(room, id);
     return null;
   }
@@ -408,7 +419,7 @@ export class RoomManager {
    */
   fixedProblem(room: Room): string | null {
     const fixed = Object.values(this.fixedNow(room));
-    const preset = this.balance.presets[String(room.seats.length)];
+    const preset = this.balanceOf(room).presets[String(room.seats.length)];
     if (!fixed.length || !preset) return null;
     const r = dealAround(deckOf(preset), fixed);
     if (r.ok || !r.problem) return null;
@@ -456,7 +467,7 @@ export class RoomManager {
     const fixed = this.fixedNow(room);
     room.game = createGame(
       room.seats.map((s) => ({ id: s.id, name: s.name })),
-      { seed: randomInt(2 ** 31), balance: this.balance, reveal: room.reveal, text: this.packOf(room).engineText, rules: this.packOf(room).rules, fixed },
+      { seed: randomInt(2 ** 31), balance: this.balanceOf(room), reveal: room.reveal, text: this.packOf(room).engineText, rules: this.packOf(room).rules, fixed },
     );
     room.rigged = Object.keys(fixed).length > 0;
     room.gamesPlayed++;
@@ -783,7 +794,7 @@ export class RoomManager {
       story: room.game ? room.story : null,
       replay: { streak: room.streak, max: this.replayCap() },
       minPlayers: this.balance.minPlayers,
-      maxPlayers: this.balance.maxPlayers,
+      maxPlayers: this.balanceOf(room).maxPlayers,
       // Everyone may know that roles were fixed (so nobody can do it on the quiet); only the desk knows which.
       playtest: { set: Object.keys(this.fixedNow(room)).length, thisGame: !!g && room.rigged },
       game: g ? publicView(g) : null,
@@ -796,7 +807,7 @@ export class RoomManager {
     if (room.desks.size) {
       const dealt: Record<string, Role> = {};
       if (g) for (const p of g.players) dealt[p.id] = p.role;
-      const size = this.balance.presets[String(room.seats.length)];
+      const size = this.balanceOf(room).presets[String(room.seats.length)];
       const desk = { fixed: this.fixedNow(room), problem: this.fixedProblem(room), dealt: g ? dealt : null, preset: size ?? null };
       const deskMsg = JSON.stringify({ t: 'state', role: 'host', ...base, store, desk });
       for (const d of room.desks) if (d.readyState === 1) d.send(deskMsg);

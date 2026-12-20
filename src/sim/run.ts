@@ -1,21 +1,24 @@
 /**
  * Balance simulator. Plays thousands of bot games per player count and reports Spy win rate.
  * Usage: npm run sim -- [gamesPerCount] [reveal] [--pack <id>]
- * --pack applies that pack's own rule switches (pack.json `rules`) on top of data/balance.json.
+ * --pack applies that pack's own rule switches (pack.json `rules`) and table sizes (`players`) on top of data/balance.json.
  * Target (Gate 1): Spy win rate between 40% and 55% for every player count.
  */
 import { readFileSync } from 'node:fs';
-import { createGame, type BalanceData } from '../engine/game.ts';
+import { balanceForPack, createGame, type BalanceData, type PackPlayers } from '../engine/game.ts';
 import type { RevealMode, RulesConfig } from '../engine/types.ts';
 import { DEFAULT_BOTS, playBotGame } from './bots.ts';
 
-const balance = JSON.parse(readFileSync(new URL('../../data/balance.json', import.meta.url), 'utf8')) as BalanceData;
+const shared = JSON.parse(readFileSync(new URL('../../data/balance.json', import.meta.url), 'utf8')) as BalanceData;
 const args = process.argv.slice(2);
 const packAt = args.indexOf('--pack');
 const packId = packAt >= 0 ? args.splice(packAt, 2)[1] : null;
-const packRules = packId
-  ? ((JSON.parse(readFileSync(new URL(`../../data/packs/${packId}/pack.json`, import.meta.url), 'utf8')) as { rules?: Partial<RulesConfig> }).rules ?? {})
+const packJson = packId
+  ? (JSON.parse(readFileSync(new URL(`../../data/packs/${packId}/pack.json`, import.meta.url), 'utf8')) as { rules?: Partial<RulesConfig>; players?: PackPlayers })
   : {};
+const packRules = packJson.rules ?? {};
+// A pack with its own table sizes (pack.json `players`) is simulated at those sizes too.
+const balance = balanceForPack(shared, packJson.players);
 const games = Number(args[0] ?? 3000);
 const reveal = (args[1] ?? balance.rules.defaultReveal) as RevealMode;
 const minutesPerDay = 5;

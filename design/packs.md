@@ -41,7 +41,9 @@ deliberate. One tuned ruleset means a new pack is a writing and art job, not a r
   characters, quotes, likenesses or musical themes. Every character, line and track is original.
 - **Cast (portraits and test-bot names):** Big Sal, Nonna Lucia, Vinnie Watches, Donna Bianca,
   Father Fettuccine, Gina Pistachio, Frankie the Fish, Rosa the Florist, Accordion Aldo,
-  Officer O'Malley, Tiny Tino, Don Cannoli.
+  Officer O'Malley, Tiny Tino, Don Cannoli, and four added Dec 20, 2026 for tables of 13 to 16:
+  Carmela Curlers (the hairdresser who knows everything), Lucky Luigi (the unluckiest gambler alive),
+  Diva Ottavia (the opera singer) and Pigeon Pasquale (the rooftop pigeon keeper).
 - **Art:** same thick-outline cel-shaded cartoon style as Corporate Hell so the two packs read as
   one game, with a burgundy, espresso and gold palette and noir lighting. Deaths are funny, never gory.
 - **Narrator:** ElevenLabs library voice "Jerry B. - New York Italian Mobster"
@@ -229,9 +231,38 @@ Set in the pack's `rules` (see "Pack rules"); every other pack plays without the
   the tonic at the first chance, which real players may not. Re-check with
   `npm run sim -- 3000 faction --pack wizard-world`.
 
+## Table sizes
+
+The game seats 6 to 12 (`data/balance.json`). A pack may seat more by bringing a bigger cast and its
+own role deals for the extra sizes, in `players` in its pack.json. This does not change a rule: it
+is the same seven roles dealt in different numbers, and sizes 6 to 12 are untouched.
+
+**Mafia Classic seats up to 16** (asked for by Kris, Dec 19, 2026, for a playtest group of 16). The
+other four packs stay at 12.
+
+| Players | Mafioso | Consigliere | Detective | Doc | Nonna | Snitch | Paesano | Family wins (bots) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 13 | 3 | 1 | 2 | 1 | 1 | 0 | 5 | 51% |
+| 14 | 3 | 1 | 2 | 1 | 1 | 0 | 6 | 44% |
+| 15 | 3 | 1 | 2 | 1 | 1 | 1 | 6 | 41% |
+| 16 | 4 | 1 | 2 | 2 | 1 | 0 | 6 | 50% |
+
+Why these: with one Detective the Family of four wins 60% or more at 13 and 14, and a Family of three
+wins under 40% from 13 up. A second Detective holds a Family of four inside the 40 to 55% target and
+gives one more player a night job, which matters more as the table grows. At 15 the Snitch soaks up
+votes to lift the Family back into range; at 16 the Family grows to five and a second Doc answers it.
+There is never a second Consigliere: only one player can be under Omertà in a day.
+Numbers are from `npm run sim -- 5000 --pack mafia-classic` (Dec 20, 2026), about 1.5 points of noise;
+the bots are crude, so real playtests decide. A 16-player bot game lasts about 8 days, so expect
+40 minutes or more.
+
+- A room on another pack is full at 12. A table of 13 or more cannot switch to a 12-seat pack until
+  enough people are removed; the TV says so.
+- The TV lobby and roster use four columns up to 16; the intro's cast shot uses two rows of eight.
+
 ## Choosing a character
 
-Every player plays one of the pack's 12 characters. The character is the "avatar": it carries the
+Every player plays one of the pack's characters (12, or 16 in Mafia Classic). The character is the "avatar": it carries the
 portrait, the character's own death scene and the name the narrator says out loud.
 
 - On joining, a phone is dealt a free character straight away (from the end of the cast, so people
@@ -268,9 +299,10 @@ public/packs/<id>/audio/*.mp3         narrator clips (+ manifest.json) and music
 | `music` | Track file names for `lobby`, `night`, `day`, `spiesWin`, `employeesWin`, and optionally `intro` (else the lobby theme plays under the intro). `{}` means no soundtrack. |
 | `theme` | CSS colour variables to override (see `:root` in `public/style.css`). `{}` keeps the defaults. Fonts and other pack styling live in `style.css` under `body[data-pack="<id>"]`. |
 | `factions` | Display names for `employees`, `spies`, `neutral`. |
-| `portraits`, `botNames` | 12 each, same order. Portrait files are `portrait-<name>.webp`. Bot names are at most 18 characters. |
+| `portraits`, `botNames` | One per seat (12, or the pack's own `players.maxPlayers`), same order. Portrait files are `portrait-<name>.webp`. Bot names are at most 18 characters. |
 | `art` | Which file fills each slot: `title`, `lobby`, `night`, `morning`, `day`, `votedOut`, `deaths` (list), `spiesWin`, `employeesWin`. `characterDeaths` lists the portraits that have their own `death-<portrait>.webp` scene; the TV shows the victim's own scene and falls back to `deaths` for anyone not listed. `titleFocus` (optional, `"50% 14%"`) aims the wide TV lobby banner, which shows only a strip about two fifths of the title art's height: the second number moves the strip from the top (0%) to the bottom (100%) of the picture, so set it to where the faces are. Left out, the banner shows the middle (`50% 52%`). |
 | | `night`, `morning`, `day` and `votedOut` may each be a list of versions; the game rotates them (see `design/replay.md`). |
+| `players` | Optional. `maxPlayers` above the shared 12 and `presets` for each extra size (see "Table sizes"). Only Mafia Classic has it. |
 | `rules` | Optional rule switches for this pack only (see "Pack rules"). Deep Space and Yakuza: Neon Oath each use it for two abilities. |
 | `intro` | The animated story intro's establishing `shots`: each has `art` (a file name), `fx` (`rain`, `dust`, `fog` or `scan`) and `move` (`push` or `pan`). The stories told over it are `stories` in `narration.json`. See `design/intro.md`. |
 | `credits` | Optional. The pack's words and art for the end-of-game credits: `art`, `kicker`, `title`, `sub`, `asked`, `castTitle`, `fine` (list), `end`, `skip`, `again`. Left out, the credits use plain defaults. See `design/credits.md`. |

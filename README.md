@@ -1,6 +1,6 @@
 # Mandatory Fun
 
-A phone-and-TV social deduction party game for 6 to 12 players. One screen runs the
+A phone-and-TV social deduction party game for 6 to 12 players (up to 16 in the Mafia Classic pack). One screen runs the
 show; everyone plays on their own phone in the browser. A hidden team works against
 the group, and the group tries to find them first.
 

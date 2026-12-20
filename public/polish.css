@@ -68,6 +68,7 @@ body[data-scene]::after { transition: background 1.1s ease; }
 .tv .grid > .card:nth-child(5) { --n: 4; } .tv .grid > .card:nth-child(6) { --n: 5; } .tv .grid > .card:nth-child(7) { --n: 6; }
 .tv .grid > .card:nth-child(8) { --n: 7; } .tv .grid > .card:nth-child(9) { --n: 8; } .tv .grid > .card:nth-child(10) { --n: 9; }
 .tv .grid > .card:nth-child(11) { --n: 10; } .tv .grid > .card:nth-child(12) { --n: 11; }
+.tv .grid > .card:nth-child(13) { --n: 12; } .tv .grid > .card:nth-child(14) { --n: 13; } .tv .grid > .card:nth-child(15) { --n: 14; } .tv .grid > .card:nth-child(16) { --n: 15; }
 .tv.enter .award { animation: riseIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--enter-skip, 0ms) + 350ms); }
 .tv.enter .award:nth-child(2) { animation-delay: calc(var(--enter-skip, 0ms) + 470ms); }
 .tv.enter .award:nth-child(3) { animation-delay: calc(var(--enter-skip, 0ms) + 590ms); }

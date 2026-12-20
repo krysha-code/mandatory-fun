@@ -454,6 +454,9 @@ body[data-pack="deep-space"] .intro-cast .c { background: rgba(13,20,29,.92); bo
 .intro-cast .c .avatar { width: 9.5vw; height: 9.5vw; font-size: 2vw; }
 .intro-cast.n8 .c { width: 13.5vw; } .intro-cast.n8 .c .avatar { width: 8.4vw; height: 8.4vw; }
 .intro-cast.n12 .c { width: 11.5vw; } .intro-cast.n12 .c .avatar { width: 6.6vw; height: 6.6vw; }
+/* 13 to 16 at the table (a pack with a bigger cast): two rows of eight. */
+.intro-cast.n16 .cards { grid-template-columns: repeat(8, auto); gap: 2vh 1vw; }
+.intro-cast.n16 .c { width: 10.4vw; } .intro-cast.n16 .c .avatar { width: 6vw; height: 6vw; } .intro-cast.n16 .c .nm { font-size: .95em; }
 .intro-cast .c .nm { font-size: 1.1em; font-weight: 800; line-height: 1.15; }
 .intro-cast .c .nm .who { display: flex; flex-direction: column; align-items: center; }
 .intro-cast .c .nm .who i { font-size: .72em; font-style: normal; font-weight: 600; opacity: .8; }

@@ -50,6 +50,21 @@ export interface BalanceData {
   credits?: CreditsConfig;
 }
 
+/**
+ * A pack's own table sizes, laid over data/balance.json: a pack with a bigger cast may seat more
+ * players and brings the role deals for those sizes (pack.json `players`). Design: design/packs.md.
+ */
+export interface PackPlayers {
+  maxPlayers?: number;
+  presets?: Record<string, Preset>;
+}
+
+/** The balance data a pack plays with: the shared data, widened by the pack's own table sizes if it has any. */
+export function balanceForPack(balance: BalanceData, players?: PackPlayers): BalanceData {
+  if (!players) return balance;
+  return { ...balance, maxPlayers: players.maxPlayers ?? balance.maxPlayers, presets: { ...balance.presets, ...(players.presets ?? {}) } };
+}
+
 export interface NewGameOptions {
   seed: number;
   balance: BalanceData;

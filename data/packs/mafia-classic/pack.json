@@ -12,8 +12,18 @@
     "--spy": "#b3261e", "--emp": "#e0ad4a", "--neutral": "#8fae8a"
   },
   "factions": { "employees": "Neighborhood", "spies": "Family", "neutral": "Wildcard" },
-  "portraits": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli"],
-  "botNames": ["Big Sal", "Nonna Lucia", "Vinnie Watches", "Donna Bianca", "Father Fettuccine", "Gina Pistachio", "Frankie the Fish", "Rosa the Florist", "Accordion Aldo", "Officer O'Malley", "Tiny Tino", "Don Cannoli"],
+  "portraits": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli", "carmela-curlers", "lucky-luigi", "diva-ottavia", "pigeon-pasquale"],
+  "botNames": ["Big Sal", "Nonna Lucia", "Vinnie Watches", "Donna Bianca", "Father Fettuccine", "Gina Pistachio", "Frankie the Fish", "Rosa the Florist", "Accordion Aldo", "Officer O'Malley", "Tiny Tino", "Don Cannoli", "Carmela Curlers", "Lucky Luigi", "Diva Ottavia", "Pigeon Pasquale"],
+  "players": {
+    "_note": "Mafia Classic seats up to 16 (Kris, Dec 19, 2026: a playtest group of 16); every other pack stays at the shared 12. These deals for 13 to 16 are laid over data/balance.json `presets`. Tuned Dec 20, 2026 with `npm run sim -- 5000 --pack mafia-classic`: the Family wins 41% to 52% of bot games at each size. A second Detective (and at 16 a second Doc) keeps the bigger Family in check and gives more players a night job. Retune after real playtests.",
+    "maxPlayers": 16,
+    "presets": {
+      "13": { "spy": 3, "blackmailer": 1, "auditor": 2, "hr": 1, "it": 1, "seeker": 0, "employee": 5 },
+      "14": { "spy": 3, "blackmailer": 1, "auditor": 2, "hr": 1, "it": 1, "seeker": 0, "employee": 6 },
+      "15": { "spy": 3, "blackmailer": 1, "auditor": 2, "hr": 1, "it": 1, "seeker": 1, "employee": 6 },
+      "16": { "spy": 4, "blackmailer": 1, "auditor": 2, "hr": 2, "it": 1, "seeker": 0, "employee": 6 }
+    }
+  },
   "intro": { "shots": [{ "art": "intro-street", "fx": "rain", "move": "push" }, { "art": "intro-table", "fx": "dust", "move": "pan" }] },
   "credits": {
     "art": "intro-table",
@@ -42,7 +52,7 @@
     "deaths": ["scene-whacked-1", "scene-whacked-2", "scene-whacked-3", "scene-whacked-4"],
     "spiesWin": "splash-family-win",
     "employeesWin": "splash-neighborhood-win",
-    "characterDeaths": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli"]
+    "characterDeaths": ["big-sal", "nonna-lucia", "vinnie-watches", "donna-bianca", "father-fettuccine", "gina-pistachio", "frankie-the-fish", "rosa-the-florist", "accordion-aldo", "officer-omalley", "tiny-tino", "don-cannoli", "carmela-curlers", "lucky-luigi", "diva-ottavia", "pigeon-pasquale"]
   },
   "ui": {
     "introKicker": "A NEIGHBORHOOD STORY",
